@@ -11,8 +11,35 @@ import { clamp } from './utils.js';
 
 let ctx = null;
 let masterBus = null;
+let reverbSend = null;
+let hammerBuffer = null;
 let unlockBound = false;
-const activeVoices = new Set(); // Set<{ gain: GainNode, stop: () => void }>
+const activeVoices = new Set(); // Set<{ gain: GainNode, startTime: number, stop: () => void, disconnect: () => void }>
+
+function createRoomImpulse(audio, duration = 1.35, decay = 2.8) {
+  const rate = audio.sampleRate;
+  const length = Math.floor(rate * duration);
+  const impulse = audio.createBuffer(2, length, rate);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = impulse.getChannelData(ch);
+    for (let i = 0; i < length; i++) {
+      const env = Math.pow(1 - i / length, decay);
+      // Warm gentle decay tail (skip extreme early spikes)
+      data[i] = (Math.random() * 2 - 1) * env * 0.45;
+    }
+  }
+  return impulse;
+}
+
+function createHammerBuffer(audio) {
+  const length = Math.floor(audio.sampleRate * 0.035);
+  const buf = audio.createBuffer(1, length, audio.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < length; i++) {
+    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2.2);
+  }
+  return buf;
+}
 
 function configureAudioSession() {
   try {
@@ -42,6 +69,20 @@ function ensureContext() {
     masterBus = ctx.createGain();
     masterBus.gain.value = 0.34;
     masterBus.connect(compressor);
+
+    // Subtle stereo room reverb bus (piano notes send here; metronome clicks stay dry)
+    const convolver = ctx.createConvolver();
+    convolver.buffer = createRoomImpulse(ctx);
+    const reverbFilter = ctx.createBiquadFilter();
+    reverbFilter.type = 'lowpass';
+    reverbFilter.frequency.value = 2600;
+    reverbSend = ctx.createGain();
+    reverbSend.gain.value = 0.22;
+    reverbSend.connect(convolver);
+    convolver.connect(reverbFilter);
+    reverbFilter.connect(compressor);
+
+    hammerBuffer = createHammerBuffer(ctx);
     compressor.connect(ctx.destination);
   }
   if (ctx.state !== 'running') {
@@ -140,10 +181,19 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
 
   noteGain.connect(filter);
   filter.connect(masterBus);
+  if (reverbSend) filter.connect(reverbSend);
 
   const osc1 = audio.createOscillator();
   osc1.type = 'triangle';
   osc1.frequency.setValueAtTime(freq, now);
+
+  // Subtle detuned unison string (+3.5 cents) for acoustic piano warmth
+  const osc1b = audio.createOscillator();
+  osc1b.type = 'sine';
+  osc1b.frequency.setValueAtTime(freq, now);
+  osc1b.detune.setValueAtTime(3.5, now);
+  const g1b = audio.createGain();
+  g1b.gain.value = 0.28;
 
   const osc2 = audio.createOscillator();
   osc2.type = 'sine';
@@ -158,13 +208,33 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
   g3.gain.value = 0.045;
 
   osc1.connect(noteGain);
+  osc1b.connect(g1b); g1b.connect(noteGain);
   osc2.connect(g2); g2.connect(noteGain);
   osc3.connect(g3); g3.connect(noteGain);
 
+  // Soft felt-hammer transient on attack
+  let hammer = null;
+  if (hammerBuffer) {
+    hammer = audio.createBufferSource();
+    hammer.buffer = hammerBuffer;
+    const hFilter = audio.createBiquadFilter();
+    hFilter.type = 'bandpass';
+    hFilter.frequency.setValueAtTime(Math.min(4200, Math.max(450, freq * 3.0)), now);
+    hFilter.Q.value = 1.2;
+    const hGain = audio.createGain();
+    hGain.gain.setValueAtTime(vel * 0.11, now);
+    hammer.connect(hFilter);
+    hFilter.connect(hGain);
+    hGain.connect(filter);
+    hammer.start(now);
+  }
+
   const stopNodes = (atTime) => {
     try { osc1.stop(atTime); } catch {}
+    try { osc1b.stop(atTime); } catch {}
     try { osc2.stop(atTime); } catch {}
     try { osc3.stop(atTime); } catch {}
+    if (hammer) { try { hammer.stop(atTime); } catch {} }
   };
 
   const voice = {
@@ -181,6 +251,7 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
   };
 
   osc1.start(now);
+  osc1b.start(now);
   osc2.start(now);
   osc3.start(now);
 
