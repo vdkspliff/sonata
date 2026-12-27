@@ -114,30 +114,60 @@ export function renderPiano(container, {
     let startX = 0;
     let startY = 0;
     let moved = false;
+    let touchStarted = false;
+    let holdTimer = null;
+
+    const clearHoldTimer = () => {
+      if (holdTimer) {
+        clearTimeout(holdTimer);
+        holdTimer = null;
+      }
+    };
 
     btn.addEventListener('pointerdown', e => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       startX = e.clientX;
       startY = e.clientY;
       moved = false;
-      if (e.pointerType === 'touch' && octaves >= 2) return;
+      touchStarted = false;
+      clearHoldTimer();
+
+      if (e.pointerType === 'touch' && octaves >= 2) {
+        // Brief 40ms guard: swipes scroll cleanly, while holding sustains immediately
+        holdTimer = setTimeout(() => {
+          holdTimer = null;
+          if (!moved) {
+            touchStarted = true;
+            pressKey(btn, !interactive);
+          }
+        }, 40);
+        return;
+      }
+      touchStarted = true;
       pressKey(btn, !interactive);
     });
 
     btn.addEventListener('pointermove', e => {
-      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) moved = true;
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
+        moved = true;
+        clearHoldTimer();
+        if (touchStarted) releaseKey(btn);
+      }
     });
 
     btn.addEventListener('pointerup', e => {
-      if (e.pointerType === 'touch' && octaves >= 2 && !moved) {
+      clearHoldTimer();
+      if (e.pointerType === 'touch' && octaves >= 2 && !touchStarted && !moved) {
         pressKey(btn, false);
       } else {
         releaseKey(btn);
       }
+      touchStarted = false;
     });
 
-    btn.addEventListener('pointercancel', () => releaseKey(btn));
-    btn.addEventListener('pointerleave', () => releaseKey(btn));
+    btn.addEventListener('pointercancel', () => { clearHoldTimer(); touchStarted = false; releaseKey(btn); });
+    btn.addEventListener('pointerleave', () => { clearHoldTimer(); touchStarted = false; releaseKey(btn); });
+    btn.addEventListener('contextmenu', e => e.preventDefault());
 
     // Keyboard activation (Enter/Space) only — never double-fires on pointer release
     btn.addEventListener('click', e => {
