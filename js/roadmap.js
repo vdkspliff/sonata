@@ -19,18 +19,18 @@ let query = '';
 
 let activeTopic = null;
 let slideIdx = 0;
-let quizPicked = null;
+let quizPickedBySlide = new Map();
 let pianoSelected = new Set();
-let pianoResult = null;
+let pianoResultBySlide = new Map();
 
 const LEVEL_NAMES = { L1: 'Foundations', L2: 'Intermediate', L3: 'Advanced', ALL: 'All' };
 
 export function resetRoadmapView() {
   activeTopic = null;
   slideIdx = 0;
-  quizPicked = null;
+  quizPickedBySlide = new Map();
   pianoSelected.clear();
-  pianoResult = null;
+  pianoResultBySlide = new Map();
 }
 
 export function openTopicLesson(topicId) {
@@ -39,9 +39,9 @@ export function openTopicLesson(topicId) {
   stopAllAudio();
   activeTopic = item;
   slideIdx = 0;
-  quizPicked = null;
+  quizPickedBySlide = new Map();
   pianoSelected = new Set();
-  pianoResult = null;
+  pianoResultBySlide = new Map();
   renderRoadmap();
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
@@ -80,6 +80,8 @@ function renderLessonPlayer(root) {
   const isLast = slideIdx === total - 1;
   const pct = Math.round(((slideIdx + 1) / total) * 100);
   const xpVal = ROADMAP_LEVEL_XP[activeTopic.level] || 25;
+  const quizPicked = quizPickedBySlide.has(slideIdx) ? quizPickedBySlide.get(slideIdx) : null;
+  const pianoResult = pianoResultBySlide.get(slideIdx) || null;
   const needsCheck = (slide.quiz && quizPicked === null) || (slide.pianoQuiz && pianoResult !== 'correct');
 
   let quizHtml = '';
@@ -164,9 +166,7 @@ function renderLessonPlayer(root) {
     if (slideIdx > 0) {
       stopAllAudio();
       slideIdx--;
-      quizPicked = null;
       pianoSelected.clear();
-      pianoResult = null;
       renderRoadmap();
     }
   });
@@ -176,9 +176,7 @@ function renderLessonPlayer(root) {
     if (isLast) completeTopic(activeTopic);
     else {
       slideIdx++;
-      quizPicked = null;
       pianoSelected.clear();
-      pianoResult = null;
       renderRoadmap();
     }
   });
@@ -189,9 +187,7 @@ function renderLessonPlayer(root) {
       if (targetIdx === slideIdx || targetIdx < 0 || targetIdx >= total) return;
       stopAllAudio();
       slideIdx = targetIdx;
-      quizPicked = null;
       pianoSelected.clear();
-      pianoResult = null;
       renderRoadmap();
     });
   });
@@ -205,7 +201,7 @@ function renderLessonPlayer(root) {
 
   root.querySelectorAll('[data-lp-opt]').forEach(btn => {
     btn.addEventListener('click', () => {
-      quizPicked = Number(btn.getAttribute('data-lp-opt'));
+      quizPickedBySlide.set(slideIdx, Number(btn.getAttribute('data-lp-opt')));
       renderRoadmap();
     });
   });
@@ -227,10 +223,10 @@ function renderLessonPlayer(root) {
         if (el) el.textContent = arr.length ? formatMidiList(arr, preferFlats) : 'none yet';
       }
     });
-    root.querySelector('#btn-lp-clear')?.addEventListener('click', () => { pianoSelected.clear(); pianoResult = null; renderRoadmap(); });
+    root.querySelector('#btn-lp-clear')?.addEventListener('click', () => { pianoSelected.clear(); pianoResultBySlide.delete(slideIdx); renderRoadmap(); });
     root.querySelector('#btn-lp-check-piano')?.addEventListener('click', () => {
       const ok = samePitchClassSet([...pianoSelected], slide.pianoQuiz.target);
-      pianoResult = ok ? 'correct' : 'wrong';
+      pianoResultBySlide.set(slideIdx, ok ? 'correct' : 'wrong');
       if (ok) playItemAudio({ kind: 'chord', midis: slide.pianoQuiz.target });
       renderRoadmap();
     });
