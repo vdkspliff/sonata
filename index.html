@@ -125,6 +125,36 @@
     </div>
   </div>
 
+  <!-- GitHub Sync Modal -->
+  <div class="modal-overlay hidden" id="sync-modal" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="sync-modal-title">GitHub Gist Sync</h3>
+        <button type="button" class="icon-btn" id="btn-close-sync" aria-label="Close">×</button>
+      </div>
+      <p class="sync-modal-sub">Sync cards, XP, Lab progress, and Roadmap across devices using a private GitHub Gist. Uses the same <code>gist</code> token as Koto &amp; Folio.</p>
+      <form id="sync-form">
+        <label class="field">
+          <span>GitHub Personal Access Token (<code>gist</code> scope)</span>
+          <input type="password" id="sync-pat" placeholder="ghp_… or github_pat_…" autocomplete="off" required>
+        </label>
+        <label class="field">
+          <span>Gist ID or URL (optional — auto-finds or creates)</span>
+          <input type="text" id="sync-gist-id" placeholder="Leave blank to auto-discover">
+        </label>
+        <label class="sync-check-row">
+          <input type="checkbox" id="sync-remember">
+          <span>Remember token on this device</span>
+        </label>
+        <div class="sync-status" id="sync-status">Not synced yet.</div>
+        <div class="sync-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-sync-clear">Forget token</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="btn-sync-now">Sync now</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="toast-container" id="toast-container" role="status" aria-live="polite"></div>
 
   <script type="module" src="js/app.js"></script>

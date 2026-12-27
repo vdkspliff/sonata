@@ -3,6 +3,7 @@
  */
 
 import { getState, saveState, exportStateJSON, importStateJSON, showToast } from './store.js';
+import { getSyncCredentials, clearSyncCredentials, getLastSyncTime, syncSonataWithGist } from './sync.js';
 import { isCardDue, createDefaultStats } from './fsrs.js';
 import { renderPiano } from './piano.js';
 import { playItemAudio } from './audio.js';
@@ -71,6 +72,7 @@ export function renderLibrary() {
         <p>Browse your decks, test ideas on the piano, or back up your progress.</p>
       </div>
       <div class="lib-head-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-lib-sync">Sync</button>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-lib-export">Export</button>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-lib-import">Import</button>
         <input type="file" id="lib-import-file" accept="application/json" class="hidden">
@@ -112,6 +114,7 @@ export function renderLibrary() {
   renderPiano(root.querySelector('#library-piano-mount'), { startMidi: 60, octaves: 2 });
   renderCardsList(root);
 
+  root.querySelector('#btn-lib-sync')?.addEventListener('click', openSyncModal);
   root.querySelector('#btn-lib-add')?.addEventListener('click', openAddModal);
 
   // Search updates ONLY the cards list — preserves piano DOM & focus
@@ -160,13 +163,70 @@ export function openAddModal() {
   document.getElementById('add-front')?.focus();
 }
 
+export function openSyncModal() {
+  const modal = document.getElementById('sync-modal');
+  if (!modal) return;
+  const creds = getSyncCredentials();
+  const last = getLastSyncTime();
+  const patInp = document.getElementById('sync-pat');
+  const gistInp = document.getElementById('sync-gist-id');
+  const remChk = document.getElementById('sync-remember');
+  const statusEl = document.getElementById('sync-status');
+  if (patInp) patInp.value = creds.pat || '';
+  if (gistInp) gistInp.value = creds.gistId || '';
+  if (remChk) remChk.checked = Boolean(creds.remember);
+  if (statusEl) statusEl.textContent = last ? `Last synced: ${new Date(last).toLocaleString()}` : 'Not synced yet.';
+  modal.classList.remove('hidden');
+  patInp?.focus();
+}
+
 export function initAddModal(onSaved = null) {
   const modal = document.getElementById('add-modal');
+  const syncModal = document.getElementById('sync-modal');
   const close = () => modal?.classList.add('hidden');
+  const closeSync = () => syncModal?.classList.add('hidden');
   document.getElementById('btn-close-add')?.addEventListener('click', close);
+  document.getElementById('btn-close-sync')?.addEventListener('click', closeSync);
   modal?.addEventListener('click', e => { if (e.target === modal) close(); });
+  syncModal?.addEventListener('click', e => { if (e.target === syncModal) closeSync(); });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) close();
+    if (e.key === 'Escape') {
+      if (modal && !modal.classList.contains('hidden')) close();
+      if (syncModal && !syncModal.classList.contains('hidden')) closeSync();
+    }
+  });
+  document.getElementById('btn-sync-clear')?.addEventListener('click', () => {
+    clearSyncCredentials();
+    const patInp = document.getElementById('sync-pat');
+    const gistInp = document.getElementById('sync-gist-id');
+    const statusEl = document.getElementById('sync-status');
+    if (patInp) patInp.value = '';
+    if (gistInp) gistInp.value = '';
+    if (statusEl) statusEl.textContent = 'Credentials cleared.';
+    showToast('Sync credentials cleared', 'info');
+  });
+  document.getElementById('sync-form')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = document.getElementById('btn-sync-now');
+    const statusEl = document.getElementById('sync-status');
+    const pat = document.getElementById('sync-pat').value.trim();
+    const gistId = document.getElementById('sync-gist-id').value.trim();
+    const remember = Boolean(document.getElementById('sync-remember').checked);
+    if (btn) btn.disabled = true;
+    if (statusEl) statusEl.textContent = 'Syncing with GitHub…';
+    try {
+      const res = await syncSonataWithGist({ pat, gistId, remember });
+      const gistInp = document.getElementById('sync-gist-id');
+      if (gistInp) gistInp.value = res.gistId;
+      if (statusEl) statusEl.textContent = `Synced at ${new Date(res.syncedAt).toLocaleTimeString()} · Gist ${res.gistId.slice(0, 8)}…`;
+      showToast(res.mergedFromRemote ? 'Merged & synced with GitHub!' : 'Created private Gist & synced!', 'success');
+      if (typeof onSaved === 'function') onSaved();
+    } catch (err) {
+      if (statusEl) statusEl.textContent = err.message || 'Sync failed.';
+      showToast(err.message || 'Sync failed', 'info');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   });
   document.getElementById('add-form')?.addEventListener('submit', e => {
     e.preventDefault();
