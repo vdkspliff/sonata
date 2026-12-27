@@ -1,0 +1,14 @@
+{
+  "name": "sonata",
+  "version": "1.0.0",
+  "description": "Offline-first Music Theory learning app with FSRS flashcards, interactive piano, Web Audio ear training, and gamified roadmap.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js",
+    "check": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

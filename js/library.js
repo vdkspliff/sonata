@@ -1,0 +1,186 @@
+/**
+ * Sonata — Library Deck Browser, Free-Play Piano, Backup I/O & Add Card Dialog
+ */
+
+import { getState, saveState, exportStateJSON, importStateJSON, showToast } from './store.js';
+import { isCardDue, createDefaultStats } from './fsrs.js';
+import { renderPiano } from './piano.js';
+import { playItemAudio } from './audio.js';
+import { esc } from './utils.js';
+
+let searchQ = '';
+let activeDeck = 'all';
+
+function renderCardsList(root) {
+  const listEl = root.querySelector('#lib-cards-list');
+  if (!listEl) return;
+  const cards = getState().cards || [];
+  const q = searchQ.trim().toLowerCase();
+  const filtered = cards.filter(c => {
+    if (activeDeck !== 'all' && c.deck !== activeDeck) return false;
+    return !q || `${c.deck} ${c.front} ${c.back} ${c.desc || ''}`.toLowerCase().includes(q);
+  });
+
+  listEl.innerHTML = filtered.length ? filtered.map(c => `
+    <div class="card-row">
+      <div class="card-row-main">
+        <strong>${esc(c.front)}</strong>
+        <span>${esc(c.back)}</span>
+      </div>
+      <div class="card-row-actions">
+        ${c.play ? `<button type="button" class="icon-btn" data-lib-play="${esc(c.id)}" aria-label="Play audio">♪</button>` : ''}
+        <button type="button" class="icon-btn" data-lib-del="${esc(c.id)}" aria-label="Delete card">×</button>
+      </div>
+    </div>
+  `).join('') : '<div class="empty-msg">No flashcards match your filter.</div>';
+
+  listEl.querySelectorAll('[data-lib-play]').forEach(b => b.addEventListener('click', () => {
+    const card = cards.find(c => c.id === b.getAttribute('data-lib-play'));
+    if (card?.play) playItemAudio(card.play);
+  }));
+  listEl.querySelectorAll('[data-lib-del]').forEach(b => b.addEventListener('click', () => {
+    const id = b.getAttribute('data-lib-del');
+    const st = getState();
+    st.cards = st.cards.filter(c => c.id !== id);
+    if (id.startsWith('fc-')) {
+      st.deletedStarterIds = [...new Set([...(st.deletedStarterIds || []), id])];
+    }
+    saveState();
+    showToast('Card deleted', 'info');
+    renderLibrary();
+  }));
+}
+
+export function renderLibrary() {
+  const root = document.getElementById('view-library');
+  if (!root) return;
+  const state = getState();
+  const cards = state.cards || [];
+
+  const byDeck = new Map();
+  for (const c of cards) {
+    if (!byDeck.has(c.deck)) byDeck.set(c.deck, []);
+    byDeck.get(c.deck).push(c);
+  }
+  if (activeDeck !== 'all' && !byDeck.has(activeDeck)) activeDeck = 'all';
+
+  root.innerHTML = `
+    <div class="view-head">
+      <div>
+        <h2>Library</h2>
+        <p>Browse your decks, test ideas on the piano, or back up your progress.</p>
+      </div>
+      <div class="lib-head-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-lib-export">Export</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-lib-import">Import</button>
+        <input type="file" id="lib-import-file" accept="application/json" class="hidden">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-lib-add">+ Add card</button>
+      </div>
+    </div>
+
+    <div class="deck-grid">
+      ${[...byDeck.entries()].map(([deck, list]) => {
+        const due = list.filter(c => isCardDue(c)).length;
+        const isSel = activeDeck === deck;
+        return `
+          <button type="button" class="deck-card ${isSel ? 'is-selected' : ''}" data-deck-filter="${esc(deck)}">
+            <div class="deck-card-head">
+              <strong>${esc(deck)}</strong>
+              <span class="pill-tag ${due ? 'is-warm' : 'is-sage'}">${due ? `${due} due` : 'Caught up'}</span>
+            </div>
+            <p class="deck-card-meta">${list.length} ${list.length === 1 ? 'card' : 'cards'}</p>
+          </button>
+        `;
+      }).join('')}
+    </div>
+
+    <section class="piano-sandbox-card">
+      <div class="deck-card-head">
+        <strong>Free-Play Piano</strong>
+        <span class="deck-card-meta"><span class="piano-hint-desktop">Click or focus &amp; use A–K keys (C4–B5)</span><span class="piano-hint-mobile">Swipe C4–B5 →</span></span>
+      </div>
+      <div id="library-piano-mount"></div>
+    </section>
+
+    <div class="lib-search-row">
+      <input type="search" id="lib-search" value="${esc(searchQ)}" placeholder="Search flashcards…" aria-label="Search flashcards">
+    </div>
+
+    <div class="cards-list" id="lib-cards-list"></div>
+  `;
+
+  renderPiano(root.querySelector('#library-piano-mount'), { startMidi: 60, octaves: 2 });
+  renderCardsList(root);
+
+  root.querySelector('#btn-lib-add')?.addEventListener('click', openAddModal);
+
+  // Search updates ONLY the cards list — preserves piano DOM & focus
+  root.querySelector('#lib-search')?.addEventListener('input', e => {
+    searchQ = e.target.value;
+    renderCardsList(root);
+  });
+
+  root.querySelectorAll('[data-deck-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const deck = btn.getAttribute('data-deck-filter');
+      activeDeck = activeDeck === deck ? 'all' : deck;
+      renderLibrary();
+    });
+  });
+
+  root.querySelector('#btn-lib-export')?.addEventListener('click', () => {
+    const blob = new Blob([exportStateJSON()], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `sonata-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Backup exported', 'success');
+  });
+
+  const fileInput = root.querySelector('#lib-import-file');
+  root.querySelector('#btn-lib-import')?.addEventListener('click', () => fileInput?.click());
+  fileInput?.addEventListener('change', async () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    try {
+      importStateJSON(await file.text());
+      showToast('Backup restored!', 'success');
+      renderLibrary();
+    } catch {
+      showToast('Invalid backup file', 'info');
+    }
+    fileInput.value = '';
+  });
+}
+
+export function openAddModal() {
+  document.getElementById('add-modal')?.classList.remove('hidden');
+  document.getElementById('add-front')?.focus();
+}
+
+export function initAddModal(onSaved = null) {
+  const modal = document.getElementById('add-modal');
+  const close = () => modal?.classList.add('hidden');
+  document.getElementById('btn-close-add')?.addEventListener('click', close);
+  modal?.addEventListener('click', e => { if (e.target === modal) close(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) close();
+  });
+  document.getElementById('add-form')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const front = document.getElementById('add-front').value.trim();
+    const back = document.getElementById('add-back').value.trim();
+    const deck = document.getElementById('add-deck').value.trim() || 'Harmony';
+    const desc = document.getElementById('add-desc').value.trim();
+    if (!front || !back) return;
+    const state = getState();
+    state.cards.unshift({ id: `card-${Date.now()}`, deck, front, back, desc, stats: createDefaultStats() });
+    saveState();
+    e.target.reset();
+    close();
+    showToast(`Added to ${deck}`, 'success');
+    if (typeof onSaved === 'function') onSaved();
+  });
+}

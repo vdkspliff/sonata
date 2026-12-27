@@ -1,0 +1,355 @@
+/**
+ * Sonata — Polyphonic Web Audio Felt-Piano Synth & Precision Scheduler
+ * - Accurate ctx.currentTime scheduling for progressions, scales, and rhythms
+ * - Active voice tracking with click-free 18ms fade-out on stopAllAudio()
+ * - Master DynamicsCompressorNode to prevent polyphonic clipping
+ * - iOS 17+ audioSession.type = 'playback' + 'interrupted' state recovery
+ */
+
+import { midiToFreq } from './theory.js';
+import { clamp } from './utils.js';
+
+let ctx = null;
+let masterBus = null;
+let unlockBound = false;
+const activeVoices = new Set(); // Set<{ gain: GainNode, stop: () => void }>
+
+function configureAudioSession() {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.audioSession && navigator.audioSession.type !== 'playback') {
+      navigator.audioSession.type = 'playback';
+    }
+  } catch {
+    // Unsupported browser
+  }
+}
+
+function ensureContext() {
+  if (typeof window === 'undefined') return null;
+  configureAudioSession();
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return null;
+
+  if (!ctx) {
+    ctx = new AudioCtx();
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.value = -14;
+    compressor.knee.value = 18;
+    compressor.ratio.value = 4;
+    compressor.attack.value = 0.004;
+    compressor.release.value = 0.16;
+
+    masterBus = ctx.createGain();
+    masterBus.gain.value = 0.34;
+    masterBus.connect(compressor);
+    compressor.connect(ctx.destination);
+  }
+  if (ctx.state !== 'running') {
+    ctx.resume().catch(() => {});
+  }
+  return ctx;
+}
+
+export function unlockAudio() {
+  const audio = ensureContext();
+  if (!audio) return;
+  try {
+    if (audio.state !== 'running') audio.resume().catch(() => {});
+    const buffer = audio.createBuffer(1, 1, audio.sampleRate || 22050);
+    const src = audio.createBufferSource();
+    src.buffer = buffer;
+    src.connect(audio.destination);
+    src.start(0);
+  } catch {
+    // Ignore unlock errors
+  }
+}
+
+if (typeof window !== 'undefined' && !unlockBound) {
+  unlockBound = true;
+  const onFirstGesture = () => {
+    unlockAudio();
+    if (ctx && ctx.state === 'running') {
+      window.removeEventListener('pointerdown', onFirstGesture, true);
+      window.removeEventListener('touchstart', onFirstGesture, true);
+      window.removeEventListener('click', onFirstGesture, true);
+    }
+  };
+  window.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true });
+  window.addEventListener('touchstart', onFirstGesture, { capture: true, passive: true });
+  window.addEventListener('click', onFirstGesture, { capture: true, passive: true });
+}
+
+/**
+ * Immediately fades out and cancels all currently playing & scheduled voices.
+ */
+export function stopAllAudio() {
+  if (!ctx) {
+    activeVoices.clear();
+    return;
+  }
+  const now = ctx.currentTime;
+  for (const voice of activeVoices) {
+    try {
+      if (voice.startTime > now) {
+        voice.disconnect();
+        voice.stop(voice.startTime);
+      } else {
+        voice.gain.gain.cancelScheduledValues(now);
+        voice.gain.gain.setValueAtTime(Math.max(0.0001, voice.gain.gain.value), now);
+        voice.gain.gain.linearRampToValueAtTime(0.0001, now + 0.02);
+        voice.stop(now + 0.025);
+        // Disconnect after fade even if WebKit ignores a second stop() call
+        setTimeout(() => voice.disconnect(), 35);
+      }
+    } catch {
+      voice.disconnect();
+    }
+  }
+  activeVoices.clear();
+}
+
+/**
+ * Plays a single felt-piano note. Returns a release() handle for interactive sustain.
+ */
+export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, sustain = false } = {}) {
+  const audio = ensureContext();
+  if (!audio || !masterBus) return () => {};
+
+  const now = audio.currentTime + Math.max(0, delay);
+  const freq = midiToFreq(midi);
+  const vel = clamp(velocity, 0.08, 1);
+
+  // Per-note dynamic low-pass filter: brighter on attack, warmer on decay
+  const filter = audio.createBiquadFilter();
+  filter.type = 'lowpass';
+  const brightCutoff = Math.min(9500, freq * (3.8 + vel * 3.5));
+  const warmCutoff = Math.min(3400, Math.max(700, freq * 2.2));
+  filter.frequency.setValueAtTime(brightCutoff, now);
+  filter.frequency.exponentialRampToValueAtTime(warmCutoff, now + Math.min(0.45, duration * 0.6));
+  filter.Q.value = 0.6;
+
+  const noteGain = audio.createGain();
+  noteGain.gain.setValueAtTime(0.0001, now);
+  noteGain.gain.exponentialRampToValueAtTime(vel * 0.72, now + 0.012);
+  noteGain.gain.exponentialRampToValueAtTime(vel * 0.36, now + 0.16);
+
+  if (!sustain) {
+    noteGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  }
+
+  noteGain.connect(filter);
+  filter.connect(masterBus);
+
+  const osc1 = audio.createOscillator();
+  osc1.type = 'triangle';
+  osc1.frequency.setValueAtTime(freq, now);
+
+  const osc2 = audio.createOscillator();
+  osc2.type = 'sine';
+  osc2.frequency.setValueAtTime(freq * 2, now);
+  const g2 = audio.createGain();
+  g2.gain.value = 0.18;
+
+  const osc3 = audio.createOscillator();
+  osc3.type = 'sine';
+  osc3.frequency.setValueAtTime(freq * 3, now);
+  const g3 = audio.createGain();
+  g3.gain.value = 0.045;
+
+  osc1.connect(noteGain);
+  osc2.connect(g2); g2.connect(noteGain);
+  osc3.connect(g3); g3.connect(noteGain);
+
+  const stopNodes = (atTime) => {
+    try { osc1.stop(atTime); } catch {}
+    try { osc2.stop(atTime); } catch {}
+    try { osc3.stop(atTime); } catch {}
+  };
+
+  const voice = {
+    gain: noteGain,
+    startTime: now,
+    stop: stopNodes,
+    disconnect: () => { try { noteGain.disconnect(); filter.disconnect(); } catch {} }
+  };
+  activeVoices.add(voice);
+
+  osc1.onended = () => {
+    activeVoices.delete(voice);
+    voice.disconnect();
+  };
+
+  osc1.start(now);
+  osc2.start(now);
+  osc3.start(now);
+
+  if (!sustain) {
+    stopNodes(now + duration + 0.05);
+  } else {
+    // Safety cap so a lost pointerup never leaks an infinite oscillator
+    stopNodes(now + 6.0);
+  }
+
+  return function release() {
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    try {
+      noteGain.gain.cancelScheduledValues(t);
+      noteGain.gain.setValueAtTime(Math.max(0.0001, noteGain.gain.value), t);
+      noteGain.gain.setTargetAtTime(0.0001, t, 0.055);
+      stopNodes(t + 0.25);
+      setTimeout(() => voice.disconnect(), 280);
+    } catch {
+      voice.disconnect();
+    }
+  };
+}
+
+export function playChord(midis = [], { duration = 1.25, delay = 0, strum = 0.022, velocity = 0.72 } = {}) {
+  if (!midis.length) return;
+  const scaledVel = velocity / Math.max(1, Math.sqrt(midis.length / 2.2));
+  midis.forEach((m, i) => playNote(m, { duration, delay: delay + i * strum, velocity: scaledVel }));
+}
+
+export function playInterval(midis = [], { melodic = true, descending = false, gap = 0.55, velocity = 0.85 } = {}) {
+  if (!midis.length) return;
+  const seq = descending && midis.length === 2 ? [midis[1], midis[0]] : midis;
+  if (melodic) {
+    seq.forEach((m, i) => playNote(m, { duration: 0.78, delay: i * gap, velocity }));
+  } else {
+    playChord(seq, { duration: 1.25, strum: 0.012, velocity });
+  }
+}
+
+export function playScale(midis = [], { step = 0.23, velocity = 0.78, crescendo = false } = {}) {
+  midis.forEach((m, i) => {
+    const vel = crescendo
+      ? clamp(0.28 + (i / Math.max(1, midis.length - 1)) * 0.65, 0.2, 0.95)
+      : velocity;
+    playNote(m, { duration: 0.46, delay: i * step, velocity: vel });
+  });
+}
+
+/**
+ * Sample-accurate chord progression scheduled directly on ctx.currentTime.
+ */
+export function playProgression(chords = [], { beat = 0.88, velocity = 0.72 } = {}) {
+  chords.forEach((midis, idx) => {
+    playChord(midis, { duration: beat * 0.94, delay: idx * beat, strum: 0.024, velocity });
+  });
+}
+
+export function playClick({ accent = 1, delay = 0, volume = 0.55 } = {}) {
+  const audio = ensureContext();
+  if (!audio || !masterBus) return;
+  const now = audio.currentTime + Math.max(0, delay);
+
+  // accent: 3 = strong downbeat, 2 = secondary accent, 1 = regular subdivision
+  const level = typeof accent === 'boolean' ? (accent ? 3 : 1) : accent;
+  const startFreq = level >= 3 ? 1380 : (level === 2 ? 1040 : 820);
+  const endFreq   = level >= 3 ? 540  : (level === 2 ? 440  : 360);
+  const peakGain  = level >= 3 ? volume : (level === 2 ? volume * 0.78 : volume * 0.52);
+
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(startFreq, now);
+  osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.032);
+
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.003);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.052);
+
+  osc.connect(gain);
+  gain.connect(masterBus);
+
+  const voice = {
+    gain,
+    startTime: now,
+    stop: (t) => { try { osc.stop(t); } catch {} },
+    disconnect: () => { try { gain.disconnect(); } catch {} }
+  };
+  activeVoices.add(voice);
+  osc.onended = () => { activeVoices.delete(voice); voice.disconnect(); };
+
+  osc.start(now);
+  osc.stop(now + 0.065);
+}
+
+/**
+ * Plays a beat pattern: 3 = downbeat, 2 = secondary accent, 1 = normal, 0 = rest.
+ */
+export function playRhythm(pattern = [], { bpm = 108, subdivision = 1 } = {}) {
+  const stepSec = (60 / Math.max(40, bpm)) / Math.max(1, subdivision);
+  pattern.forEach((hit, i) => {
+    if (hit > 0) {
+      playClick({ accent: hit, delay: i * stepSec, volume: 0.68 });
+    }
+  });
+}
+
+export function playDrone(midi = 48, { duration = 2.6, volume = 0.18 } = {}) {
+  const audio = ensureContext();
+  if (!audio || !masterBus) return;
+  const now = audio.currentTime;
+  const freq = midiToFreq(midi);
+
+  const g = audio.createGain();
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.exponentialRampToValueAtTime(volume, now + 0.18);
+  g.gain.setValueAtTime(volume, Math.max(now + 0.2, now + duration - 0.35));
+  g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+  const osc1 = audio.createOscillator();
+  osc1.type = 'sine';
+  osc1.frequency.setValueAtTime(freq, now);
+
+  const osc2 = audio.createOscillator();
+  osc2.type = 'triangle';
+  osc2.frequency.setValueAtTime(freq * 2, now);
+  const g2 = audio.createGain();
+  g2.gain.value = 0.08;
+
+  osc1.connect(g);
+  osc2.connect(g2); g2.connect(g);
+  g.connect(masterBus);
+
+  const stopNodes = (t) => { try { osc1.stop(t); } catch {} try { osc2.stop(t); } catch {} };
+  const voice = {
+    gain: g,
+    startTime: now,
+    stop: stopNodes,
+    disconnect: () => { try { g.disconnect(); } catch {} }
+  };
+  activeVoices.add(voice);
+  osc1.onended = () => { activeVoices.delete(voice); voice.disconnect(); };
+
+  osc1.start(now);
+  osc2.start(now);
+  stopNodes(now + duration + 0.05);
+}
+
+/**
+ * Establishes tonality with a low drone + tonic triad pulse, then plays the target degree.
+ */
+export function playScaleDegree(rootMidi = 60, semitones = 0) {
+  playDrone(rootMidi - 12, { duration: 2.5, volume: 0.18 });
+  // Open 5th over tonic drone anchors tonal center without biasing major vs. minor 3rd
+  playChord([rootMidi, rootMidi + 7], { duration: 0.55, delay: 0.08, strum: 0.015, velocity: 0.44 });
+  playNote(rootMidi + semitones, { duration: 1.05, delay: 0.95, velocity: 0.88 });
+}
+
+/**
+ * Unified dispatcher for lesson/card/lab audio payloads (eliminates circular imports).
+ */
+export function playItemAudio(play) {
+  if (!play) return;
+  stopAllAudio();
+  if (play.kind === 'interval') playInterval(play.midis, { melodic: play.melodic ?? true, descending: Boolean(play.descending), velocity: play.velocity ?? 0.85 });
+  else if (play.kind === 'chord') playChord(play.midis, { velocity: play.velocity ?? 0.72 });
+  else if (play.kind === 'scale') playScale(play.midis, { velocity: play.velocity ?? 0.78, crescendo: Boolean(play.crescendo) });
+  else if (play.kind === 'progression') playProgression(play.chords, { beat: play.beat ?? 0.88 });
+  else if (play.kind === 'rhythm') playRhythm(play.pattern, { bpm: play.bpm || 108, subdivision: play.subdivision || 1 });
+  else if (play.kind === 'degree') playScaleDegree(play.rootMidi || 60, play.semitones || 0);
+}

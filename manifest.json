@@ -1,0 +1,30 @@
+{
+  "name": "Sonata — Music Theory & Ear Training",
+  "short_name": "Sonata",
+  "description": "Calm offline-first music theory learning with FSRS flashcards, interactive piano, ear training, and a gamified roadmap.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F7F6F2",
+  "theme_color": "#F7F6F2",
+  "orientation": "portrait-primary",
+  "categories": ["education", "music"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

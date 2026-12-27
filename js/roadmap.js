@@ -1,0 +1,407 @@
+/**
+ * Sonata — Gamified Music Theory Roadmap + Interactive Lesson Player
+ */
+
+import { ROADMAP_CHAPTERS, ROADMAP_LEVEL_XP, ROADMAP_BY_ID, ALL_ROADMAP_ITEMS } from './data.js';
+import { getLessonForTopic, LESSON_CONTENT } from './lessons.js';
+import { samePitchClassSet, formatMidiList } from './theory.js';
+import { calculateXP } from './xp.js';
+import { getState, saveState, showToast } from './store.js';
+import { playItemAudio, stopAllAudio } from './audio.js';
+import { renderPiano } from './piano.js';
+import { renderStaffSVG } from './staff.js';
+import { esc } from './utils.js';
+
+let activeLevel = 'L1';
+let activeStatus = 'all';
+let expanded = new Set();
+let query = '';
+
+let activeTopic = null;
+let slideIdx = 0;
+let quizPicked = null;
+let pianoSelected = new Set();
+let pianoResult = null;
+
+const LEVEL_NAMES = { L1: 'Foundations', L2: 'Intermediate', L3: 'Advanced', ALL: 'All' };
+
+export function resetRoadmapView() {
+  activeTopic = null;
+  slideIdx = 0;
+  quizPicked = null;
+  pianoSelected.clear();
+  pianoResult = null;
+}
+
+export function openTopicLesson(topicId) {
+  const item = ROADMAP_BY_ID.get(topicId);
+  if (!item) return;
+  stopAllAudio();
+  activeTopic = item;
+  slideIdx = 0;
+  quizPicked = null;
+  pianoSelected = new Set();
+  pianoResult = null;
+  renderRoadmap();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+export function getNextUnfinishedTopic() {
+  const done = getState().roadmapDone || {};
+  return ALL_ROADMAP_ITEMS.find(i => !done[i.id]) || null;
+}
+
+function completeTopic(item) {
+  stopAllAudio();
+  const state = getState();
+  const wasDone = Boolean(state.roadmapDone[item.id]);
+  const prevLv = calculateXP(state).overall.level;
+  const xpGain = ROADMAP_LEVEL_XP[item.level] || 25;
+  if (!wasDone) {
+    state.roadmapDone[item.id] = Date.now();
+    saveState({ silent: true });
+    const newLv = calculateXP(state).overall.level;
+    showToast(newLv > prevLv ? `Level Up! Lv. ${newLv} (+${xpGain} XP)` : `Lesson complete! +${xpGain} XP`, 'success');
+  } else {
+    showToast(`Reviewed ${item.title}`, 'info');
+  }
+  activeTopic = null;
+  renderRoadmap();
+}
+
+function renderLessonPlayer(root) {
+  const lesson = getLessonForTopic(activeTopic);
+  const slide = lesson.slides[slideIdx];
+  const total = lesson.slides.length;
+  const isLast = slideIdx === total - 1;
+  const pct = Math.round(((slideIdx + 1) / total) * 100);
+  const xpVal = ROADMAP_LEVEL_XP[activeTopic.level] || 25;
+  const needsCheck = (slide.quiz && quizPicked === null) || (slide.pianoQuiz && pianoResult !== 'correct');
+
+  let quizHtml = '';
+  if (slide.quiz) {
+    const answered = quizPicked !== null;
+    quizHtml = `
+      <p class="lp-quiz-prompt">${slide.quiz.prompt}</p>
+      <div class="lp-quiz-options">
+        ${slide.quiz.options.map((opt, i) => {
+          let cls = '';
+          if (answered) {
+            if (i === slide.quiz.answer) cls = 'is-correct';
+            else if (i === quizPicked) cls = 'is-wrong';
+          }
+          return `<button type="button" class="lp-opt ${cls}" data-lp-opt="${i}" ${answered ? 'disabled' : ''}>${esc(opt)}</button>`;
+        }).join('')}
+      </div>
+      ${answered ? `<div class="feedback-bar is-${quizPicked === slide.quiz.answer ? 'correct' : 'wrong'}">${esc(quizPicked === slide.quiz.answer ? slide.quiz.explain : `Not quite — ${slide.quiz.explain}`)}</div>` : ''}
+    `;
+  }
+
+  let pianoQuizHtml = '';
+  if (slide.pianoQuiz) {
+    const preferFlats = Boolean(slide.pianoQuiz.preferFlats);
+    const picked = [...pianoSelected].sort((a, b) => a - b);
+    pianoQuizHtml = `
+      <p class="lp-quiz-prompt">${slide.pianoQuiz.prompt}</p>
+      <div id="lp-quiz-piano"></div>
+      <div class="lab-selected-row">
+        <span>Selected: <strong id="lp-selected-text">${picked.length ? formatMidiList(picked, preferFlats) : 'none yet'}</strong></span>
+        <button type="button" class="btn-text" id="btn-lp-clear">Clear</button>
+      </div>
+      ${pianoResult ? `<div class="feedback-bar is-${pianoResult}">${esc(pianoResult === 'correct' ? slide.pianoQuiz.explain : `Try ${formatMidiList(slide.pianoQuiz.target, preferFlats)}.`)}</div>` : ''}
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-lp-check-piano">Check notes</button>
+    `;
+  }
+
+  root.innerHTML = `
+    <div class="lp-wrap">
+      <div class="lp-top">
+        <button type="button" class="btn-text" id="btn-lp-exit">← Roadmap</button>
+        <div class="lp-progress-wrap">
+          <div class="lp-progress-meta"><span>${LEVEL_NAMES[activeTopic.level]} · ${esc(activeTopic.title)}</span><span>${slideIdx + 1}/${total}</span></div>
+          <div class="mini-progress"><div style="width:${pct}%"></div></div>
+        </div>
+        <span class="pill-tag is-sage">+${xpVal} XP</span>
+      </div>
+
+      <article class="lp-card">
+        <h2 class="lp-title">${esc(slide.title)}</h2>
+        ${slide.body ? `<p class="lp-body">${slide.body}</p>` : ''}
+
+        ${slide.audio?.length ? `
+          <div class="lp-audio-row">
+            ${slide.audio.map((a, i) => `<button type="button" class="btn btn-secondary btn-sm" data-lp-audio="${i}">${esc(a.label)}</button>`).join('')}
+          </div>
+        ` : ''}
+
+        ${slide.staff ? `<div class="lab-staff">${renderStaffSVG(slide.staff.midis, { stacked: slide.staff.stacked, width: 280, height: slide.staff.clef === 'grand' ? 156 : 112, clef: slide.staff.clef || 'treble', preferFlats: Boolean(slide.staff.preferFlats) })}</div>` : ''}
+        ${slide.piano ? `<div class="lp-piano-wrap" id="lp-piano"></div>` : ''}
+        ${slide.tip ? `<div class="lp-tip">${slide.tip}</div>` : ''}
+        ${quizHtml}
+        ${pianoQuizHtml}
+
+        <div class="lp-footer">
+          <button type="button" class="btn btn-secondary" id="btn-lp-prev" ${slideIdx === 0 ? 'disabled' : ''}>← Back</button>
+          <div class="lp-dots">
+            ${lesson.slides.map((_, i) => `<span class="lp-dot ${i === slideIdx ? 'active' : (i < slideIdx ? 'done' : '')}"></span>`).join('')}
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-lp-next" ${needsCheck ? 'disabled' : ''}>${isLast ? `Complete (+${xpVal} XP)` : 'Continue →'}</button>
+        </div>
+      </article>
+    </div>
+  `;
+
+  root.querySelector('#btn-lp-exit')?.addEventListener('click', () => {
+    stopAllAudio();
+    activeTopic = null;
+    renderRoadmap();
+  });
+  root.querySelector('#btn-lp-prev')?.addEventListener('click', () => {
+    if (slideIdx > 0) {
+      stopAllAudio();
+      slideIdx--;
+      quizPicked = null;
+      pianoSelected.clear();
+      pianoResult = null;
+      renderRoadmap();
+    }
+  });
+  root.querySelector('#btn-lp-next')?.addEventListener('click', () => {
+    if (needsCheck) return;
+    stopAllAudio();
+    if (isLast) completeTopic(activeTopic);
+    else {
+      slideIdx++;
+      quizPicked = null;
+      pianoSelected.clear();
+      pianoResult = null;
+      renderRoadmap();
+    }
+  });
+
+  root.querySelectorAll('[data-lp-audio]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const a = slide.audio[Number(btn.getAttribute('data-lp-audio'))];
+      if (a?.play) playItemAudio(a.play);
+    });
+  });
+
+  root.querySelectorAll('[data-lp-opt]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      quizPicked = Number(btn.getAttribute('data-lp-opt'));
+      renderRoadmap();
+    });
+  });
+
+  if (slide.piano) renderPiano(root.querySelector('#lp-piano'), slide.piano);
+
+  if (slide.pianoQuiz) {
+    const preferFlats = Boolean(slide.pianoQuiz.preferFlats);
+    renderPiano(root.querySelector('#lp-quiz-piano'), {
+      startMidi: 60,
+      octaves: 1,
+      interactive: true,
+      selected: pianoSelected,
+      rootMidi: 60,
+      preferFlats,
+      onKeyPress: () => {
+        const el = root.querySelector('#lp-selected-text');
+        const arr = [...pianoSelected].sort((a, b) => a - b);
+        if (el) el.textContent = arr.length ? formatMidiList(arr, preferFlats) : 'none yet';
+      }
+    });
+    root.querySelector('#btn-lp-clear')?.addEventListener('click', () => { pianoSelected.clear(); pianoResult = null; renderRoadmap(); });
+    root.querySelector('#btn-lp-check-piano')?.addEventListener('click', () => {
+      const ok = samePitchClassSet([...pianoSelected], slide.pianoQuiz.target);
+      pianoResult = ok ? 'correct' : 'wrong';
+      if (ok) playItemAudio({ kind: 'chord', midis: slide.pianoQuiz.target });
+      renderRoadmap();
+    });
+  }
+}
+
+function renderTimeline(root) {
+  const timeline = root.querySelector('#rm-timeline');
+  if (!timeline) return;
+
+  const state = getState();
+  const doneMap = state.roadmapDone || {};
+  const q = query.trim().toLowerCase();
+  const chapters = ROADMAP_CHAPTERS.filter(ch => activeLevel === 'ALL' || ch.level === activeLevel);
+
+  const chapterHtml = chapters.map(ch => {
+    const items = ch.items.filter(item => {
+      const done = Boolean(doneMap[item.id]);
+      if (activeStatus === 'todo' && done) return false;
+      if (activeStatus === 'done' && !done) return false;
+      if (!q) return true;
+      return `${item.title} ${item.form} ${item.desc}`.toLowerCase().includes(q);
+    });
+    if (!items.length) return '';
+    const chDone = ch.items.filter(i => doneMap[i.id]).length;
+    const xpVal = ROADMAP_LEVEL_XP[ch.level] || 25;
+
+    return `
+      <article class="rm-chapter">
+        <div class="rm-rail" aria-hidden="true">
+          <span class="rm-node ${chDone === ch.items.length ? 'is-complete' : (chDone > 0 ? 'is-partial' : '')}"></span>
+          <span class="rm-line"></span>
+        </div>
+        <div class="rm-chapter-body">
+          <div class="rm-chapter-head">
+            <div><span class="lv-pill lv-${ch.level.toLowerCase()}">${LEVEL_NAMES[ch.level]}</span><h3>${esc(ch.title)}</h3></div>
+            <span class="rm-count">${chDone}/${ch.items.length}</span>
+          </div>
+          <div class="rm-list">
+            ${items.map(item => {
+              const done = Boolean(doneMap[item.id]);
+              const open = expanded.has(item.id);
+              const hasFull = Boolean(LESSON_CONTENT[item.id]);
+              return `
+                <div class="rm-row ${done ? 'is-done' : ''} ${open ? 'is-open' : ''}">
+                  <div class="rm-row-main">
+                    <button type="button" class="rm-check ${done ? 'checked' : ''}" data-rm-check="${esc(item.id)}" aria-label="Mark ${esc(item.title)} learned" aria-pressed="${done}">
+                      ${done ? '✓' : ''}
+                    </button>
+                    <button type="button" class="rm-toggle" data-rm-open="${esc(item.id)}" aria-expanded="${open}">
+                      <span class="rm-title">${esc(item.title)}</span>
+                      <span class="rm-meta">
+                        <span class="rm-xp ${done ? 'is-earned' : ''}">+${xpVal} XP</span>
+                        <span class="rm-chev">⌄</span>
+                      </span>
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm rm-learn-btn" data-rm-learn="${esc(item.id)}">${hasFull ? 'Learn' : 'Open'}</button>
+                  </div>
+                  ${open ? `
+                    <div class="rm-detail">
+                      <div class="rm-form">${esc(item.form)}</div>
+                      <p>${esc(item.desc)}</p>
+                      <div class="rm-detail-actions">
+                        <button type="button" class="btn btn-primary btn-sm" data-rm-learn="${esc(item.id)}">Start interactive lesson →</button>
+                        ${item.play ? `<button type="button" class="btn btn-secondary btn-sm" data-rm-play="${esc(item.id)}">♪ Hear example</button>` : ''}
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  timeline.innerHTML = chapterHtml || '<div class="empty-msg">No topics match your search.</div>';
+
+  timeline.querySelectorAll('[data-rm-learn]').forEach(b => b.addEventListener('click', () => openTopicLesson(b.getAttribute('data-rm-learn'))));
+  timeline.querySelectorAll('[data-rm-open]').forEach(b => b.addEventListener('click', () => {
+    const id = b.getAttribute('data-rm-open');
+    if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
+    renderTimeline(root);
+  }));
+  timeline.querySelectorAll('[data-rm-play]').forEach(b => b.addEventListener('click', () => {
+    const item = ROADMAP_BY_ID.get(b.getAttribute('data-rm-play'));
+    if (item?.play) playItemAudio(item.play);
+  }));
+  timeline.querySelectorAll('[data-rm-check]').forEach(b => b.addEventListener('click', () => {
+    const id = b.getAttribute('data-rm-check');
+    const item = ROADMAP_BY_ID.get(id);
+    if (!item) return;
+    const prevLv = calculateXP(state).overall.level;
+    const wasDone = Boolean(state.roadmapDone[id]);
+    const xpGain = ROADMAP_LEVEL_XP[item.level] || 25;
+    if (wasDone) delete state.roadmapDone[id];
+    else state.roadmapDone[id] = Date.now();
+    saveState({ silent: true });
+    const nextLv = calculateXP(state).overall.level;
+    renderRoadmap();
+    if (!wasDone) showToast(nextLv > prevLv ? `Level Up! Lv. ${nextLv} (+${xpGain} XP)` : `+${xpGain} XP · ${item.title}`, 'success');
+  }));
+}
+
+export function renderRoadmap() {
+  const root = document.getElementById('view-roadmap');
+  if (!root) return;
+
+  if (activeTopic) {
+    renderLessonPlayer(root);
+    return;
+  }
+
+  const state = getState();
+  const { overall, tracks } = calculateXP(state);
+  const nextTopic = getNextUnfinishedTopic();
+
+  root.innerHTML = `
+    <div class="view-head">
+      <div>
+        <h2>Roadmap</h2>
+        <p>Step-by-step interactive lessons from scratch. Earn XP across Ear, Theory, and Harmony.</p>
+      </div>
+      ${nextTopic ? `<button type="button" class="btn btn-primary btn-sm rm-next-btn" data-rm-next="${esc(nextTopic.id)}"><span class="rm-next-label">Next: ${esc(nextTopic.title)}</span><span aria-hidden="true">→</span></button>` : `<span class="pill-tag is-sage">All 48 complete ✓</span>`}
+    </div>
+
+    <div class="xp-card">
+      <div class="xp-top">
+        <div class="xp-badge-wrap">
+          <div class="xp-lv">Lv. ${overall.level}</div>
+          <div>
+            <div class="xp-rank">${esc(overall.rank)}</div>
+            <div class="xp-sub">${overall.xp} total XP · ${overall.needed - overall.current} XP to Lv. ${overall.level + 1}</div>
+          </div>
+        </div>
+        <div class="xp-nums"><strong>${overall.current}</strong> <span>/ ${overall.needed} XP</span></div>
+      </div>
+      <div class="xp-track is-hero"><div class="xp-fill" style="width:${overall.pct}%"></div></div>
+
+      <div class="xp-tracks">
+        <div class="track-card is-ear">
+          <div class="track-head"><span><i></i>Ear</span><strong>Lv. ${tracks.ear.level}</strong></div>
+          <div class="xp-track"><div class="xp-fill" style="width:${tracks.ear.pct}%"></div></div>
+          <div class="track-meta"><span>${tracks.ear.xp} XP</span><span>${tracks.ear.correct} drills</span></div>
+        </div>
+        <div class="track-card is-theory">
+          <div class="track-head"><span><i></i>Theory</span><strong>Lv. ${tracks.theory.level}</strong></div>
+          <div class="xp-track"><div class="xp-fill" style="width:${tracks.theory.pct}%"></div></div>
+          <div class="track-meta"><span>${tracks.theory.xp} XP</span><span>${tracks.theory.labLearned} lab · ${tracks.theory.reviewedCards} cards</span></div>
+        </div>
+        <div class="track-card is-harmony">
+          <div class="track-head"><span><i></i>Harmony</span><strong>Lv. ${tracks.harmony.level}</strong></div>
+          <div class="xp-track"><div class="xp-fill" style="width:${tracks.harmony.pct}%"></div></div>
+          <div class="track-meta"><span>${tracks.harmony.xp} XP</span><span>${tracks.harmony.done}/${tracks.harmony.total} lessons</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rm-levels" role="tablist">
+      ${['L1', 'L2', 'L3', 'ALL'].map(lv => {
+        const d = lv === 'ALL' ? tracks.harmony.done : tracks.harmony[lv].done;
+        const t = lv === 'ALL' ? tracks.harmony.total : tracks.harmony[lv].total;
+        const p = Math.round((d / Math.max(1, t)) * 100);
+        return `
+          <button type="button" class="rm-lv-card lv-${lv.toLowerCase()} ${activeLevel === lv ? 'active' : ''}" data-rm-lv="${lv}">
+            <div><strong>${LEVEL_NAMES[lv]}</strong><span>${d}/${t}</span></div>
+            <div class="xp-track is-mini"><div class="xp-fill" style="width:${p}%"></div></div>
+          </button>
+        `;
+      }).join('')}
+    </div>
+
+    <div class="rm-toolbar">
+      <input type="search" id="rm-search" value="${esc(query)}" placeholder="Search scales, cadences, modes…" aria-label="Search roadmap">
+      <div class="segmented-bar is-compact">
+        ${['all', 'todo', 'done'].map(st => `<button type="button" class="seg-btn ${activeStatus === st ? 'active' : ''}" data-rm-st="${st}">${st === 'all' ? 'All' : (st === 'todo' ? 'To learn' : 'Learned')}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="rm-timeline" id="rm-timeline"></div>
+  `;
+
+  root.querySelector('[data-rm-next]')?.addEventListener('click', e => openTopicLesson(e.currentTarget.getAttribute('data-rm-next')));
+  root.querySelectorAll('[data-rm-lv]').forEach(b => b.addEventListener('click', () => { activeLevel = b.getAttribute('data-rm-lv'); renderRoadmap(); }));
+  root.querySelectorAll('[data-rm-st]').forEach(b => b.addEventListener('click', () => { activeStatus = b.getAttribute('data-rm-st'); renderRoadmap(); }));
+  // Search updates ONLY #rm-timeline — preserves XP card, level tabs, and input focus
+  root.querySelector('#rm-search')?.addEventListener('input', e => { query = e.target.value; renderTimeline(root); });
+
+  renderTimeline(root);
+}
