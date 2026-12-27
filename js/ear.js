@@ -16,7 +16,7 @@ let tier = 2; // 1 = Starter, 2 = Core, 3 = All
 let intervalDir = 'asc'; // 'asc' | 'desc' | 'harm'
 let allKeys = false;
 let question = null;
-let lastQuestionId = null;
+let lastQuestionId = undefined;
 let lastRootMidi = 60;
 let answered = null;
 let options = [];
@@ -264,7 +264,7 @@ export function renderEar() {
   root.querySelectorAll('[data-ear-cat]').forEach(btn => {
     btn.addEventListener('click', () => {
       category = btn.getAttribute('data-ear-cat');
-      lastQuestionId = null;
+      lastQuestionId = undefined;
       tapTimes = [];
       tapBpm = null;
       nextQuestion();

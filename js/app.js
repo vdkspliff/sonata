@@ -7,7 +7,7 @@ import { renderToday, isStudying, exitStudy, handleStudyKeydown } from './study.
 import { renderLab, resetLabView } from './lab.js';
 import { renderEar, handleEarKeydown } from './ear.js';
 import { renderRoadmap, openTopicLesson, resetRoadmapView } from './roadmap.js';
-import { renderLibrary, initAddModal, openAddModal } from './library.js';
+import { renderLibrary, initAddModal, openAddModal, openSyncModal } from './library.js';
 import { stopAllAudio } from './audio.js';
 import { isCardDue } from './fsrs.js';
 
@@ -95,6 +95,8 @@ function boot() {
 
   document.getElementById('btn-sidebar-add')?.addEventListener('click', openAddModal);
   document.getElementById('btn-mobile-add')?.addEventListener('click', openAddModal);
+  document.getElementById('btn-nav-sync')?.addEventListener('click', openSyncModal);
+  document.getElementById('btn-mobile-sync')?.addEventListener('click', openSyncModal);
   document.getElementById('btn-theme-toggle')?.addEventListener('click', toggleTheme);
   document.getElementById('btn-mobile-theme')?.addEventListener('click', toggleTheme);
   document.getElementById('btn-logo-home')?.addEventListener('click', () => navigate('view-today'));

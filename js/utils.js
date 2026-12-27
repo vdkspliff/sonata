@@ -18,7 +18,9 @@ export function clamp(val, min, max) {
 export function pickNoRepeat(arr, lastValue = undefined, getKey = x => x) {
   if (!arr.length) return undefined;
   if (arr.length === 1) return arr[0];
-  const lastKey = lastValue !== undefined ? getKey(lastValue) : undefined;
+  const lastKey = (lastValue !== undefined && lastValue !== null)
+    ? (typeof lastValue === 'object' ? getKey(lastValue) : lastValue)
+    : undefined;
   let candidate;
   for (let i = 0; i < 6; i++) {
     candidate = arr[Math.floor(Math.random() * arr.length)];
