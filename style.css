@@ -751,6 +751,9 @@ input:focus, textarea:focus, select:focus {
 .lp-progress-meta span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .lp-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 430px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 18px;
@@ -794,14 +797,24 @@ input:focus, textarea:focus, select:focus {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 24px;
-  padding-top: 16px;
+  margin-top: auto;
+  padding-top: 20px;
   border-top: 1px solid var(--border);
 }
-.lp-dots { display: flex; gap: 6px; }
-.lp-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--surface-3); }
+.lp-dots { display: flex; align-items: center; gap: 8px; }
+.lp-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface-3);
+  cursor: pointer;
+  transition: width 0.16s ease, background 0.16s ease, transform 0.12s ease;
+}
+.lp-dot:hover { background: var(--text-3); transform: scale(1.15); }
 .lp-dot.done { background: var(--sage); }
-.lp-dot.active { background: var(--accent); width: 20px; border-radius: 999px; }
+.lp-dot.active { background: var(--accent); width: 22px; border-radius: 999px; }
 
 /* Today Next Lesson CTA */
 .today-next-lesson {
@@ -827,10 +840,10 @@ input:focus, textarea:focus, select:focus {
 .today-next-arrow { font-size: 16px; color: var(--text-3); }
 
 @media (max-width: 819px) {
-  .lp-card { padding: 20px 18px 18px; }
+  .lp-card { min-height: 360px; padding: 20px 18px 18px; }
   .lp-title { font-size: 20px; }
   .lp-quiz-options { grid-template-columns: 1fr; }
-  .lp-dots { display: none; }
+  .lp-dots { gap: 6px; }
 }
 
 /* Library */

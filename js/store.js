@@ -67,6 +67,22 @@ export function getState() {
   return state;
 }
 
+/**
+ * Returns true when a card is unlocked for review:
+ * - Custom cards (no `unlockedBy`) are always unlocked.
+ * - Already-reviewed cards stay unlocked so progress is never hidden.
+ * - Starter cards unlock as soon as any mapped Roadmap topic or Lab item is learned.
+ */
+export function isCardUnlocked(card, st = state) {
+  if (!card?.unlockedBy) return true;
+  if ((card.stats?.reps || 0) > 0 || (card.stats?.lapses || 0) > 0) return true;
+  const doneRoadmap = st?.roadmapDone || {};
+  const labProg = st?.labProgress || {};
+  const rmOk = (card.unlockedBy.roadmap || []).some(id => Boolean(doneRoadmap[id]));
+  const labOk = (card.unlockedBy.lab || []).some(id => (labProg[id]?.stage || 0) >= 2);
+  return rmOk || labOk;
+}
+
 export function saveState({ silent = false } = {}) {
   try {
     localStorage.setItem(KEY, JSON.stringify(state));

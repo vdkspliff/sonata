@@ -5,7 +5,7 @@
  * - Desktop keyboard shortcuts: Space/Enter (flip), 1-4 (grade), R (replay)
  */
 
-import { getState, saveState, getTodayKey, recordReviewCount, calculateStreak, showToast } from './store.js';
+import { getState, saveState, getTodayKey, recordReviewCount, calculateStreak, showToast, isCardUnlocked } from './store.js';
 import { isCardDue, isCardNew, scheduleCard, formatIntervalLabel } from './fsrs.js';
 import { playItemAudio, stopAllAudio } from './audio.js';
 import { renderStaffSVG } from './staff.js';
@@ -21,8 +21,9 @@ let flipped = false;
 let selectedDeck = 'all';
 
 function getScopedCards() {
-  const cards = getState().cards || [];
-  return selectedDeck === 'all' ? cards : cards.filter(c => c.deck === selectedDeck);
+  const st = getState();
+  const unlocked = (st.cards || []).filter(c => isCardUnlocked(c, st));
+  return selectedDeck === 'all' ? unlocked : unlocked.filter(c => c.deck === selectedDeck);
 }
 
 export function startStudy(practice = false) {
@@ -92,10 +93,11 @@ export function renderToday() {
   const root = document.getElementById('view-today');
   if (!root) return;
   const state = getState();
+  const allUnlocked = (state.cards || []).filter(c => isCardUnlocked(c, state));
   const scoped = getScopedCards();
   const due = scoped.filter(c => isCardDue(c));
   const newCount = scoped.filter(c => isCardNew(c)).length;
-  const decks = ['all', ...new Set((state.cards || []).map(c => c.deck))];
+  const decks = ['all', ...new Set(allUnlocked.map(c => c.deck))];
 
   if (studying && sessionCards[idx]) {
     const card = sessionCards[idx];
@@ -209,13 +211,13 @@ export function renderToday() {
           </div>
 
           <div class="hero-metric">
-            <span class="hero-num ${due.length === 0 ? 'is-done' : ''}">${due.length === 0 ? '✓' : due.length}</span>
-            <span class="hero-label">${due.length === 0 ? 'All caught up' : (due.length === 1 ? 'card ready' : 'cards ready')}</span>
+            <span class="hero-num ${due.length === 0 ? 'is-done' : ''}">${allUnlocked.length === 0 ? '♪' : (due.length === 0 ? '✓' : due.length)}</span>
+            <span class="hero-label">${allUnlocked.length === 0 ? 'Learn first' : (due.length === 0 ? 'All caught up' : (due.length === 1 ? 'card ready' : 'cards ready'))}</span>
           </div>
-          <p class="hero-sub">${due.length === 0 ? 'All scheduled reviews completed for today' : `${Math.min(newCount, due.length)} new · ${Math.max(0, due.length - newCount)} review · ~${estMin} min`}</p>
+          <p class="hero-sub">${allUnlocked.length === 0 ? 'Cards unlock automatically as you complete lessons & Lab items' : (due.length === 0 ? 'All scheduled reviews completed for today' : `${Math.min(newCount, due.length)} new · ${Math.max(0, due.length - newCount)} review · ~${estMin} min`)}</p>
 
           <button type="button" class="btn btn-primary btn-cta-hero" id="btn-start-today">
-            ${due.length ? 'Start reviewing' : 'Practice all cards'}
+            ${allUnlocked.length === 0 ? 'Start first lesson →' : (due.length ? 'Start reviewing' : 'Practice unlocked cards')}
           </button>
           ${due.length ? `<button type="button" class="btn-quiet" id="btn-practice-today">Practice without affecting schedule</button>` : ''}
         </article>
@@ -226,7 +228,7 @@ export function renderToday() {
         <span class="sep">·</span>
         <span>Streak: <strong>${streak} ${streak === 1 ? 'day' : 'days'}</strong></span>
         <span class="sep">·</span>
-        <span>Library: <strong>${(state.cards || []).length}</strong></span>
+        <span>Unlocked: <strong>${allUnlocked.length}/${(state.cards || []).length}</strong></span>
       </div>
 
       ${nextTopic ? `
@@ -245,7 +247,17 @@ export function renderToday() {
     selectedDeck = e.target.value;
     renderToday();
   });
-  root.querySelector('#btn-start-today')?.addEventListener('click', () => startStudy(due.length === 0));
+  root.querySelector('#btn-start-today')?.addEventListener('click', () => {
+    if (allUnlocked.length === 0) {
+      if (nextTopic) {
+        window.dispatchEvent(new CustomEvent('sonata:navigate', { detail: { viewId: 'view-roadmap', topicId: nextTopic.id } }));
+      } else {
+        window.dispatchEvent(new CustomEvent('sonata:navigate', { detail: { viewId: 'view-roadmap' } }));
+      }
+      return;
+    }
+    startStudy(due.length === 0);
+  });
   root.querySelector('#btn-practice-today')?.addEventListener('click', () => startStudy(true));
   root.querySelector('#btn-today-next-lesson')?.addEventListener('click', () => {
     if (nextTopic) {

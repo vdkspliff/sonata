@@ -2,7 +2,7 @@
  * Sonata — Library Deck Browser, Free-Play Piano, Backup I/O & Add Card Dialog
  */
 
-import { getState, saveState, exportStateJSON, importStateJSON, showToast } from './store.js';
+import { getState, saveState, exportStateJSON, importStateJSON, showToast, isCardUnlocked } from './store.js';
 import { getSyncCredentials, clearSyncCredentials, getLastSyncTime, syncSonataWithGist } from './sync.js';
 import { isCardDue, createDefaultStats } from './fsrs.js';
 import { renderPiano } from './piano.js';
@@ -15,12 +15,18 @@ let activeDeck = 'all';
 function renderCardsList(root) {
   const listEl = root.querySelector('#lib-cards-list');
   if (!listEl) return;
-  const cards = getState().cards || [];
+  const st = getState();
+  const cards = (st.cards || []).filter(c => isCardUnlocked(c, st));
+  const lockedCount = (st.cards || []).length - cards.length;
   const q = searchQ.trim().toLowerCase();
   const filtered = cards.filter(c => {
     if (activeDeck !== 'all' && c.deck !== activeDeck) return false;
     return !q || `${c.deck} ${c.front} ${c.back} ${c.desc || ''}`.toLowerCase().includes(q);
   });
+
+  const emptyText = cards.length === 0 && lockedCount > 0
+    ? `Complete lessons in Roadmap or Lab to unlock ${lockedCount} starter flashcards.`
+    : 'No flashcards match your filter.';
 
   listEl.innerHTML = filtered.length ? filtered.map(c => `
     <div class="card-row">
@@ -33,7 +39,7 @@ function renderCardsList(root) {
         <button type="button" class="icon-btn" data-lib-del="${esc(c.id)}" aria-label="Delete card">×</button>
       </div>
     </div>
-  `).join('') : '<div class="empty-msg">No flashcards match your filter.</div>';
+  `).join('') : `<div class="empty-msg">${emptyText}</div>`;
 
   listEl.querySelectorAll('[data-lib-play]').forEach(b => b.addEventListener('click', () => {
     const card = cards.find(c => c.id === b.getAttribute('data-lib-play'));
@@ -56,7 +62,9 @@ export function renderLibrary() {
   const root = document.getElementById('view-library');
   if (!root) return;
   const state = getState();
-  const cards = state.cards || [];
+  const allCards = state.cards || [];
+  const cards = allCards.filter(c => isCardUnlocked(c, state));
+  const lockedCount = allCards.length - cards.length;
 
   const byDeck = new Map();
   for (const c of cards) {
@@ -69,7 +77,7 @@ export function renderLibrary() {
     <div class="view-head">
       <div>
         <h2>Library</h2>
-        <p>Browse your decks, test ideas on the piano, or back up your progress.</p>
+        <p>${lockedCount > 0 ? `${cards.length} unlocked · ${lockedCount} unlock as you finish lessons.` : 'Browse your decks, test ideas on the piano, or back up your progress.'}</p>
       </div>
       <div class="lib-head-actions">
         <button type="button" class="btn btn-secondary btn-sm" id="btn-lib-sync">Sync</button>

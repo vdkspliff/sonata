@@ -2,7 +2,7 @@
  * Sonata — Main Application Orchestrator & Router (DAG root)
  */
 
-import { getState, saveState, resetState, subscribe, showToast } from './store.js';
+import { getState, saveState, resetState, subscribe, showToast, isCardUnlocked } from './store.js';
 import { renderToday, isStudying, exitStudy, handleStudyKeydown } from './study.js';
 import { renderLab, resetLabView } from './lab.js';
 import { renderEar, handleEarKeydown } from './ear.js';
@@ -38,7 +38,8 @@ function toggleTheme() {
 function updateDueBadge() {
   const badge = document.getElementById('nav-due-badge');
   if (!badge) return;
-  const allDue = (getState().cards || []).filter(c => isCardDue(c)).length;
+  const st = getState();
+  const allDue = (st.cards || []).filter(c => isCardUnlocked(c, st) && isCardDue(c)).length;
   badge.textContent = String(allDue);
   badge.classList.toggle('hidden', allDue === 0);
 }

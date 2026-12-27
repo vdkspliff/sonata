@@ -6,7 +6,7 @@ import { ROADMAP_CHAPTERS, ROADMAP_LEVEL_XP, ROADMAP_BY_ID, ALL_ROADMAP_ITEMS } 
 import { getLessonForTopic, LESSON_CONTENT } from './lessons.js';
 import { samePitchClassSet, formatMidiList } from './theory.js';
 import { calculateXP } from './xp.js';
-import { getState, saveState, showToast } from './store.js';
+import { getState, saveState, showToast, isCardUnlocked } from './store.js';
 import { playItemAudio, stopAllAudio } from './audio.js';
 import { renderPiano } from './piano.js';
 import { renderStaffSVG } from './staff.js';
@@ -58,10 +58,14 @@ function completeTopic(item) {
   const prevLv = calculateXP(state).overall.level;
   const xpGain = ROADMAP_LEVEL_XP[item.level] || 25;
   if (!wasDone) {
+    const beforeUnlocked = (state.cards || []).filter(c => isCardUnlocked(c, state)).length;
     state.roadmapDone[item.id] = Date.now();
-    saveState({ silent: true });
+    saveState();
+    const afterUnlocked = (state.cards || []).filter(c => isCardUnlocked(c, state)).length;
+    const newlyUnlocked = Math.max(0, afterUnlocked - beforeUnlocked);
     const newLv = calculateXP(state).overall.level;
-    showToast(newLv > prevLv ? `Level Up! Lv. ${newLv} (+${xpGain} XP)` : `Lesson complete! +${xpGain} XP`, 'success');
+    const cardNote = newlyUnlocked > 0 ? ` · +${newlyUnlocked} card${newlyUnlocked === 1 ? '' : 's'} unlocked` : '';
+    showToast(newLv > prevLv ? `Level Up! Lv. ${newLv} (+${xpGain} XP)${cardNote}` : `Lesson complete! +${xpGain} XP${cardNote}`, 'success');
   } else {
     showToast(`Reviewed ${item.title}`, 'info');
   }
@@ -142,8 +146,8 @@ function renderLessonPlayer(root) {
 
         <div class="lp-footer">
           <button type="button" class="btn btn-secondary" id="btn-lp-prev" ${slideIdx === 0 ? 'disabled' : ''}>← Back</button>
-          <div class="lp-dots">
-            ${lesson.slides.map((_, i) => `<span class="lp-dot ${i === slideIdx ? 'active' : (i < slideIdx ? 'done' : '')}"></span>`).join('')}
+          <div class="lp-dots" role="tablist" aria-label="Lesson pages">
+            ${lesson.slides.map((s, i) => `<button type="button" class="lp-dot ${i === slideIdx ? 'active' : (i < slideIdx ? 'done' : '')}" data-lp-dot="${i}" role="tab" aria-selected="${i === slideIdx}" aria-label="Go to slide ${i + 1}: ${esc(s.title)}"></button>`).join('')}
           </div>
           <button type="button" class="btn btn-primary" id="btn-lp-next" ${needsCheck ? 'disabled' : ''}>${isLast ? `Complete (+${xpVal} XP)` : 'Continue →'}</button>
         </div>
@@ -177,6 +181,19 @@ function renderLessonPlayer(root) {
       pianoResult = null;
       renderRoadmap();
     }
+  });
+
+  root.querySelectorAll('[data-lp-dot]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetIdx = Number(btn.getAttribute('data-lp-dot'));
+      if (targetIdx === slideIdx || targetIdx < 0 || targetIdx >= total) return;
+      stopAllAudio();
+      slideIdx = targetIdx;
+      quizPicked = null;
+      pianoSelected.clear();
+      pianoResult = null;
+      renderRoadmap();
+    });
   });
 
   root.querySelectorAll('[data-lp-audio]').forEach(btn => {
