@@ -699,6 +699,14 @@ export const LESSONS_L2 = {
       {
         title: 'Tap the push pocket',
         body: 'Keep your foot on <strong>1–2–3–4</strong> and clap <strong>1, 2, 3, and the &amp; of 4</strong>.',
+        rhythmTap: {
+          prompt: 'Tap <strong>1, 3, and the &amp; of 4</strong> (leave beat 4 silent):',
+          slots: 8,
+          groups: [2, 2, 2, 2],
+          labels: ['1', '&', '2', '&', '3', '&', '4', '&'],
+          targetIndices: [0, 4, 7],
+          explain: 'Leaving beat 4 silent makes the early push on the & of 4 punch across the barline.'
+        },
         audio: [
           { label: '♪ Practice groove @108', play: { kind: 'rhythm', pattern: [3, 0, 2, 0, 2, 0, 0, 1], bpm: 108, subdivision: 2, groups: [2, 2, 2, 2] } }
         ]

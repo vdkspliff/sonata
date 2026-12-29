@@ -336,6 +336,57 @@ test('drum kit engine: DRUM_KITS, deterministic voice mapping & safe dual-layer 
   playRhythm([3, 2, 1, 2], { bpm: 120, subdivision: 1, groups: [4] });
 });
 
+test('pre-tag sweep: L26 rhythmTap, L34 noteLabels > preferFlats, L60 unordered set, gradingMode & accentMidis', () => {
+  // L26 (rm-syncopation) 8-slot push grid: target [0, 4, 7] (1, 3, & of 4), excluding 6 (beat 4)
+  const l26Rt = LESSON_CONTENT['rm-syncopation'].slides[3].rhythmTap;
+  assert.ok(l26Rt);
+  assert.equal(l26Rt.slots, 8);
+  assert.deepEqual(l26Rt.groups, [2, 2, 2, 2]);
+  assert.deepEqual(l26Rt.targetIndices, [0, 4, 7]);
+  assert.ok(!l26Rt.targetIndices.includes(6), 'Beat 4 (index 6) must be a miss');
+
+  // L34 (rm-passing-dim) explicit noteLabels override preferFlats: true
+  const l34Piano = LESSON_CONTENT['rm-passing-dim'].slides[1].piano;
+  const l34Gt = LESSON_CONTENT['rm-passing-dim'].slides[3].guidedTouch;
+  const l34Pq = LESSON_CONTENT['rm-passing-dim'].slides[7].pianoQuiz;
+  for (const cfg of [l34Piano, l34Gt, l34Pq]) {
+    assert.equal(cfg.preferFlats, true);
+    assert.deepEqual(cfg.noteLabels, { 61: 'C♯', 70: 'B♭' });
+    // Exact precedence rule used by piano.js / pianoroll.js / roadmap.js
+    const resolve = (m) => (cfg.noteLabels && cfg.noteLabels[m] !== undefined) ? cfg.noteLabels[m] : (cfg.preferFlats ? 'D♭' : 'C♯');
+    assert.equal(resolve(61), 'C♯');
+    assert.equal(resolve(70), 'B♭');
+  }
+
+  // L60 (rm-key-sigs) unordered set grading on [61, 66]
+  const l60Target = LESSON_CONTENT['rm-key-sigs'].slides[7].pianoQuiz.target;
+  assert.deepEqual(l60Target, [61, 66]);
+  assert.equal(samePitchClassSet([66, 61], l60Target), true);
+  assert.equal(samePitchClassSet([61, 66], l60Target), true);
+  assert.equal(sameExactMidiSet([66, 61], l60Target), true);
+  assert.equal(sameExactMidiSet([61, 66], l60Target), true);
+
+  // Lint gradingMode & accentMidis membership across all 68 lessons
+  const validModes = new Set([undefined, 'pitchClass', 'exactMidi']);
+  for (const item of ALL_ROADMAP_ITEMS) {
+    LESSON_CONTENT[item.id].slides.forEach((s, i) => {
+      const sn = i + 1;
+      if (s.guidedTouch) assert.ok(validModes.has(s.guidedTouch.gradingMode), `${item.id} S${sn} invalid guidedTouch gradingMode`);
+      if (s.pianoQuiz) assert.ok(validModes.has(s.pianoQuiz.gradingMode), `${item.id} S${sn} invalid pianoQuiz gradingMode`);
+      if (s.piano?.accentMidis?.length) {
+        const hs = new Set(s.piano.highlights || []);
+        for (const m of s.piano.accentMidis) assert.ok(hs.has(m), `${item.id} S${sn} piano accent ${m} not in highlights`);
+      }
+      (s.audio || []).forEach((a, ai) => {
+        const p = a.play;
+        if (!p?.accentMidis?.length) return;
+        const pool = new Set(Array.isArray(p.chords) ? p.chords.flat() : (Array.isArray(p.midis) ? p.midis : []));
+        for (const m of p.accentMidis) assert.ok(pool.has(m), `${item.id} S${sn} audio[${ai}] accent ${m} not in notes`);
+      });
+    });
+  }
+});
+
 test('v2.0.1 lock-in: metadata, no <code>, 3+ quiz options, <=24st guidedTouch & voicing fixes', () => {
   const expectedCounts = { L1: 16, L2: 21, L3: 18, LR: 7, LS: 6 };
   const expectedXp = { L1: 25, L2: 35, L3: 50, LR: 25, LS: 35 };
