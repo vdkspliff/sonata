@@ -6,13 +6,15 @@
 import { LESSONS_L1 } from './lessons-l1.js';
 import { LESSONS_L2 } from './lessons-l2.js';
 import { LESSONS_L3 } from './lessons-l3.js';
+import { LESSONS_LR } from './lessons-lr.js';
 import { ALL_ROADMAP_ITEMS } from './data.js';
 import { esc } from './utils.js';
 
 export const LESSON_CONTENT = {
   ...LESSONS_L1,
   ...LESSONS_L2,
-  ...LESSONS_L3
+  ...LESSONS_L3,
+  ...LESSONS_LR
 };
 
 function hashSeed(str) {

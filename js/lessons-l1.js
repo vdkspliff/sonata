@@ -1,72 +1,209 @@
 /**
- * Sonata — Foundations (L1) Interactive Lessons (18 handcrafted lessons)
- * Conservatory-level explanations written ear-first, with side-by-side audio,
- * visual piano/staff examples, practical keyboard drills, and active recall.
+ * Sonata — Foundations (L1) Interactive Lessons (14 handcrafted lessons)
+ * Zero-leak, ear-first modern music curriculum for musicians, vocalists,
+ * and alt / shoegaze / indie / heavy-rock writers.
+ *
+ * Phase 1 (Pulse, Space & The 12 Notes):
+ *   1. rm-pulse
+ *   2. rm-subdivisions
+ *   3. rm-notes
+ *   4. rm-half-whole
+ *   5. rm-octaves
+ *   6. rm-dynamics
+ *
+ * Phase 2 (Intervals, Power & First Scales):
+ *   7. rm-interval-steps
+ *   8. rm-power-5th
+ *   9. rm-thirds
+ *  10. rm-intervals-core
+ *  11. rm-min-scale
+ *  12. rm-maj-scale
+ *  13. rm-pentatonic
+ *  14. rm-groove-feels
  */
 
 export const LESSONS_L1 = {
   /* =========================================================================
-   * MODULE 1 — PITCH & NOTATION (l1-pitch)
+   * PHASE 1 — PULSE, SPACE & THE 12 NOTES
+   * Zero staff visuals. No jargon (no interval, chord, triad, tritone, Hz, etc.).
    * ========================================================================= */
+
+  'rm-pulse': {
+    duration: '4 min',
+    slides: [
+      {
+        title: 'Feel the floor move before you count',
+        body: 'Close your eyes and press play. Before you name anything, just notice where your head naturally nods — that steady magnetic throb underneath the sound is the <strong>pulse</strong>.<br><br>Every slow-burn ballad, fuzz-drenched indie verse, and mosh-pit breakdown rides on this invisible floor. When the pulse stays rock-steady, even silence hits like a snare drum.',
+        audio: [
+          { label: '♪ Feel a steady pulse (4-count loop)', play: { kind: 'rhythm', pattern: [3, 1, 2, 1, 3, 1, 2, 1], bpm: 96, subdivision: 1 } }
+        ],
+        tip: 'Tap your foot or collarbone along with the loudest hit. Your body usually locks onto the pulse faster than your counting brain.'
+      },
+      {
+        title: 'The 4-count grid: home is always Beat 1',
+        body: 'Most modern songs bundle the pulse into looping groups of four beats called a <strong>bar</strong>: <strong>1 – 2 – 3 – 4</strong>.<br><br>Not all four beats carry the same weight:<br>• <strong>Beat 1 (downbeat)</strong> feels like gravity pulling you back home.<br>• <strong>Beats 2 &amp; 4 (backbeat)</strong> give rock, pop, and shoegaze their forward snap — that’s where the snare lives.<br>• <strong>Beat 3</strong> leans gently forward to set up the turn back to 1.',
+        audio: [
+          { label: '♪ Bar of 4: heavy 1, lighter 2–3–4', play: { kind: 'rhythm', pattern: [3, 1, 2, 1], bpm: 100, subdivision: 1 } }
+        ]
+      },
+      {
+        title: 'Compare: flat clicks vs. living gravity',
+        body: 'Hear what happens when every click is identical versus when Beat 1 carries weight and Beats 2 &amp; 4 crack back. The notes didn’t change — only the <strong>weight</strong> did, and suddenly the grid breathes like a real drummer.',
+        audio: [
+          { label: '♪ A: Flat clicks (no home base)', play: { kind: 'rhythm', pattern: [1, 1, 1, 1, 1, 1, 1, 1], bpm: 104, subdivision: 1 } },
+          { label: '♪ B: Weighted 4-count (1 &amp; backbeat)', play: { kind: 'rhythm', pattern: [3, 1, 2, 1, 3, 1, 2, 1], bpm: 104, subdivision: 1 } }
+        ]
+      },
+      {
+        title: 'Lock it into your body',
+        body: '<strong>Try this right now:</strong> Start the groove below and count aloud: <em>“ONE, two, THREE, four.”</em> Next, drop your voice on 1 and 3 and <strong>clap on 2 and 4</strong>.<br><br>Notice how the entire loop flips from marching to swaggering the instant your hands lock onto the backbeat. That push-and-pull between a grounded 1 and a cracking 2 &amp; 4 is the backbone of almost every song you love.',
+        audio: [
+          { label: '♪ Practice loop (clap on 2 &amp; 4)', play: { kind: 'rhythm', pattern: [3, 2, 1, 2, 3, 2, 1, 2], bpm: 92, subdivision: 1 } }
+        ],
+        tip: '<strong>Vocalist trick:</strong> When a vocal line feels rushed, anchor the first stressed syllable slightly <em>behind</em> Beat 2 or 4 instead of lunging straight at Beat 1.'
+      },
+      {
+        title: 'Check 1: Hearing home base',
+        audio: [
+          { label: '♪ Listen to the 2-bar loop', play: { kind: 'rhythm', pattern: [3, 1, 2, 1, 3, 1, 2, 1], bpm: 98, subdivision: 1 } }
+        ],
+        quiz: {
+          prompt: 'Which beat in a 4-count bar acts like gravity pulling the loop back home?',
+          options: ['Beat 1 (the downbeat)', 'Beat 2', 'Beat 3', 'Beat 4'],
+          answer: 0,
+          explain: 'Beat 1 is the downbeat — the heaviest anchor in the bar that resets the 1–2–3–4 cycle.'
+        }
+      },
+      {
+        title: 'Check 2: Where the snare snaps',
+        quiz: {
+          prompt: 'In rock, indie, and alt music, which pair of beats creates the classic backbeat clap?',
+          options: ['Beats 1 and 3', 'Beats 1 and 2', 'Beats 2 and 4', 'Beats 3 and 4'],
+          answer: 2,
+          explain: 'Clapping or hitting the snare on 2 and 4 gives a 4-count groove its forward bounce and pocket.'
+        }
+      }
+    ]
+  },
+
+  'rm-subdivisions': {
+    duration: '4 min',
+    slides: [
+      {
+        title: 'Between the beats is where the groove lives',
+        body: 'If you only ever land on 1, 2, 3, and 4, your parts sound stiff and robotic. The magic happens when you split each beat in half — and even more when you leave <strong>empty air</strong> inside the grid.<br><br>Press play and hear how adding quiet steps <em>between</em> the main beats turns a stomp into a driving guitar chug.',
+        audio: [
+          { label: '♪ Feel the forward momentum', play: { kind: 'rhythm', pattern: [3, 1, 2, 1, 3, 1, 2, 1], bpm: 112, subdivision: 2 } }
+        ],
+        tip: 'Count out loud as <strong>“1 &amp; 2 &amp; 3 &amp; 4 &amp;”</strong> — the word “&amp;” lands right halfway between two main beats.'
+      },
+      {
+        title: 'Splitting beats &amp; respecting silence',
+        body: 'Every time you split a beat into two equal halves, you get <strong>eighth-note speed</strong> (“1 &amp; 2 &amp; 3 &amp; 4 &amp;”). Leaving any slot empty creates a <strong>rest</strong> — active, intentional silence.<br><br>A rest is not a mistake or a dead spot. Think of the breath right before a heavy chorus slams back in: the silence makes the next hit feel twice as huge.',
+        audio: [
+          { label: '♪ Straight eighth chug (no gaps)', play: { kind: 'rhythm', pattern: [3, 1, 1, 1, 2, 1, 1, 1], bpm: 108, subdivision: 2 } },
+          { label: '♪ Same bar with carved-out rests', play: { kind: 'rhythm', pattern: [3, 0, 1, 1, 0, 1, 2, 0], bpm: 108, subdivision: 2 } }
+        ]
+      },
+      {
+        title: 'Compare: wall of sound vs. pocket with air',
+        body: 'Notice how completely the mood transforms when you mute just two tiny slots. One feels relentless and motoric; the other bounces, leans, and leaves room for a vocal hook or bass line to poke through.',
+        audio: [
+          { label: '♪ A: Continuous drive (all slots full)', play: { kind: 'rhythm', pattern: [3, 1, 2, 1, 3, 1, 2, 1], bpm: 114, subdivision: 2 } },
+          { label: '♪ B: Syncopated pocket (off-beat hits + air)', play: { kind: 'rhythm', pattern: [3, 0, 0, 2, 0, 1, 2, 0], bpm: 114, subdivision: 2 } }
+        ]
+      },
+      {
+        title: 'Hand drill: whisper the rests',
+        body: '<strong>Try this right now:</strong> Keep your right hand nodding steadily on “1 &amp; 2 &amp; 3 &amp; 4 &amp;.” Speak every number aloud, but on the silent gaps, <em>pull your hand away</em> like touching a hot stove.<br><br><strong>Songwriter’s rule:</strong> If a riff feels cluttered or muddy in a dense mix, don’t add another layer — erase one hit and let the silence punch harder than another note ever could.',
+        audio: [
+          { label: '♪ Stop-start alt-rock riff feel', play: { kind: 'rhythm', pattern: [3, 1, 0, 2, 0, 0, 3, 0], bpm: 104, subdivision: 2 } }
+        ],
+        tip: 'Hitting on an “&amp;” while leaving the main beat empty is called <strong>syncopation</strong> — it’s how vocals float effortlessly over drums.'
+      },
+      {
+        title: 'Check 1: Hearing the missing hit',
+        audio: [
+          { label: '♪ Listen to the groove with silence', play: { kind: 'rhythm', pattern: [3, 0, 1, 0, 2, 0, 0, 1], bpm: 106, subdivision: 2 } }
+        ],
+        quiz: {
+          prompt: 'Why do experienced writers intentionally leave rests inside a rhythm part?',
+          options: [
+            'To make the tempo slow down randomly',
+            'To give the hands a break while keeping the song quieter',
+            'To create groove, tension, and room for other parts to hit harder',
+            'Because you can only play four notes per bar'
+          ],
+          answer: 2,
+          explain: 'Silence shapes momentum: rests make the hits that remain feel sharper, heavier, and more memorable.'
+        }
+      },
+      {
+        title: 'Check 2: Counting the “&amp;”',
+        quiz: {
+          prompt: 'When you split each beat in half and count “1 &amp; 2 &amp; 3 &amp; 4 &amp;”, how many equal slots fit inside one 4-count bar?',
+          options: ['4 slots', '6 slots', '8 slots', '12 slots'],
+          answer: 2,
+          explain: 'Four main beats × 2 halves per beat = 8 equal slots in a single bar.'
+        }
+      }
+    ]
+  },
 
   'rm-notes': {
     duration: '5 min',
     slides: [
       {
-        title: 'Listen: 12 pitches build all of music',
-        body: 'Before reading a single symbol, let your ears notice how small our musical alphabet really is. From a Beethoven symphony to a modern pop hook, Western music uses just <strong>12 distinct pitches</strong> that repeat higher and lower across the keyboard.<br><br>Play the sound below and count the steps as you climb from low C to high C — every key, white and black, is one equal step apart.',
-        piano: { startMidi: 60, octaves: 1, highlights: [60, 62, 64, 65, 67, 69, 71], rootMidi: 60 },
+        title: 'All of Western music runs on just 12 keys',
+        body: 'Press play and listen closely. From a bedroom acoustic demo to a wall of fuzz guitars, every melody you’ve ever hummed borrows from a repeating loop of just <strong>12 distinct pitches</strong>.<br><br>Count the steps as the sound climbs from one key straight up to its twin higher up — every single key, white or black, sits one equal step away from its neighbor.',
+        piano: { startMidi: 60, octaves: 1, highlights: [60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71], rootMidi: 60 },
         audio: [
-          { label: '♪ Hear all 12 chromatic notes (C → C)', play: { kind: 'scale', midis: [60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72] } }
+          { label: '♪ Hear all 12 repeating pitches', play: { kind: 'scale', midis: [60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72] } }
         ],
-        tip: '<strong>Keyboard landmark:</strong> Find any group of <em>2 black keys</em> — the white key immediately to its left is always <strong>C</strong>. Left of any group of <em>3 black keys</em> is always <strong>F</strong>.'
+        tip: 'You don’t have to memorize 88 keys. Learn one 12-key block and the entire keyboard instantly unlocks.'
       },
       {
-        title: 'The 7 letters & the 5 black keys',
-        body: 'The white keys carry the first seven letters of the alphabet: <strong>A – B – C – D – E – F – G</strong>, then loop back to A. The 5 black keys sit in alternating groups of <strong>2 and 3</strong>, acting as the stepping-stones between certain white keys.<br><br>Look closely at where the black keys are <em>missing</em>: there is no black key between <strong>E–F</strong> or between <strong>B–C</strong>. That asymmetrical pattern is your visual compass — without it, a piano would look like an unreadable row of identical teeth.',
+        title: 'The secret map: black-key 2s and 3s',
+        body: 'Look at the black keys. They never sit in a solid row — they always cluster in repeating groups of <strong>2 and 3</strong>. That shape is your instant GPS:<br>• White key directly <strong>left of 2 black keys</strong> = <strong>C</strong>.<br>• White key directly <strong>left of 3 black keys</strong> = <strong>F</strong>.<br>• The white keys simply cycle <strong>A – B – C – D – E – F – G</strong> and loop right back to A.<br><br>Notice the two missing black keys: there is <strong>no black key between E–F</strong> and <strong>no black key between B–C</strong>.',
+        piano: { startMidi: 60, octaves: 1, highlights: [60, 65, 64, 71], rootMidi: 60 },
+        audio: [
+          { label: '♪ Landmarks: C then F', play: { kind: 'scale', midis: [60, 65] } },
+          { label: '♪ Natural neighbors: E–F and B–C', play: { kind: 'scale', midis: [64, 65, 71, 72] } }
+        ]
+      },
+      {
+        title: 'Compare: white keys vs. black keys',
+        body: 'Hear the difference in color between the 7 white keys and the 5 black keys sitting between them. The black keys alone instantly give off a glassy, floating, late-night vibe — you can literally slide your thumb across them and sound musical right away.',
         piano: { startMidi: 60, octaves: 1, highlights: [61, 63, 66, 68, 70], rootMidi: 60 },
         audio: [
-          { label: '♪ Only the 5 black keys', play: { kind: 'scale', midis: [61, 63, 66, 68, 70] } },
-          { label: '♪ Only the 7 white keys (C → B)', play: { kind: 'scale', midis: [60, 62, 64, 65, 67, 69, 71] } }
+          { label: '♪ A: All 7 white keys (C to B)', play: { kind: 'scale', midis: [60, 62, 64, 65, 67, 69, 71] } },
+          { label: '♪ B: Just the 5 black keys', play: { kind: 'scale', midis: [61, 63, 66, 68, 70] } }
         ]
       },
       {
-        title: 'Sharps (♯), Flats (♭) & Enharmonics',
-        body: 'Every black key has two legal names depending on the direction you moved to reach it:<br>• <strong>Sharp (♯)</strong> raises a note by one key (C → <strong>C♯</strong>).<br>• <strong>Flat (♭)</strong> lowers a note by one key (D → <strong>D♭</strong>).<br><br>Two names for the exact same sounding pitch are called <strong>enharmonic equivalents</strong>. Compare C, C♯/D♭, and D by ear — notice how the black key sits cleanly between them.',
-        piano: { startMidi: 60, octaves: 1, highlights: [60, 61, 62], rootMidi: 60 },
+        title: 'Touch drill: find your compass in 3 seconds',
+        body: '<strong>Keyboard scan:</strong> Look at the interactive keys above or your own synth/MIDI controller. Without counting from A:<br>1. Spot every group of <strong>2 black keys</strong> and tap the <strong>C</strong> just to its left.<br>2. Spot every group of <strong>3 black keys</strong> and tap the <strong>F</strong> just to its left.<br>3. Check the gaps: <strong>E–F</strong> and <strong>B–C</strong> touch directly with nothing squeezed between them.<br><br>Once your eyes spot 2s and 3s automatically, you’ll never get lost on a keyboard again.',
+        piano: { startMidi: 48, octaves: 2, highlights: [48, 53, 60, 65], rootMidi: 60 },
         audio: [
-          { label: '♪ C', play: { kind: 'degree', rootMidi: 60, semitones: 0 } },
-          { label: '♪ C♯ / D♭ (same key)', play: { kind: 'degree', rootMidi: 60, semitones: 1 } },
-          { label: '♪ D', play: { kind: 'degree', rootMidi: 60, semitones: 2 } }
-        ]
-      },
-      {
-        title: 'Octaves: double the frequency, same name',
-        body: 'When you climb all 12 keys, you land back on the same letter an <strong>octave</strong> higher. Acoustically, an octave <em>doubles the vibration frequency</em> (for example, A4 = 440 Hz and A5 = 880 Hz), which is why our brains perceive both pitches as the same note family.<br><br><strong>Practice drill:</strong> Close your eyes, touch any group of 2 black keys, play C, and then sing it. Find every C on your keyboard from lowest to highest.<br><br><strong>Common trap:</strong> Assuming “sharps are always black keys.” Not quite! E♯ sounds identical to F, and C♭ sounds identical to B — a sharp or flat simply means <em>one key up or down</em>.',
-        piano: { startMidi: 60, octaves: 2, highlights: [60, 72], rootMidi: 60 },
-        staff: { midis: [60, 72], stacked: false },
-        audio: [
-          { label: '♪ C4 → C5 melodic', play: { kind: 'interval', midis: [60, 72], melodic: true } },
-          { label: '♪ C4 + C5 together (octave)', play: { kind: 'interval', midis: [60, 72], melodic: false } }
+          { label: '♪ Two C’s and two F’s across the board', play: { kind: 'scale', midis: [48, 53, 60, 65] } }
         ],
-        tip: 'Notice how C4 and C5 blend almost like a single richer voice when played together. That seamless fusion is called <strong>octave equivalence</strong>.'
+        tip: 'No piano in front of you? Picture the 2-3 pattern in your head like a light switch panel — C is always left of the pair, F is always left of the trio.'
       },
       {
-        title: 'Check 1: Keyboard geography',
+        title: 'Check 1: Spot the missing black keys',
         quiz: {
-          prompt: 'Which two white-key pairs have NO black key sitting between them?',
-          options: ['C–D and F–G', 'E–F and B–C', 'D–E and A–B', 'G–A and B–C'],
-          answer: 1,
-          explain: 'Exactly right! E–F and B–C are natural adjacent keys with no black key between them, which gives the piano its repeating groups of 2 and 3 black keys.'
+          prompt: 'Which two white-key pairs sit directly next to each other with NO black key between them?',
+          options: ['C–D and F–G', 'D–E and G–A', 'E–F and B–C', 'A–B and C–D'],
+          answer: 2,
+          explain: 'E–F and B–C have no black key between them, which is why the black keys break into repeating groups of 2 and 3.'
         }
       },
       {
-        title: 'Check 2: Enharmonic spelling',
+        title: 'Check 2: Landmark hunt',
         pianoQuiz: {
-          prompt: 'Find and tap the black key that is called both <strong>G♯</strong> and <strong>A♭</strong>.',
-          target: [68],
-          preferFlats: true,
-          explain: 'A♭ / G♯ sits right between G (67) and A (69) — the middle black key inside any group of three.'
+          prompt: 'Use the black-key groups as your compass: tap <strong>C</strong> (left of 2 black keys) and <strong>F</strong> (left of 3 black keys).',
+          target: [60, 65],
+          explain: 'C sits directly left of the group of 2 black keys, and F sits directly left of the group of 3 black keys.'
         }
       }
     ]
@@ -76,356 +213,116 @@ export const LESSONS_L1 = {
     duration: '4 min',
     slides: [
       {
-        title: 'Listen to the smallest step in Western music',
-        body: 'Imagine the keyboard as a staircase where <em>every single key</em> — white or black — counts as one stair. Stepping to the very next key (with zero keys skipped) is a <strong>half step (H / 1 semitone)</strong>. Skipping exactly one key gives you a <strong>whole step (W / 2 semitones)</strong>.<br><br>Play both examples and feel the difference: the half step leans tightly with tension, while the whole step feels open and conversational.',
+        title: 'Two distances rule the whole fretboard &amp; keyboard',
+        body: 'Forget fancy music words for a second. Think of the 12 keys like a flight of stairs where <em>every single key</em> — white or black — is one stair.<br><br>Press play and feel the contrast: stepping to the very next stair sounds tight and magnetic, while skipping one stair sounds open and conversational.',
         piano: { startMidi: 60, octaves: 1, highlights: [60, 61, 62], rootMidi: 60 },
         audio: [
-          { label: '♪ Half step: C → C♯ (tight)', play: { kind: 'interval', midis: [60, 61], melodic: true } },
-          { label: '♪ Whole step: C → D (open)', play: { kind: 'interval', midis: [60, 62], melodic: true } }
+          { label: '♪ One stair up: tight pull', play: { kind: 'scale', midis: [60, 61] } },
+          { label: '♪ Two stairs up: open step', play: { kind: 'scale', midis: [60, 62] } }
         ],
-        tip: '<strong>Ear cue:</strong> The first two notes of the <em>Jaws</em> theme are a half step. The first two notes of <em>Happy Birthday</em> are a whole step.'
+        tip: 'On guitar, <strong>1 fret = 1 half step</strong> and <strong>2 frets = 1 whole step</strong>. On keys, just count every adjacent key including black ones.'
       },
       {
-        title: 'Counting semitones without guessing',
-        body: 'To measure any distance accurately, count <em>moves</em> from your starting key — never count the key you are already standing on.<br>• <strong>Half step = 1 move</strong> (e.g., D → D♯, or F → E going down).<br>• <strong>Whole step = 2 moves</strong> (e.g., E → F♯, or B♭ → C).<br><br>Because black keys aren’t everywhere, a whole step can look like white-to-white (C → D), black-to-black (F♯ → G♯), white-to-black (E → F♯), or black-to-white (B♭ → C).',
-        piano: { startMidi: 60, octaves: 1, highlights: [64, 66, 70, 72], rootMidi: 64 },
+        title: 'Half steps (H), whole steps (W) &amp; ♯ / ♭',
+        body: 'Here is the whole ruler:<br>• <strong>Half step (H)</strong> = move to the very next key (1 stair / 1 fret).<br>• <strong>Whole step (W)</strong> = skip exactly one key (2 stairs / 2 frets).<br><br>And those two tiny symbols just tell you which way to nudge a note by <strong>one half step</strong>:<br>• <strong>Sharp (♯)</strong> = nudge UP one key (C → <strong>C♯</strong>).<br>• <strong>Flat (♭)</strong> = nudge DOWN one key (D → <strong>D♭</strong>).<br><br>Because they land on the exact same physical key, <strong>C♯ and D♭ are two names for the same sound</strong>.',
+        piano: { startMidi: 60, octaves: 1, highlights: [60, 61, 62], rootMidi: 60 },
         audio: [
-          { label: '♪ E → F♯ (whole step)', play: { kind: 'interval', midis: [64, 66], melodic: true } },
-          { label: '♪ B♭ → C (whole step)', play: { kind: 'interval', midis: [70, 72], melodic: true } }
+          { label: '♪ C → C♯ / D♭ (up 1 half step)', play: { kind: 'scale', midis: [60, 61] } },
+          { label: '♪ D → D♭ / C♯ (down 1 half step)', play: { kind: 'scale', midis: [62, 61] } }
         ]
       },
       {
-        title: 'The two “natural” white-key half steps',
-        body: 'Because there is no black key between <strong>E–F</strong> or <strong>B–C</strong>, stepping directly from E to F or from B to C is only a <strong>half step</strong> — even though both keys are white!<br><br>Watch those two pairs glow across two octaves below, and compare how tightly they resolve when played side by side.',
-        piano: { startMidi: 60, octaves: 2, highlights: [64, 65, 71, 72], rootMidi: 64 },
-        staff: { midis: [64, 65, 71, 72], stacked: false },
+        title: 'Compare: white-key trap vs. real whole step',
+        body: 'Because there is <strong>no black key between E–F or B–C</strong>, moving from E directly to F is only a <strong>half step</strong> — even though both keys are white! To walk a real whole step up from E, you have to climb onto <strong>F♯</strong>.',
+        piano: { startMidi: 60, octaves: 1, highlights: [64, 65, 66], rootMidi: 64 },
         audio: [
-          { label: '♪ E → F (natural half step)', play: { kind: 'interval', midis: [64, 65], melodic: true } },
-          { label: '♪ B → C (natural half step)', play: { kind: 'interval', midis: [71, 72], melodic: true } }
+          { label: '♪ A: E → F (only a half step!)', play: { kind: 'scale', midis: [64, 65] } },
+          { label: '♪ B: E → F♯ (true whole step)', play: { kind: 'scale', midis: [64, 66] } }
         ]
       },
       {
-        title: 'At the keyboard & common traps',
-        body: '<strong>Practice drill:</strong> Pick any white key and alternate playing a whole step up, then a half step up, naming the destination note aloud every time (e.g., “E up a half step is F; E up a whole step is F♯”).<br><br><strong>Common trap:</strong> Assuming “whole step from E is F” because both are adjacent white keys. Always check the black-key row near the back of the keyboard — E to F has nothing between them, so you <em>must</em> step to F♯ for a whole step.',
+        title: 'Sing the tension, release the step',
+        body: '<strong>Ear drill:</strong> Play or sing a half step up and hold the second note for two seconds — feel how badly it wants to lean back or keep climbing? That’s the <em>Jaws</em> creepiness.<br><br>Now sing a whole step up — notice how calm and matter-of-fact it feels. Half steps create suspense and melancholy; whole steps build smooth, singable melodies.',
         audio: [
-          { label: '♪ Compare: E → F (H) then E → F♯ (W)', play: { kind: 'scale', midis: [64, 65, 64, 66] } },
-          { label: '♪ Whole-tone ladder (C–D–E–F♯–G♯)', play: { kind: 'scale', midis: [60, 62, 64, 66, 68] } }
+          { label: '♪ Half-step creep (E → F → E)', play: { kind: 'scale', midis: [64, 65, 64] } },
+          { label: '♪ Whole-step glide (C → D → E)', play: { kind: 'scale', midis: [60, 62, 64] } }
         ],
-        tip: 'Scales, chords, and intervals are all built from half and whole steps. Mastering this one ruler unlocks every single lesson that follows.'
+        tip: '<strong>Common myth:</strong> Sharps and flats aren’t “only black keys.” E♯ lands on F, and C♭ lands on B — they always just mean <em>one key up or down</em>.'
       },
       {
-        title: 'Check 1: Whole step from C',
-        pianoQuiz: {
-          prompt: 'Tap <strong>C</strong> and the note <strong>one whole step (2 semitones) above C</strong>.',
-          target: [60, 62],
-          explain: 'C → D skips C♯, so it moves exactly 2 semitones (one whole step).'
-        }
-      },
-      {
-        title: 'Check 2: Watch the missing black key',
+        title: 'Check 1: Whole step from E',
         quiz: {
-          prompt: 'Which note is exactly <strong>one whole step above E</strong>?',
+          prompt: 'Which note is exactly <strong>one whole step (2 keys) above E</strong>?',
           options: ['F', 'F♯', 'G', 'E♭'],
           answer: 1,
-          explain: 'Because E → F is already a half step (1 semitone), you need one more half step to reach F♯ (2 semitones total).'
+          explain: 'E to F has no black key between them, so it is only 1 half step. One more half step takes you to F♯.'
+        }
+      },
+      {
+        title: 'Check 2: Find the black key',
+        pianoQuiz: {
+          prompt: 'Tap the black key that sits one half step <strong>below A</strong> (<strong>A♭</strong>, also called <strong>G♯</strong>).',
+          target: [68],
+          preferFlats: true,
+          explain: 'A♭ sits one key directly to the left of A — right in the middle of the group of 3 black keys.'
         }
       }
     ]
   },
 
-  'rm-treble': {
-    duration: '5 min',
+  'rm-octaves': {
+    duration: '4 min',
     slides: [
       {
-        title: 'A musical map for higher melodies',
-        body: 'The <strong>staff</strong> is simply a vertical ruler made of <strong>5 horizontal lines and 4 spaces</strong>. As a notehead climbs from a line to the next space to the next line, the pitch moves up one white-key letter.<br><br>At the far left sits the <strong>treble clef (𝄞)</strong> — also called the <em>G clef</em> because its big spiral wraps squarely around the <strong>second line from the bottom</strong>, locking it as <strong>G4</strong>.',
-        staff: { midis: [64, 67, 71, 74, 77], stacked: false },
+        title: 'Same soul, different altitude',
+        body: 'Hit both notes below and listen to how eerily they melt into each other — almost like one thicker, wider voice instead of two separate pitches.<br><br>That twin sound is an <strong>octave</strong>: the exact same note letter living <strong>12 half steps higher or lower</strong>.',
+        piano: { startMidi: 48, octaves: 2, highlights: [48, 60], rootMidi: 48 },
         audio: [
-          { label: '♪ Treble lines: E4 – G4 – B4 – D5 – F5', play: { kind: 'scale', midis: [64, 67, 71, 74, 77] } }
+          { label: '♪ Low C → High C (same name)', play: { kind: 'scale', midis: [48, 60] } },
+          { label: '♪ Both together (fused twin sound)', play: { kind: 'interval', midis: [48, 60], melodic: false } }
         ],
-        tip: 'Lines (bottom to top): <strong>E</strong>very <strong>G</strong>ood <strong>B</strong>oy <strong>D</strong>oes <strong>F</strong>ine. Always count lines from the <em>bottom up</em>.'
+        tip: 'Ever hear a singer double a verse line an octave up in the chorus? Same notes, instant emotional lift.'
       },
       {
-        title: 'Spaces spell F – A – C – E',
-        body: 'Sitting snugly between those five lines are four spaces that spell one effortless word from bottom to top: <strong>F – A – C – E</strong> (F4, A4, C5, E5).<br><br>And what happens when a melody dips below the bottom E4 line? Musicians draw tiny floating shelves called <strong>ledger lines</strong>. One ledger line below the treble staff gives you the most famous landmark in music: <strong>Middle C (C4)</strong>.',
-        staff: { midis: [60, 62, 65, 69, 72, 76], stacked: false },
+        title: 'Register: carving out space in a song',
+        body: 'A full keyboard spans more than seven octaves. Musicians call each height zone a <strong>register</strong> — low, mid, and high:<br>• <strong>Low register (bass)</strong> gives weight, rumble, and floor.<br>• <strong>Mid register (warmth)</strong> carries vocals, snare body, and rhythm guitars.<br>• <strong>High register (air)</strong> adds shimmer, sparkle, and fragile lead lines.<br><br>Moving the exact same riff one octave up or down completely changes its job in the band.',
+        piano: { startMidi: 36, octaves: 3, highlights: [36, 48, 60], rootMidi: 60 },
         audio: [
-          { label: '♪ Middle C, D4, then F – A – C – E', play: { kind: 'scale', midis: [60, 62, 65, 69, 72, 76] } }
+          { label: '♪ Low C → Mid C → High C', play: { kind: 'scale', midis: [36, 48, 60] } }
         ]
       },
       {
-        title: 'Hearing steps vs. skips on the staff',
-        body: 'Fluent sight-readers don’t spell every single note from scratch — they read <strong>shape and distance</strong>:<br>• <strong>Step (line → space or space → line)</strong>: adjacent letter, like G4 → A4.<br>• <strong>Skip (line → line or space → space)</strong>: jumps one letter, like E4 → G4.<br><br>Listen to both patterns side by side so your eyes immediately translate staff spacing into sound.',
-        staff: { midis: [64, 65, 67, 69, 71], stacked: false },
+        title: 'Compare: muddy crowding vs. wide separation',
+        body: 'Listen to how much clearer and more cinematic a simple pair of notes sounds when you lift one part up an octave. In shoegaze, indie, and heavy rock, giving each instrument its own register is the fastest way to make a mix sound huge without turning up the volume.',
         audio: [
-          { label: '♪ Stepwise (C–D–E–F–G)', play: { kind: 'scale', midis: [60, 62, 64, 65, 67] } },
-          { label: '♪ Skipping by 3rds (E–G–B)', play: { kind: 'chord', midis: [64, 67, 71] } }
+          { label: '♪ A: Low &amp; tight (heavy rumble)', play: { kind: 'scale', midis: [48, 50, 52, 55] } },
+          { label: '♪ B: Lifted two octaves (glassy shimmer)', play: { kind: 'scale', midis: [72, 74, 76, 79] } }
         ]
       },
       {
-        title: 'Guide-note reading & beginner traps',
-        body: '<strong>Practice drill:</strong> Memorize just three visual anchors — <strong>Middle C (C4)</strong> on its ledger line, <strong>Treble G (G4)</strong> on line 2, and <strong>Treble C (C5)</strong> in space 3. Every other note is only 1 or 2 steps away from an anchor!<br><br><strong>Common trap:</strong> Counting lines from the top down. Both lines and spaces are <em>always</em> numbered from the bottom up (line 1 = E4, line 5 = F5).',
-        piano: { startMidi: 60, octaves: 2, highlights: [60, 67, 72], rootMidi: 60 },
+        title: 'Arrangement hack: the instant chorus lift',
+        body: '<strong>Try this on your next demo:</strong> Keep your verse melody tucked comfortably in your speaking register. When the chorus hits, don’t even write new notes — jump the synth or lead guitar <strong>one octave higher</strong> while the bass drops low.<br><br>The ear reads that sudden vertical stretch as a burst of energy and width.',
+        piano: { startMidi: 48, octaves: 2, highlights: [48, 60, 72], rootMidi: 60 },
         audio: [
-          { label: '♪ Three treble anchors: C4 – G4 – C5', play: { kind: 'scale', midis: [60, 67, 72] } }
+          { label: '♪ Three octaves of C blooming wide', play: { kind: 'chord', midis: [48, 60, 72] } }
         ],
-        tip: 'Notice D4 hangs right beneath line 1 (E4) with no ledger line needed — it sits in the “under-space” connecting Middle C up to E4.'
+        tip: 'On a keyboard, every octave repeats the exact same white-and-black shape — just count 12 keys up to land on the twin.'
       },
       {
-        title: 'Check 1: Treble spaces',
+        title: 'Check 1: Distance of an octave',
         quiz: {
-          prompt: 'From bottom to top, what word do the 4 spaces of the treble staff spell?',
-          options: ['CAFE', 'FACE', 'EGBD', 'BEAD'],
-          answer: 1,
-          explain: 'The four treble spaces spell F – A – C – E from bottom to top (F4, A4, C5, E5).'
+          prompt: 'How many half steps separate any note from the next higher octave of the same letter?',
+          options: ['7 half steps', '8 half steps', '10 half steps', '12 half steps'],
+          answer: 3,
+          explain: 'There are 12 distinct keys in one cycle, so moving 12 half steps always lands back on the same note name one octave higher.'
         }
       },
       {
-        title: 'Check 2: Find the clef anchor',
-        quiz: {
-          prompt: 'Which note sits on the <strong>second line from the bottom</strong> — the exact line wrapped by the treble clef spiral?',
-          options: ['E4', 'F4', 'G4', 'B4'],
-          answer: 2,
-          explain: 'That is why the treble clef is also called the G clef: its curl centers around G4 on line 2.'
-        }
-      }
-    ]
-  },
-
-  'rm-bass-grand': {
-    duration: '5 min',
-    slides: [
-      {
-        title: 'The Bass Clef (𝄢) opens the low register',
-        body: 'If you tried to write a cello line or left-hand piano accompaniment in treble clef, you’d drown in tiny ledger lines. The <strong>bass clef (𝄢)</strong> shifts the staff down into the warm, resonant low register.<br><br>It is also called the <em>F clef</em> because its two dots hug the <strong>fourth line from the bottom</strong>, anchoring it as <strong>F3</strong>.',
-        staff: { midis: [43, 47, 50, 53, 57], stacked: false, clef: 'bass' },
-        audio: [
-          { label: '♪ Bass lines: G2 – B2 – D3 – F3 – A3', play: { kind: 'scale', midis: [43, 47, 50, 53, 57] } }
-        ],
-        tip: 'Lines (bottom to top): <strong>G</strong>ood <strong>B</strong>oys <strong>D</strong>o <strong>F</strong>ine <strong>A</strong>lways · Spaces: <strong>A</strong>ll <strong>C</strong>ows <strong>E</strong>at <strong>G</strong>rass.'
-      },
-      {
-        title: 'Bass spaces: A – C – E – G',
-        body: 'The four spaces of the bass clef are <strong>A2 – C3 – E3 – G3</strong>. Notice how <strong>Bass C (C3)</strong> sits cleanly in space 2 — it mirrors how Treble C (C5) sits in space 3 from the bottom (or space 2 from the top)!<br><br>Hear how rich and grounded those low spaces sound compared with the brighter treble clef.',
-        staff: { midis: [45, 48, 52, 55], stacked: false, clef: 'bass' },
-        audio: [
-          { label: '♪ Bass spaces: A2 – C3 – E3 – G3', play: { kind: 'scale', midis: [45, 48, 52, 55] } },
-          { label: '♪ Compare: Treble spaces (F4–A4–C5–E5)', play: { kind: 'scale', midis: [65, 69, 72, 76] } }
-        ]
-      },
-      {
-        title: 'The Grand Staff: one continuous staircase',
-        body: 'Piano, harp, and choir scores connect treble and bass staves with a vertical bracket called the <strong>Grand Staff</strong>. There is no gap between them — they form <strong>one unbroken musical ladder</strong>.<br><br><strong>Middle C (C4)</strong> is the golden bridge in the middle: one ledger line <em>below</em> the treble staff, or one ledger line <em>above</em> the bass staff. Both notations point to the exact same key on your piano!',
-        staff: { midis: [48, 55, 60, 64, 67], stacked: true, clef: 'grand' },
-        audio: [
-          { label: '♪ Grand staff chord: C3–G3–C4–E4–G4', play: { kind: 'chord', midis: [48, 55, 60, 64, 67] } },
-          { label: '♪ Arpeggiated bottom to top', play: { kind: 'scale', midis: [48, 55, 60, 64, 67] } }
-        ]
-      },
-      {
-        title: 'Mirror symmetry & beginner traps',
-        body: '<strong>Practice drill:</strong> Play your three symmetrical C landmarks on the piano: <strong>C3</strong> (bass space 2), <strong>C4</strong> (Middle C bridge), and <strong>C5</strong> (treble space 3). Then place F3 (bass line 4) and G4 (treble line 2) beside them.<br><br><strong>Common trap:</strong> Reading bass clef using treble letter names. Remember the bass clef sits <em>one line/space shifted down</em> relative to treble (for instance, what looks like “E” on treble line 1 is actually <strong>G2</strong> in bass).',
-        piano: { startMidi: 48, octaves: 2, highlights: [48, 53, 60, 67], rootMidi: 60 },
-        audio: [
-          { label: '♪ Bass F3 (line 4) & Treble G4 (line 2)', play: { kind: 'interval', midis: [53, 67], melodic: true } }
-        ],
-        tip: 'Visual trick: F3 sits 5 white keys <em>below</em> Middle C, and G4 sits 5 white keys <em>above</em> Middle C — perfect mirror symmetry!'
-      },
-      {
-        title: 'Check 1: The F-clef anchor',
-        quiz: {
-          prompt: 'Which note do the two dots of the bass clef wrap around?',
-          options: ['G2', 'F3', 'Middle C (C4)', 'D3'],
-          answer: 1,
-          explain: 'The bass clef is also called the F clef because its two dots surround the F3 line (fourth line from the bottom).'
-        }
-      },
-      {
-        title: 'Check 2: Reading across the Grand Staff',
-        quiz: {
-          prompt: 'In the Grand Staff, how is <strong>Middle C (C4)</strong> written when shown in the bass clef?',
-          options: ['In the second space from the bottom', 'On the bottom line', 'On one ledger line above the top line', 'Between the fourth and fifth lines'],
-          answer: 2,
-          explain: 'Middle C bridges the two staves: one ledger line above the bass staff is the exact same pitch as one ledger line below the treble staff.'
-        }
-      }
-    ]
-  },
-
-  /* =========================================================================
-   * MODULE 2 — RHYTHM & EXPRESSION (l1-rhythm)
-   * ========================================================================= */
-
-  'rm-meters': {
-    duration: '5 min',
-    slides: [
-      {
-        title: 'Time signatures organize the heartbeat',
-        body: 'Rhythm starts with a steady pulse — like footsteps or a heartbeat. Musicians group those pulses into repeating containers called <strong>measures (bars)</strong>, guided by two stacked numbers at the start of the piece:<br>• <strong>Top number</strong> = how many beats fit in one measure.<br>• <strong>Bottom number</strong> = which note value gets one beat (<strong>4</strong> = quarter note, <strong>8</strong> = eighth note).',
-        audio: [
-          { label: '♪ Feel a steady 4/4 groove', play: { kind: 'rhythm', pattern: [3, 1, 2, 1], bpm: 98 } }
-        ],
-        tip: 'Think of the top number as <em>“how many?”</em> and the bottom number as <em>“of what?”</em> — so <strong>3/4</strong> literally means “three quarter-note beats per bar.”'
-      },
-      {
-        title: 'Strong vs. weak beats shape the feel',
-        body: 'Not all beats weigh the same. Beat <strong>1</strong> (the downbeat) carries the heaviest accent — it’s where gravity lands. Compare three classic meters right now and sway your shoulders to feel how each bar breathes:<br>• <strong>4/4</strong>: ONE – two – <em>three</em> – four (beat 3 gets a gentle secondary lift).<br>• <strong>3/4</strong>: ONE – two – three (classic waltz sway).<br>• <strong>6/8</strong>: ONE–two–three, <em>FOUR</em>–five–six (rolling compound ballad feel).',
-        audio: [
-          { label: '♪ 4/4 common time', play: { kind: 'rhythm', pattern: [3, 1, 2, 1], bpm: 100 } },
-          { label: '♪ 3/4 waltz pulse', play: { kind: 'rhythm', pattern: [3, 1, 1], bpm: 104 } },
-          { label: '♪ 6/8 rolling pulse', play: { kind: 'rhythm', pattern: [3, 1, 1, 2, 1, 1], bpm: 108, subdivision: 2 } }
-        ]
-      },
-      {
-        title: 'Simple vs. compound meter',
-        body: 'The real difference between <strong>3/4</strong> and <strong>6/8</strong> isn’t math — it’s how each beat divides! Both hold six eighth notes total, yet they sound like two completely different dances:<br>• In <strong>3/4</strong>, you feel <strong>3 groups of 2</strong> (<em>ONE-and, TWO-and, THREE-and</em>).<br>• In <strong>6/8</strong>, you feel <strong>2 groups of 3</strong> (<em>ONE-two-three, TWO-two-three</em>).<br><br>Play them back-to-back and notice how the accent pattern transforms the groove instantly.',
-        audio: [
-          { label: '♪ 3/4: three groups of 2', play: { kind: 'rhythm', pattern: [3, 1, 2, 1, 2, 1], bpm: 102, subdivision: 2 } },
-          { label: '♪ 6/8: two groups of 3', play: { kind: 'rhythm', pattern: [3, 1, 1, 2, 1, 1], bpm: 102, subdivision: 2 } }
-        ]
-      },
-      {
-        title: 'Conducting, counting & common traps',
-        body: '<strong>Practice drill:</strong> Put on any favorite song and nod on beat 1. Then try counting “1–2–3–4” against “1–2–3” until one locks in effortlessly. Pop and hip-hop are overwhelmingly in 4/4; slow rock ballads often sway in 6/8.<br><br><strong>Common trap:</strong> Thinking the bottom number “4” means “four beats per measure.” That’s the top number’s job! The bottom number <em>only</em> names the note value equal to one beat.',
-        audio: [
-          { label: '♪ Odd meter taste: 5/4 (3 + 2)', play: { kind: 'rhythm', pattern: [3, 1, 1, 2, 1], bpm: 112 } }
-        ],
-        tip: 'In 4/4 pop and funk, beats <strong>2 and 4</strong> are called the <strong>backbeat</strong> — that’s where the snare drum or handclap cracks to make you move.'
-      },
-      {
-        title: 'Check 1: Hearing meter feel',
-        quiz: {
-          prompt: 'Which time signature gives music a classic <strong>1 – 2 – 3</strong> waltz sway?',
-          options: ['4/4', '3/4', '2/2', '6/8'],
-          answer: 1,
-          explain: '3/4 groups three quarter-note beats per measure: ONE–two–three, ONE–two–three.'
-        }
-      },
-      {
-        title: 'Check 2: Reading the numbers',
-        quiz: {
-          prompt: 'How do <strong>3/4</strong> and <strong>6/8</strong> feel different even though both contain six eighth notes per bar?',
-          options: [
-            '3/4 is always played faster than 6/8',
-            '3/4 feels like 3 groups of 2, while 6/8 feels like 2 groups of 3',
-            '6/8 has no strong downbeat',
-            '3/4 uses only half notes'
-          ],
-          answer: 1,
-          explain: '3/4 is simple triple (three beats of two eighths), whereas 6/8 is compound duple (two rolling beats of three eighths).'
-        }
-      }
-    ]
-  },
-
-  'rm-note-values': {
-    duration: '5 min',
-    slides: [
-      {
-        title: 'Subdividing time into equal slices',
-        body: 'Imagine one measure of 4/4 time as a whole pie. Every note value simply slices that pie in half — and every note has a matching <strong>rest</strong> that tells you to stay silent for the exact same duration:<br>• <strong>Whole note</strong> = 4 beats (fills the entire bar).<br>• <strong>Half note</strong> = 2 beats.<br>• <strong>Quarter note</strong> = 1 beat.<br>• <strong>Eighth note</strong> = ½ beat.<br>• <strong>Sixteenth note</strong> = ¼ beat.',
-        audio: [
-          { label: '♪ Half-note pace (1 … 3 …)', play: { kind: 'rhythm', pattern: [3, 0, 2, 0], bpm: 96 } },
-          { label: '♪ Quarter notes (1 – 2 – 3 – 4)', play: { kind: 'rhythm', pattern: [3, 1, 2, 1], bpm: 96 } },
-          { label: '♪ Eighth notes (1 & 2 & 3 & 4 &)', play: { kind: 'rhythm', pattern: [3, 1, 1, 1, 2, 1, 1, 1], bpm: 96, subdivision: 2 } }
-        ]
-      },
-      {
-        title: 'Comparing subdivisions against one pulse',
-        body: 'The secret to rock-solid timing is keeping a steady internal beat while changing how many notes fit <em>inside</em> each beat. Hear the exact same tempo (96 BPM) move from 1 note per beat (quarters) to 2 (eighths) to 4 (sixteenths).',
-        audio: [
-          { label: '♪ Quarters (1 per beat)', play: { kind: 'rhythm', pattern: [3, 1, 2, 1], bpm: 96 } },
-          { label: '♪ Eighths (2 per beat)', play: { kind: 'rhythm', pattern: [3, 1, 1, 1, 2, 1, 1, 1], bpm: 96, subdivision: 2 } },
-          { label: '♪ Sixteenths (4 per beat)', play: { kind: 'rhythm', pattern: [3, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1], bpm: 96, subdivision: 4 } }
-        ],
-        tip: '<strong>Vocal counting syllables:</strong> Quarters = “1 2 3 4” · Eighths = “1 & 2 & 3 & 4 &” · Sixteenths = “1 e & a 2 e & a”.'
-      },
-      {
-        title: 'Dots & Ties stretch durations smoothly',
-        body: 'What if you want a note lasting <strong>1½</strong> or <strong>3 beats</strong>? Two markings solve it:<br>• <strong>Augmentation dot</strong>: adds <em>half</em> of the note’s own value. A dotted half = 2 + 1 = <strong>3 beats</strong>. A dotted quarter = 1 + ½ = <strong>1½ beats</strong>.<br>• <strong>Tie</strong>: a curved line connecting two notes of the <em>same pitch</em> so you hold them as one unbroken sound across beats or bar lines.',
-        audio: [
-          { label: '♪ Dotted quarter + eighth (LONG–short)', play: { kind: 'rhythm', pattern: [3, 0, 0, 1, 2, 0, 0, 1], bpm: 108, subdivision: 2 } }
-        ]
-      },
-      {
-        title: 'Rests make melodies breathe',
-        body: 'Beginners treat rests as “empty space to skip over.” Great musicians play rests with the same energy as notes — silence creates phrasing, anticipation, and punch.<br><br><strong>Practice drill:</strong> Clap a steady quarter-note beat with your foot, and alternate speaking one bar of eighths (“1 & 2 & 3 & 4 &”) with one bar of dotted quarter + eighth (“1–&–2 & 3–&–4 &”).<br><br><strong>Common trap:</strong> Assuming a dot always adds “half a beat.” False! A dot always adds <em>half of whatever note it sits beside</em> (a dotted whole note gets 4 + 2 = 6 beats).',
-        audio: [
-          { label: '♪ Call with rests (breath between hits)', play: { kind: 'rhythm', pattern: [3, 0, 1, 0, 2, 1, 0, 0], bpm: 100, subdivision: 2 } }
-        ],
-        tip: 'Vocalizing subdivisions aloud locks rhythm into your body dramatically faster than reading silently.'
-      },
-      {
-        title: 'Check 1: Dotted note math',
-        quiz: {
-          prompt: 'In 4/4 time, how many beats does a <strong>dotted quarter note</strong> last?',
-          options: ['1 beat', '1.5 beats', '2 beats', '3 beats'],
-          answer: 1,
-          explain: 'A quarter note (1 beat) plus half of its value (0.5 beat) equals 1.5 beats.'
-        }
-      },
-      {
-        title: 'Check 2: Ties vs. dots',
-        quiz: {
-          prompt: 'In 4/4 time, how do you hold a single pitch across the bar line from beat 4 into beat 1 of the next measure?',
-          options: ['Add a staccato dot', 'Connect the two same-pitch notes with a tie', 'Write a quarter rest', 'Switch to 3/4 time'],
-          answer: 1,
-          explain: 'A tie merges two notes of the same pitch into one continuous duration, even across a bar line.'
-        }
-      }
-    ]
-  },
-
-  'rm-syncopation': {
-    duration: '5 min',
-    slides: [
-      {
-        title: 'Syncopation: the surprise that makes you move',
-        body: 'Once your ear expects heavy accents on beats 1 and 3, shifting an accent onto a weak beat — or onto the <strong>“&”</strong> right <em>between</em> beats — creates an electric little tug called <strong>syncopation</strong>.<br><br>It is the rhythmic engine behind funk, reggae, bossa nova, hip-hop, and almost every modern pop chorus. Listen to the exact same tempo flip from polite and straight to forward-leaning.',
-        audio: [
-          { label: '♪ Straight on-beat pulse', play: { kind: 'rhythm', pattern: [3, 0, 1, 0, 2, 0, 1, 0], bpm: 104, subdivision: 2 } },
-          { label: '♪ Syncopated offbeat groove', play: { kind: 'rhythm', pattern: [3, 0, 0, 1, 0, 1, 0, 1], bpm: 104, subdivision: 2 } }
-        ]
-      },
-      {
-        title: 'Anticipations pull the harmony early',
-        body: 'One of the most expressive syncopations is the <strong>anticipation</strong>: playing a chord or melody note one half-beat <em>before</em> the downbeat (on the “& of 4”) and holding it straight across beat 1.<br><br>Compare landing squarely on the beat versus jumping in on the “&”. Notice how the offbeat entry feels impatient and joyful.',
-        audio: [
-          { label: '♪ Square landing (1 – 3)', play: { kind: 'rhythm', pattern: [3, 0, 0, 0, 2, 0, 0, 0], bpm: 106, subdivision: 2 } },
-          { label: '♪ Anticipated (1 – & of 2 – 4)', play: { kind: 'rhythm', pattern: [3, 0, 0, 2, 0, 0, 2, 0], bpm: 106, subdivision: 2 } }
-        ],
-        tip: '<strong>Golden rule:</strong> Syncopation only grooves when an <em>unseen straight pulse</em> stays rock solid underneath it. Tap your foot strictly on 1–2–3–4 while clapping the offbeats!'
-      },
-      {
-        title: 'Triplets & the lilt of swing',
-        body: 'Normal subdivisions split beats into 2 or 4. A <strong>triplet</strong> squeezes <strong>3 equal notes</strong> into the space of 2 (“tri-pl-et, tri-pl-et”).<br><br>When jazz and blues musicians play <strong>swing</strong>, they soften straight eighth notes toward a relaxed triplet feel: holding the first note slightly longer (2/3 of the beat) and lightly tossing the “&” into the last third.',
-        audio: [
-          { label: '♪ Straight eighths (2 per beat)', play: { kind: 'rhythm', pattern: [3, 1, 2, 1], bpm: 92, subdivision: 2 } },
-          { label: '♪ Triplets (3 per beat)', play: { kind: 'rhythm', pattern: [3, 1, 1, 2, 1, 1], bpm: 84, subdivision: 3 } },
-          { label: '♪ Swung feel (long – short)', play: { kind: 'rhythm', pattern: [3, 0, 1, 2, 0, 1], bpm: 84, subdivision: 3 } }
-        ]
-      },
-      {
-        title: 'Practice drill & common traps',
-        body: '<strong>Practice drill:</strong> Put on a steady metronome (90 BPM). Tap your foot on the clicks, and say aloud “1 <strong>&</strong> 2 <strong>&</strong> 3 <strong>&</strong> 4 <strong>&</strong>”. First clap strictly on the numbers; then clap strictly on the “&”s while keeping your foot locked on the numbers.<br><br><strong>Common trap:</strong> Speeding up during syncopated passages. Because an offbeat feels urgent, beginners rush straight toward the next downbeat — breathe and let the silent space do the work.',
-        tip: 'Try the <strong>Rhythm</strong> tab in Ear Training after this lesson to tap syncopated patterns and triplets back directly.'
-      },
-      {
-        title: 'Check 1: Defining syncopation',
-        quiz: {
-          prompt: 'What creates <strong>syncopation</strong> in a musical phrase?',
-          options: ['Removing all rests from the measure', 'Accenting weak beats or offbeats between the pulse', 'Playing only whole notes', 'Doubling the tempo every bar'],
-          answer: 1,
-          explain: 'Syncopation places emphasis where listeners least expect it — on weak beats or the “&” subdivisions between main beats.'
-        }
-      },
-      {
-        title: 'Check 2: Triplet subdivision',
-        quiz: {
-          prompt: 'How many even notes does an eighth-note <strong>triplet</strong> fit into the space of one quarter-note beat?',
-          options: ['2 even notes', '3 even notes', '4 even notes', '6 even notes'],
-          answer: 1,
-          explain: 'A triplet divides a beat into 3 equal parts (“tri-pl-et”), giving rise to waltzes, shuffles, and swing.'
+        title: 'Check 2: Spot the twin',
+        pianoQuiz: {
+          prompt: 'Tap <strong>both C keys</strong> visible on this keyboard (low C and high C, one octave apart).',
+          target: [60, 72],
+          explain: 'Both keys sit directly left of the group of 2 black keys — 12 half steps apart, same note family.'
         }
       }
     ]
@@ -435,227 +332,251 @@ export const LESSONS_L1 = {
     duration: '4 min',
     slides: [
       {
-        title: 'Volume turns identical notes into emotion',
-        body: 'Play the exact same C Major chord softly, then loudly, then gradually rising. Nothing about the pitch changed — yet the emotional story shifted from an intimate whisper to a triumphant arrival.<br><br>Musicians mark volume using Italian abbreviations:<br>• <strong>p</strong> (<em>piano</em>) = soft · <strong>pp</strong> = very soft.<br>• <strong>mf</strong> (<em>mezzo-forte</em>) = medium loud.<br>• <strong>f</strong> (<em>forte</em>) = loud · <strong>ff</strong> = very loud.',
+        title: 'Volume isn’t just loudness — it’s drama',
+        body: 'Hit both play buttons below and feel how differently your nervous system reacts. One leans in like a late-night whisper; the other slowly builds pressure like a wall of distortion rolling toward the chorus.<br><br>Those shifts in volume and attack are called <strong>dynamics</strong> — and they turn simple loops into stories.',
         audio: [
-          { label: '♪ Soft (p)', play: { kind: 'chord', midis: [60, 64, 67], velocity: 0.30 } },
-          { label: '♪ Loud (f)', play: { kind: 'chord', midis: [60, 64, 67], velocity: 0.94 } },
-          { label: '♪ Warm rise (crescendo)', play: { kind: 'scale', midis: [60, 62, 64, 65, 67], crescendo: true } }
+          { label: '♪ Quiet &amp; fragile (whispered feel)', play: { kind: 'scale', midis: [60, 62, 64, 67, 69], velocity: 0.32 } },
+          { label: '♪ Slow build into impact (crescendo)', play: { kind: 'scale', midis: [60, 62, 64, 67, 69, 72], crescendo: true } }
+        ],
+        tip: 'If everything in a song plays at 10/10 volume, nothing actually feels loud. Contrast creates impact.'
+      },
+      {
+        title: 'Loud vs. soft &amp; texture density',
+        body: 'Heavy songs rarely stay heavy by staying loud the whole time. You shape emotional weight with two dials:<br>• <strong>Dynamics (velocity)</strong>: how soft (<em>p</em>) or hard (<em>f</em>) you strike each note. A gradual swell up is a <strong>crescendo</strong>.<br>• <strong>Texture</strong>: how <em>thin</em> (one lonely vocal or clean guitar) or <em>thick</em> (drums, bass, and fuzz stacked together) the sound feels.',
+        audio: [
+          { label: '♪ Soft single line (thin texture)', play: { kind: 'scale', midis: [64, 67, 69, 71], velocity: 0.38 } },
+          { label: '♪ Hard hit (thick weight)', play: { kind: 'chord', midis: [48, 55, 60, 67], velocity: 0.92 } }
         ]
       },
       {
-        title: 'Gradual shapes: crescendo & decrescendo',
-        body: 'Real musical phrases rarely stay stuck on a single flat volume like a light switch. Instead, they swell and relax like breathing:<br>• <strong>Crescendo</strong> (<em>cresc.</em> / opening hairpin &lt;) = gradually grow louder.<br>• <strong>Decrescendo</strong> or <strong>diminuendo</strong> (<em>dim.</em> / closing hairpin &gt;) = gradually grow softer.<br><br>Usually, a rising melody naturally invites a gentle crescendo, and a falling resolution relaxes softly.',
+        title: 'Compare: flat loudness vs. rising swell',
+        body: 'The exact same sequence of notes can feel polite and static or aching and unstoppable. Listen to the difference between hitting every note at equal strength versus climbing smoothly from a hush into full weight.',
         audio: [
-          { label: '♪ Rising phrase with crescendo', play: { kind: 'scale', midis: [60, 62, 64, 65, 67, 69, 71, 72], crescendo: true } },
-          { label: '♪ Gentle landing chord (p)', play: { kind: 'chord', midis: [60, 64, 67], velocity: 0.32 } }
+          { label: '♪ A: Flat strength (every note identical)', play: { kind: 'scale', midis: [57, 60, 62, 64, 67, 69], velocity: 0.72 } },
+          { label: '♪ B: Crescendo swell (quiet → roaring)', play: { kind: 'scale', midis: [57, 60, 62, 64, 67, 69], crescendo: true } }
         ]
       },
       {
-        title: 'Tempo & articulation: speed and touch',
-        body: 'Two other expression tools sit right beside dynamics:<br>• <strong>Tempo (BPM)</strong> sets the heartbeat: <em>Adagio</em> (~65–75, slow), <em>Andante</em> (~85–100, walking pace), <em>Allegro</em> (~120–140, brisk and lively).<br>• <strong>Articulation</strong> shapes how each note starts and connects: <em>legato</em> (smoothly connected), <em>staccato</em> (short and detached), and <em>accent</em> (<strong>&gt;</strong> extra punch on one note).',
+        title: 'The loud-quiet-loud blueprint',
+        body: '<strong>Try this songwriter move:</strong> Strip your verse down to a soft, sparse single line with plenty of air. In the last bar before the chorus, let your playing swell gradually — then slam every instrument in hard on Beat 1.<br><br>That contrast is the exact secret behind classic alt-rock, post-rock, and shoegaze climaxes: the quiet verse makes the loud chorus feel like a tidal wave.',
         audio: [
-          { label: '♪ Slow pulse (Adagio, 70 BPM)', play: { kind: 'rhythm', pattern: [3, 1, 2, 1], bpm: 70 } },
-          { label: '♪ Brisk pulse (Allegro, 130 BPM)', play: { kind: 'rhythm', pattern: [3, 1, 2, 1], bpm: 130 } }
-        ]
+          { label: '♪ Hear the rising pre-chorus swell', play: { kind: 'scale', midis: [52, 55, 59, 62, 64, 67, 71], crescendo: true } }
+        ],
+        tip: '<strong>Vocal tip:</strong> Pull back physically to sing softer on intimate lines — breathy restraint pulls the listener closer than shouting every bar.'
       },
       {
-        title: 'Musical phrasing & common traps',
-        body: '<strong>Practice drill:</strong> Play a simple 5-note C Major scale (C–D–E–F–G) three times: first entirely <em>p</em>, then entirely <em>f</em>, then starting <em>p</em> and blossoming into <em>f</em> at the top.<br><br><strong>Common trap:</strong> Playing everything at a constant <em>mf</em>. Listeners stop paying attention when volume never moves — even dropping slightly softer before a big chorus makes the arrival feel twice as huge!',
-        tip: 'Think of great phrasing like speaking a sentence: you lean warmly toward the most important word and let the final syllable taper softly.'
-      },
-      {
-        title: 'Check 1: Articulation markings',
+        title: 'Check 1: Naming the slow build',
+        audio: [
+          { label: '♪ Hear the volume climb', play: { kind: 'scale', midis: [60, 62, 64, 65, 67, 69], crescendo: true } }
+        ],
         quiz: {
-          prompt: 'What does a <strong>staccato</strong> marking tell you to do?',
-          options: ['Play smoothly connected with no gaps', 'Play short and crisply detached', 'Grow gradually louder', 'Hold the note twice as long'],
+          prompt: 'What do musicians call a gradual build from quiet to loud?',
+          options: ['Syncopation', 'Crescendo', 'Octave', 'Backbeat'],
           answer: 1,
-          explain: 'Staccato (indicated by a small dot above or below the notehead) trims each note short with crisp daylight between pitches.'
+          explain: 'A crescendo gradually raises volume and intensity, building tension straight into a release or chorus drop.'
         }
       },
       {
-        title: 'Check 2: Shaping volume over time',
+        title: 'Check 2: Making a chorus hit harder',
         quiz: {
-          prompt: 'Which Italian term means “gradually grow louder”?',
-          options: ['Diminuendo', 'Legato', 'Crescendo', 'Andante'],
-          answer: 2,
-          explain: 'Crescendo (cresc. or an opening hairpin) directs the player to build volume steadily toward a peak.'
+          prompt: 'You want your chorus to feel massive without just turning up the master speaker knob. What works best?',
+          options: [
+            'Play the verse and chorus at the exact same loudness and thickness',
+            'Drop the verse softer and thinner so the chorus blooms louder and fuller',
+            'Remove Beat 1 from the chorus',
+            'Use only high-register notes in the chorus'
+          ],
+          answer: 1,
+          explain: 'Dynamic and textural contrast — soft/thin before loud/thick — tricks the ear into feeling way more punch and size.'
         }
       }
     ]
   },
 
   /* =========================================================================
-   * MODULE 3 — SCALES & INTERVALS (l1-scales)
+   * PHASE 2 — INTERVALS, POWER & FIRST SCALES
+   * No staff visuals.
+   * Zero-leak gates:
+   *   - "interval" begins at rm-interval-steps (#7)
+   *   - "power chord" / "chord" begins at rm-power-5th (#8)
+   *   - "tritone" begins at rm-intervals-core (#10)
+   *   - "triad" is NEVER used anywhere in L1
    * ========================================================================= */
 
-  'rm-maj-scale': {
-    duration: '5 min',
-    slides: [
-      {
-        title: 'Hear the sound of “home”',
-        body: 'Play the C Major scale slowly and notice how effortlessly familiar it sounds — like climbing a staircase and arriving safely on the landing. Every major scale in music (no matter which note it starts on) produces that exact same bright, resolved feeling because it follows one unbreakable blueprint of whole and half steps.',
-        piano: { startMidi: 60, octaves: 2, highlights: [60, 62, 64, 65, 67, 69, 71, 72], rootMidi: 60 },
-        audio: [
-          { label: '♪ Play C Major Scale (C → C)', play: { kind: 'scale', midis: [60, 62, 64, 65, 67, 69, 71, 72] } }
-        ],
-        tip: '<strong>Sing it:</strong> “Do – Re – Mi – Fa – Sol – La – Ti – Do.” That timeless ladder is the Major scale.'
-      },
-      {
-        title: 'The universal formula: W – W – H – W – W – W – H',
-        body: 'Memorize this telephone number of music theory: <strong>W – W – H – W – W – W – H</strong>.<br><br>Starting on C gives you all white keys purely because the two half steps naturally land on <strong>E → F</strong> (3→4) and <strong>B → C</strong> (7→8):<br>C <em>(W)</em> D <em>(W)</em> E <em>(H)</em> F <em>(W)</em> G <em>(W)</em> A <em>(W)</em> B <em>(H)</em> C.',
-        staff: { midis: [60, 62, 64, 65, 67, 69, 71, 72], stacked: false },
-        audio: [
-          { label: '♪ Feel the two half steps: E→F and B→C', play: { kind: 'scale', midis: [64, 65, 71, 72] } }
-        ]
-      },
-      {
-        title: 'Same formula from a new starting note',
-        body: 'Start on <strong>G</strong> and obey the exact same <strong>W–W–H–W–W–W–H</strong> rule. Everything stays white until degree 7 — where E to F is only a half step, so you <em>must</em> raise F to <strong>F♯</strong> to keep the signature pull back to G!<br><br>Compare C Major and G Major side by side: they are different pitches, yet identical emotional color.',
-        piano: { startMidi: 60, octaves: 2, highlights: [67, 69, 71, 72, 74, 76, 78, 79], rootMidi: 67 },
-        audio: [
-          { label: '♪ C Major (0 sharps)', play: { kind: 'scale', midis: [60, 62, 64, 65, 67, 69, 71, 72] } },
-          { label: '♪ G Major (F♯)', play: { kind: 'scale', midis: [67, 69, 71, 72, 74, 76, 78, 79] } }
-        ]
-      },
-      {
-        title: 'Scale degrees give every note a job',
-        body: 'Musicians number the seven notes <strong>1 through 7</strong> so melodies work in any key:<br>• <strong>1 (Tonic)</strong>: home base, total rest.<br>• <strong>5 (Dominant)</strong>: bright pillar that balances the tonic.<br>• <strong>7 (Leading Tone)</strong>: sits just a half step beneath 1 and pulls upward irresistibly.<br><br><strong>Common trap:</strong> Trying to force only white keys when starting on a note other than C. Every major scale gets <em>one of each letter name</em> (A–G) — never skip or repeat a letter!',
-        audio: [
-          { label: '♪ Feel degree 7 pull home to 1 (B → C)', play: { kind: 'interval', midis: [71, 72], melodic: true } },
-          { label: '♪ Hear 1 → 5 → 1 anchor (C → G → C)', play: { kind: 'scale', midis: [60, 67, 60] } }
-        ],
-        tip: '<strong>Practice drill:</strong> Play the G Major scale slowly with one finger, saying every letter aloud: “G – A – B – C – D – E – F♯ – G.”'
-      },
-      {
-        title: 'Check 1: The Major formula',
-        quiz: {
-          prompt: 'Which step formula builds every Major scale?',
-          options: ['W–H–W–W–H–W–W', 'W–W–H–W–W–W–H', 'W–W–W–H–W–W–H', 'H–W–W–H–W–W–W'],
-          answer: 1,
-          explain: 'W–W–H–W–W–W–H places the two tension-creating half steps strictly between degrees 3–4 and 7–8.'
-        }
-      },
-      {
-        title: 'Check 2: Build G Major’s leading tone',
-        pianoQuiz: {
-          prompt: 'In the <strong>G Major</strong> scale, tap the 7th note (the leading tone) that sits one half step below G5.',
-          target: [78],
-          explain: 'F♯ (78) sits one half step below G (79), giving G Major its bright leading-tone pull back home.'
-        }
-      }
-    ]
-  },
-
-  'rm-min-scale': {
-    duration: '5 min',
-    slides: [
-      {
-        title: 'One shift changes sunlight into moonlight',
-        body: 'Major sounds open and optimistic; <strong>Natural Minor</strong> sounds reflective, tender, or cinematic. Listen to C Major and A Natural Minor back-to-back — notice how the exact same seven white keys produce a completely different emotional world simply by changing which note feels like “home.”',
-        piano: { startMidi: 57, octaves: 2, highlights: [57, 59, 60, 62, 64, 65, 67, 69], rootMidi: 57 },
-        audio: [
-          { label: '♪ C Major (bright home on C)', play: { kind: 'scale', midis: [60, 62, 64, 65, 67, 69, 71, 72] } },
-          { label: '♪ A Natural Minor (reflective home on A)', play: { kind: 'scale', midis: [57, 59, 60, 62, 64, 65, 67, 69] } }
-        ]
-      },
-      {
-        title: 'The Natural Minor formula: W – H – W – W – H – W – W',
-        body: 'Build a natural minor scale from any starting note with: <strong>W – H – W – W – H – W – W</strong>.<br><br>Notice the two half steps have shifted to <strong>degrees 2–3</strong> and <strong>5–6</strong>. Compared with a major scale starting on the <em>same root</em> (called the <strong>parallel</strong> major), natural minor lowers degrees <strong>♭3, ♭6, and ♭7</strong>.',
-        staff: { midis: [60, 62, 63, 65, 67, 68, 70, 72], stacked: false, preferFlats: true },
-        audio: [
-          { label: '♪ C Major (1–2–3–4–5–6–7–8)', play: { kind: 'scale', midis: [60, 62, 64, 65, 67, 69, 71, 72] } },
-          { label: '♪ C Natural Minor (1–2–♭3–4–5–♭6–♭7–8)', play: { kind: 'scale', midis: [60, 62, 63, 65, 67, 68, 70, 72] } }
-        ]
-      },
-      {
-        title: 'Parallel vs. Relative minor',
-        body: 'Keep these two handy relationships crystal clear:<br>• <strong>Relative minor</strong>: shares the <em>same notes and key signature</em> as a major key, starting <strong>3 half steps lower</strong> (degree 6). Example: <strong>C Major ⇄ A minor</strong>.<br>• <strong>Parallel minor</strong>: shares the <em>same root note</em>, with ♭3, ♭6, and ♭7 lowered. Example: <strong>C Major ⇄ C minor</strong> (adds B♭, E♭, A♭).',
-        piano: { startMidi: 60, octaves: 1, highlights: [60, 62, 63, 65, 67, 68, 70, 72], rootMidi: 60, preferFlats: true },
-        audio: [
-          { label: '♪ C → E♭ (dark minor 3rd)', play: { kind: 'interval', midis: [60, 63], melodic: true } },
-          { label: '♪ C → E (bright major 3rd)', play: { kind: 'interval', midis: [60, 64], melodic: true } }
-        ]
-      },
-      {
-        title: 'Quick shortcuts & common traps',
-        body: '<strong>Instant relative-minor pairs:</strong> C Major ⇄ A minor · G Major ⇄ E minor · F Major ⇄ D minor · D Major ⇄ B minor.<br><br><strong>Practice drill:</strong> Play a C Major scale ascending, then immediately switch E, A, and B down to E♭, A♭, and B♭ and play C Minor. Notice how ♭3 (E♭) transforms the mood on the very first beat.<br><br><strong>Common trap:</strong> Confusing “C Major’s relative minor” (A minor — same key signature) with “C minor” (its parallel minor — 3 flats!).',
-        tip: 'To find any major key’s relative minor on the piano, place your thumb on the major root and count <strong>3 keys to the left</strong> (including black keys).'
-      },
-      {
-        title: 'Check 1: Relative minor',
-        quiz: {
-          prompt: 'Which minor key shares the exact same key signature (all white keys) as <strong>C Major</strong>?',
-          options: ['C minor', 'D minor', 'A minor', 'E minor'],
-          answer: 2,
-          explain: 'A sits 3 semitones below C (degree 6 of C Major), so A Natural Minor is the relative minor of C Major.'
-        }
-      },
-      {
-        title: 'Check 2: Altered degrees in parallel minor',
-        quiz: {
-          prompt: 'Compared to a Major scale on the same root, which three degrees are lowered to form the <strong>Natural Minor</strong> scale?',
-          options: ['2, 4, and 5', '3, 6, and 7', '2, 5, and 7', '3, 4, and 6'],
-          answer: 1,
-          explain: 'Lowering degrees 3, 6, and 7 creates the natural minor formula (1–2–♭3–4–5–♭6–♭7–8).'
-        }
-      }
-    ]
-  },
-
-  'rm-pentatonic': {
+  'rm-interval-steps': {
     duration: '4 min',
     slides: [
       {
-        title: 'Five notes that practically refuse to clash',
-        body: 'Take the 7-note Major scale and gently lift out degrees <strong>4 and 7</strong> — the two notes responsible for the sharpest half-step tensions. What remains is the <strong>Major Pentatonic (1 – 2 – 3 – 5 – 6)</strong>: pure, open melody found in folk songs, pop hooks, and orchestral themes across virtually every culture on Earth.',
-        piano: { startMidi: 60, octaves: 2, highlights: [60, 62, 64, 67, 69, 72], rootMidi: 60 },
+        title: 'Feel the pull between two notes',
+        body: 'Now that you know how to walk the 12 keys, listen to what happens when two notes interact. Press play — notice how the first pair feels tight, restless, and magnetic, while the second feels calm and open.<br><br>That felt distance between any two pitches is called an <strong>interval</strong>.',
+        piano: { startMidi: 60, octaves: 1, highlights: [60, 61, 62], rootMidi: 60 },
         audio: [
-          { label: '♪ C Major Pentatonic (1–2–3–5–6–8)', play: { kind: 'scale', midis: [60, 62, 64, 67, 69, 72] } }
+          { label: '♪ Tight magnetic pull (1 half step)', play: { kind: 'interval', midis: [60, 61], melodic: true } },
+          { label: '♪ Calm open step (2 half steps)', play: { kind: 'interval', midis: [60, 62], melodic: true } }
         ],
-        tip: '<em>Penta-</em> means five, <em>-tonic</em> means tones. No half steps anywhere in the scale means almost every random combination sounds singable!'
+        tip: 'Every melody, riff, and vocal hook is just a chain of intervals — learn the <em>feeling</em> of each distance, not just a number.'
       },
       {
-        title: 'Major vs. Minor Pentatonic',
-        body: 'Just like C Major and A Minor share the same white keys, <strong>C Major Pentatonic (C–D–E–G–A)</strong> and <strong>A Minor Pentatonic (A–C–D–E–G)</strong> use the exact same 5 pitches — only the home note shifts.<br><br>Play them side by side: Major Pentatonic sparkles like sunlight (<em>My Girl</em>, <em>Amazing Grace</em>), while Minor Pentatonic gives blues, rock, and R&B their soulful voice (<strong>1 – ♭3 – 4 – 5 – ♭7</strong>).',
-        piano: { startMidi: 57, octaves: 2, highlights: [57, 60, 62, 64, 67, 69], rootMidi: 57 },
+        title: 'The two step intervals: m2 vs. M2',
+        body: 'The smallest intervals are both kinds of “2nds” (stepping to the next letter), measured in half steps:<br>• <strong>Minor 2nd (m2) = 1 half step.</strong> Dark, razor-sharp, urgent — it feels like it’s scraping against gravity and begging to resolve.<br>• <strong>Major 2nd (M2) = 2 half steps.</strong> Warm, smooth, forward-moving — the classic storytelling step.',
+        piano: { startMidi: 60, octaves: 1, highlights: [60, 61, 62], rootMidi: 60 },
         audio: [
-          { label: '♪ C Major Pentatonic (bright)', play: { kind: 'scale', midis: [60, 62, 64, 67, 69, 72] } },
-          { label: '♪ A Minor Pentatonic (bluesy)', play: { kind: 'scale', midis: [57, 60, 62, 64, 67, 69] } }
+          { label: '♪ m2: C → D♭ (1 half step — urgent)', play: { kind: 'interval', midis: [60, 61], melodic: true } },
+          { label: '♪ M2: C → D (2 half steps — open)', play: { kind: 'interval', midis: [60, 62], melodic: true } }
         ]
       },
       {
-        title: 'The black-key instant studio trick',
-        body: 'Look at the 5 black keys on any piano: they naturally form <strong>F♯ / G♭ Major Pentatonic</strong> (or <strong>D♯ / E♭ Minor Pentatonic</strong>). Play them in any order at all and you will immediately hear classic East Asian, folk, and lyrical improvisation.',
-        piano: { startMidi: 60, octaves: 2, highlights: [61, 63, 66, 68, 70, 73], rootMidi: 66 },
+        title: 'Compare: melodic vs. crushed together',
+        body: 'Play both intervals back-to-back as simultaneous hits. That buzzing friction of a minor 2nd is pure shoegaze/alt-metal tension — when two notes rub a single half step apart, they literally wobble against each other in the air.',
         audio: [
-          { label: '♪ Black-key pentatonic', play: { kind: 'scale', midis: [61, 63, 66, 68, 70, 73] } }
+          { label: '♪ A: m2 together (razor friction)', play: { kind: 'interval', midis: [60, 61], melodic: false } },
+          { label: '♪ B: M2 together (warm crunch)', play: { kind: 'interval', midis: [60, 62], melodic: false } }
         ]
       },
       {
-        title: 'Practice drill & common traps',
-        body: '<strong>Practice drill:</strong> Hold a low C in your left hand and freely improvise using only C–D–E–G–A in your right. Then hold a low A and play the exact same five keys — feel how the emotional center transforms instantly.<br><br><strong>Common trap:</strong> Assuming pentatonic scales are “only for beginners.” Virtuoso pianists, vocalists, and guitarists rely on pentatonics because wide spacing lets melodies breathe and sing clearly over busy chords.',
+        title: 'Vocal gravity drill',
+        body: '<strong>Try this with your voice:</strong> Sing any comfortable low note, then slide up just a tiny notch (m2) and hold it — hear the uneasy tension like the <em>Jaws</em> theme? Now drop back down and step smoothly up a whole step (M2), like the opening of a lullaby or folk verse.<br><br><strong>Riff tip:</strong> Ending a quiet vocal phrase on a minor 2nd pull makes the listener lean forward waiting for the drop.',
         audio: [
-          { label: '♪ C Minor Pentatonic (C–E♭–F–G–B♭)', play: { kind: 'scale', midis: [60, 63, 65, 67, 70, 72] } }
+          { label: '♪ Hear m2 resolve back down (E → F → E)', play: { kind: 'scale', midis: [64, 65, 64] } },
+          { label: '♪ Hear M2 climb calmly (C → D → E)', play: { kind: 'scale', midis: [60, 62, 64] } }
         ],
-        tip: 'Want an instant blues edge? Add the single chromatic passing note <strong>♭5</strong> between 4 and 5 (in A minor: E♭) to turn Minor Pentatonic into the 6-note <strong>Blues scale</strong>!'
+        tip: '<strong>Quick ear cues:</strong> m2 = <em>Jaws</em> theme · M2 = <em>Happy Birthday</em> (first two notes).'
       },
       {
-        title: 'Check 1: Building Major Pentatonic',
+        title: 'Check 1: Spot the tense pull',
         quiz: {
-          prompt: 'Which two scale degrees are removed from the Major scale to create the <strong>Major Pentatonic</strong> scale?',
-          options: ['2 and 6', '3 and 5', '4 and 7', '1 and 5'],
-          answer: 2,
-          explain: 'Dropping 4 and 7 removes both half-steps and the tritone, leaving the five open, consonant degrees 1–2–3–5–6.'
+          prompt: 'Which interval spans exactly <strong>1 half step</strong> and creates tight, restless tension?',
+          options: ['Major 2nd (M2)', 'Minor 2nd (m2)', 'Octave', 'Whole step'],
+          answer: 1,
+          explain: 'The minor 2nd (m2) is 1 half step wide — the closest, most tense step between two pitches.'
         }
       },
       {
-        title: 'Check 2: Minor Pentatonic spelling',
+        title: 'Check 2: Build a Major 2nd',
         pianoQuiz: {
-          prompt: 'In the <strong>C Minor Pentatonic</strong> scale (C–E♭–F–G–B♭), tap the <strong>♭3 (minor 3rd)</strong> note that gives it its bluesy minor flavor.',
-          target: [63],
+          prompt: 'Tap <strong>C</strong> and the note a <strong>Major 2nd (M2 — 2 half steps) above it</strong>.',
+          target: [60, 62],
+          explain: 'C to D skips C♯, giving you 2 half steps — a smooth, open Major 2nd.'
+        }
+      }
+    ]
+  },
+
+  'rm-power-5th': {
+    duration: '5 min',
+    slides: [
+      {
+        title: 'The sound that built heavy music',
+        body: 'Hit play and feel your chest vibrate. No sweetness, no sadness — just pure, bulletproof concrete. That towering hollow roar is the <strong>Perfect 5th</strong>.<br><br>Stack a root note with its Perfect 5th and you unlock the single most famous shape in rock, grunge, punk, and metal: the <strong>power chord</strong>.',
+        piano: { startMidi: 52, octaves: 1, highlights: [52, 59], rootMidi: 52 },
+        audio: [
+          { label: '♪ Hit the E5 power chord (1 + 5)', play: { kind: 'chord', midis: [52, 59], velocity: 0.9 } }
+        ],
+        tip: 'Power chords are called <strong>“5” chords</strong> (like E5, A5, or D5) because they contain only the root (1) and the Perfect 5th (5).'
+      },
+      {
+        title: 'Count the power interval: 7 half steps',
+        body: 'From any starting note (called the <strong>root</strong>), count up exactly <strong>7 half steps</strong> to find its Perfect 5th.<br>• From <strong>C</strong> → count 7 half steps up → <strong>G</strong> (C5).<br>• From <strong>E</strong> → count 7 half steps up → <strong>B</strong> (E5).<br>• From <strong>A</strong> → count 7 half steps up → <strong>E</strong> (A5).<br><br>Add the root again one octave up (<strong>1 – 5 – 8</strong>) and that simple two-note wall turns even wider and heavier.',
+        piano: { startMidi: 48, octaves: 2, highlights: [48, 55, 60], rootMidi: 48 },
+        audio: [
+          { label: '♪ 1 → 5 melodic (C → G)', play: { kind: 'interval', midis: [48, 55], melodic: true } },
+          { label: '♪ Thick 1–5–8 power stack (C–G–C)', play: { kind: 'chord', midis: [48, 55, 60], velocity: 0.9 } }
+        ]
+      },
+      {
+        title: 'Compare: moody friction vs. clean distortion power',
+        body: 'Why do distorted guitars adore power chords? Fuzz and overdrive amplify tiny clashes between notes. A Perfect 5th locks together so cleanly that distortion makes it roar like a jet engine instead of turning into mud.',
+        audio: [
+          { label: '♪ A: 2-note clash (m2 rubbing)', play: { kind: 'interval', midis: [52, 53], melodic: false } },
+          { label: '♪ B: Locked Perfect 5th (E5 power)', play: { kind: 'chord', midis: [52, 59], velocity: 0.88 } }
+        ]
+      },
+      {
+        title: 'Move the shape, own the riff',
+        body: '<strong>Play this progression in your head (or on keys/guitar):</strong> Slide that exact 1–5 power shape around three roots: <strong>E5 → G5 → A5 → D5</strong>.<br><br>Notice it doesn’t force a bright or sad mood — it leaves the emotion wide open so your vocal line gets to decide whether the chorus feels triumphant, furious, or heartbroken.',
+        audio: [
+          { label: '♪ Alt-rock power riff: E5 → G5 → A5 → D5', play: { kind: 'progression', chords: [[40, 47, 52], [43, 50, 55], [45, 52, 57], [50, 57, 62]], beat: 0.72 } }
+        ],
+        tip: '<strong>Ear cue:</strong> The Perfect 5th is the heroic opening leap of the <em>Star Wars</em> theme — wide, bold, and unmistakable.'
+      },
+      {
+        title: 'Check 1: Semitones in a Perfect 5th',
+        quiz: {
+          prompt: 'How many half steps above the root is a <strong>Perfect 5th</strong> (the top note of a power chord)?',
+          options: ['4 half steps', '5 half steps', '7 half steps', '12 half steps'],
+          answer: 2,
+          explain: 'A Perfect 5th is always exactly 7 half steps above the root — giving power chords their clean, massive stability.'
+        }
+      },
+      {
+        title: 'Check 2: Build a C5 power chord',
+        pianoQuiz: {
+          prompt: 'Build a <strong>C5 power chord</strong>: tap the root <strong>C</strong> and its <strong>Perfect 5th (G)</strong>.',
+          target: [60, 67],
+          explain: 'C (root) + G (7 half steps above C) creates the C5 power chord.'
+        }
+      }
+    ]
+  },
+
+  'rm-thirds': {
+    duration: '5 min',
+    slides: [
+      {
+        title: 'The single note that paints the whole mood',
+        body: 'A power chord is neutral — it’s a blank canvas. Now listen to what happens when you add just <strong>one middle color</strong>. Press play on both examples: the first feels dark, aching, and bruised; the second opens up warm, bright, and sunlit.<br><br>That instant emotional flip comes from a single half-step shift: the <strong>3rd</strong>.',
+        piano: { startMidi: 60, octaves: 1, highlights: [60, 63, 64], rootMidi: 60 },
+        audio: [
+          { label: '♪ Dark &amp; moody (minor 3rd)', play: { kind: 'interval', midis: [60, 63], melodic: false } },
+          { label: '♪ Bright &amp; open (Major 3rd)', play: { kind: 'interval', midis: [60, 64], melodic: false } }
+        ],
+        tip: 'Minor 3rd = shadow. Major 3rd = sunlight. One single key apart separates them.'
+      },
+      {
+        title: 'Minor 3rd (3) vs. Major 3rd (4)',
+        body: 'Count up from any root note in half steps:<br>• <strong>Minor 3rd (m3) = 3 half steps.</strong> Think heavy nostalgia, late-night rain, indie sadness (e.g., <strong>C → E♭</strong>).<br>• <strong>Major 3rd (M3) = 4 half steps.</strong> Think lift, clarity, bittersweet warmth (e.g., <strong>C → E</strong>).<br><br>Because they’re only 1 half step apart, flattening a single note turns a bright hook haunting instantly.',
+        piano: { startMidi: 60, octaves: 1, highlights: [60, 63, 64], rootMidi: 60 },
+        audio: [
+          { label: '♪ C → E♭ (m3: 3 half steps)', play: { kind: 'interval', midis: [60, 63], melodic: true } },
+          { label: '♪ C → E (M3: 4 half steps)', play: { kind: 'interval', midis: [60, 64], melodic: true } }
+        ]
+      },
+      {
+        title: 'Compare: melodic mood flip',
+        body: 'Hear both 3rds starting from the exact same root <strong>A</strong>. Notice how <strong>A → C</strong> instantly drops into classic brooding alt-rock territory, while <strong>A → C♯</strong> lifts the curtain and lets light pour into the room.',
+        audio: [
+          { label: '♪ A: A → C (minor 3rd — brooding)', play: { kind: 'interval', midis: [57, 60], melodic: true } },
+          { label: '♪ B: A → C♯ (Major 3rd — sunlit)', play: { kind: 'interval', midis: [57, 61], melodic: true } }
+        ]
+      },
+      {
+        title: 'Shoegaze &amp; indie ear trick',
+        body: '<strong>Try singing this:</strong> Drone a steady low root note (or play it on one finger). First slide up 3 half steps (m3) and notice the melancholy ache. Then slide up just <em>one more half step</em> to the Major 3rd (M3) — feel your chest literally brighten?<br><br>Many classic alt-rock vocals float right on the 3rd over a neutral power chord, letting the singer bend the mood on a dime.',
+        piano: { startMidi: 60, octaves: 1, highlights: [60, 63, 64, 67], rootMidi: 60 },
+        audio: [
+          { label: '♪ Power chord (1–5) then flip m3 → M3', play: { kind: 'scale', midis: [60, 67, 63, 64] } }
+        ],
+        tip: '<strong>Ear cues:</strong> m3 = heavy opening riff of <em>Smoke on the Water</em> · M3 = first two notes of <em>When the Saints Go Marching In</em>.'
+      },
+      {
+        title: 'Check 1: Hearing the dark 3rd',
+        audio: [
+          { label: '♪ Hear the interval from C', play: { kind: 'interval', midis: [60, 63], melodic: false } }
+        ],
+        quiz: {
+          prompt: 'Which interval is <strong>3 half steps</strong> above the root and creates a darker, moodier sound?',
+          options: ['Major 2nd (M2)', 'Minor 3rd (m3)', 'Major 3rd (M3)', 'Perfect 5th (P5)'],
+          answer: 1,
+          explain: 'The minor 3rd (3 half steps) gives melodies and harmonies their unmistakable melancholic shade.'
+        }
+      },
+      {
+        title: 'Check 2: Build the minor 3rd',
+        pianoQuiz: {
+          prompt: 'From <strong>C</strong>, tap <strong>C</strong> and the note a <strong>minor 3rd (3 half steps) above it</strong>.',
+          target: [60, 63],
           preferFlats: true,
-          explain: 'C Minor Pentatonic is C – E♭ – F – G – B♭. E♭ (63) is the minor 3rd (♭3) above C.'
+          explain: 'C up 3 half steps lands on E♭ — the moody minor 3rd.'
         }
       }
     ]
@@ -665,390 +586,313 @@ export const LESSONS_L1 = {
     duration: '5 min',
     slides: [
       {
-        title: 'Intervals measure distance AND emotion',
-        body: 'An <strong>interval</strong> is the gap between two pitches — both measured in semitones and felt in your gut as either rest or tension. Play two notes at a time and listen closely: some pairs lock together like glass (<strong>consonance</strong>), while others vibrate and pull sharply (<strong>dissonance</strong>).',
+        title: 'Peace vs. alarm: every interval sits on a spectrum',
+        body: 'Listen to these two pairs back to back. The first feels grounded and settled; the second feels dizzy, haunted, and ready to snap.<br><br>Songwriters don’t just chase “pretty” sounds — they ride the push-and-pull between <strong>consonance</strong> (rest) and <strong>tension</strong> (unrest).',
         audio: [
-          { label: '♪ Consonant: Perfect 5th (C–G)', play: { kind: 'interval', midis: [60, 67], melodic: false } },
-          { label: '♪ Consonant: Major 3rd (C–E)', play: { kind: 'interval', midis: [60, 64], melodic: false } },
-          { label: '♪ Dissonant: Minor 2nd (C–C♯)', play: { kind: 'interval', midis: [60, 61], melodic: false } }
+          { label: '♪ Rest &amp; glow (Perfect 4th &amp; 5th)', play: { kind: 'scale', midis: [60, 65, 60, 67] } },
+          { label: '♪ Haunted tension (the tritone)', play: { kind: 'interval', midis: [60, 66], melodic: false } }
         ],
-        tip: '<strong>Melodic</strong> intervals play one note after another; <strong>harmonic</strong> intervals play both notes together at the same time.'
+        tip: 'Tension makes the listener care; resolution makes them exhale. Great riffs use both.'
       },
       {
-        title: 'The three families of color',
-        body: 'Every core interval fits naturally into one of three sound families:<br>• <strong>Perfect consonances</strong> (Unison, P4, P5, Octave): hollow, pure, unshakeable stability.<br>• <strong>Imperfect consonances</strong> (m3, M3, m6, M6): warm, sweet, lyrical harmony.<br>• <strong>Dissonances</strong> (m2, M2, Tritone, m7, M7): buzzing tension that asks to resolve.',
+        title: 'Your core tension map',
+        body: 'Line up the intervals you’ll hear every single day from smoothest to sharpest:<br>• <strong>Consonant (home / smooth):</strong> <strong>P5</strong> (7), <strong>P4</strong> (5 — open, anthemic), <strong>M3</strong> (4), and <strong>m3</strong> (3).<br>• <strong>Tense (bittersweet / sharp):</strong> <strong>m2</strong> (1 — scraping pull), <strong>M7</strong> (11 — dreamy, yearning shoegaze ache, just 1 half step below the octave).<br>• <strong>Pure danger:</strong> <strong>Tritone (TT) = 6 half steps</strong> — dead center between the root and its octave, famous in doom metal, grunge, and horror scores.',
+        piano: { startMidi: 60, octaves: 1, highlights: [60, 65, 66, 67, 71], rootMidi: 60 },
         audio: [
-          { label: '♪ Perfect 4th (C–F)', play: { kind: 'interval', midis: [60, 65], melodic: true } },
-          { label: '♪ Major 6th (C–A)', play: { kind: 'interval', midis: [60, 69], melodic: true } },
-          { label: '♪ Tritone (C–F♯, 6 semitones)', play: { kind: 'interval', midis: [60, 66], melodic: false } }
+          { label: '♪ P4 (5): C → F (anthemic)', play: { kind: 'interval', midis: [60, 65], melodic: false } },
+          { label: '♪ TT (6): C → F♯ (unsettled)', play: { kind: 'interval', midis: [60, 66], melodic: false } },
+          { label: '♪ M7 (11): C → B (dreamy ache)', play: { kind: 'interval', midis: [60, 71], melodic: false } }
         ]
       },
       {
-        title: 'Why dissonance is essential to music',
-        body: 'Dissonance is not a “wrong note” — it is the fuel that creates movement! Without tension, music would just float forever without ever arriving anywhere.<br><br>Hear how the restless <strong>Major 7th (C–B)</strong> and the edgy <strong>Tritone (B–F)</strong> feel completely relieved the instant they step home to a consonant chord.',
+        title: 'Compare: tritone clash vs. P5 release',
+        body: 'Notice how the tritone (6 half steps) sits just <em>one key below</em> the rock-solid Perfect 5th (7 half steps). Play them back to back and feel the floor vanish — then lock right back into place.',
         audio: [
-          { label: '♪ Major 7th (C–B, 11 semitones)', play: { kind: 'interval', midis: [60, 71], melodic: false } },
-          { label: '♪ Tritone resolves: B–F → C–E', play: { kind: 'progression', chords: [[59, 65], [60, 64]] } }
+          { label: '♪ A: Tritone (C + F♯ — floating dread)', play: { kind: 'interval', midis: [60, 66], melodic: false } },
+          { label: '♪ B: Perfect 5th (C + G — instant ground)', play: { kind: 'interval', midis: [60, 67], melodic: false } }
         ]
       },
       {
-        title: 'Interval math & common traps',
-        body: '<strong>Core semitone reference from C (60):</strong><br>m2 = 1 (D♭) · M2 = 2 (D) · m3 = 3 (E♭) · M3 = 4 (E) · P4 = 5 (F) · <strong>Tritone = 6 (F♯/G♭)</strong> · P5 = 7 (G) · M6 = 9 (A) · M7 = 11 (B) · Octave = 12 (C5).<br><br><strong>Common trap:</strong> Counting the letter number without checking quality. C → E and C → E♭ are <em>both</em> “3rds,” yet one is bright (4 semitones) and one is dark (3 semitones). Always listen for both size and color!',
-        piano: { startMidi: 60, octaves: 1, highlights: [60, 64, 66, 67], rootMidi: 60 },
+        title: 'Shoegaze &amp; heavy-rock cheat codes',
+        body: '<strong>Two instant textures to steal:</strong><br>1. Let a high <strong>Major 7th (M7)</strong> ring over a low root note — it feels like staring out a rainy train window (nostalgic, bittersweet, never fully resolved).<br>2. Drop a single <strong>tritone (TT)</strong> between two heavy power chords — instant menace and doom.<br><br>Both sounds come from nudging just <em>one key</em> away from safety.',
         audio: [
-          { label: '♪ Compare: P5 (7) vs. Tritone (6)', play: { kind: 'scale', midis: [60, 67, 60, 66] } }
+          { label: '♪ Dreamy M7 haze (C + B)', play: { kind: 'interval', midis: [60, 71], melodic: true } },
+          { label: '♪ Heavy tritone drop (C + F♯)', play: { kind: 'interval', midis: [48, 54], melodic: true } }
         ],
-        tip: 'The tritone cuts the 12-semitone octave cleanly in half (6 + 6 = 12), which is why it sounds equally suspended whether inverted or not.'
+        tip: '<strong>Quick semitone trick:</strong> P4 = <strong>5</strong> · Tritone = <strong>6</strong> · P5 = <strong>7</strong>. Three neighbors, three wildly different worlds.'
       },
       {
-        title: 'Check 1: The unstable halfway point',
+        title: 'Check 1: Identify the haunted center',
         quiz: {
-          prompt: 'Which interval splits a 12-semitone octave exactly in half (6 semitones) and creates maximum harmonic tension?',
-          options: ['Perfect 5th', 'Major 3rd', 'Tritone', 'Perfect 4th'],
-          answer: 2,
-          explain: 'The tritone spans 6 semitones (three whole tones) — the exact midpoint of the octave.'
+          prompt: 'Which tense interval sits dead center in the octave at <strong>6 half steps</strong>?',
+          options: ['Perfect 4th (P4)', 'Tritone (TT)', 'Perfect 5th (P5)', 'Major 7th (M7)'],
+          answer: 1,
+          explain: 'The tritone spans exactly 6 half steps — splitting the 12-key octave cleanly in half and creating maximum instability.'
         }
       },
       {
-        title: 'Check 2: Build a Perfect 5th',
+        title: 'Check 2: Build the dreamy M7',
         pianoQuiz: {
-          prompt: 'Tap <strong>C</strong> and the note a <strong>Perfect 5th (7 semitones)</strong> above C.',
-          target: [60, 67],
-          explain: 'C (60) + 7 semitones = G (67). Together they form the open, rock-solid Perfect 5th.'
+          prompt: 'Build the bittersweet <strong>Major 7th (M7)</strong> above <strong>C</strong>: tap <strong>C</strong> and the note <strong>11 half steps above it</strong> (1 key below high C).',
+          target: [60, 71],
+          explain: 'C + B sits 11 half steps wide — just one half step shy of the octave, giving it that glassy shoegaze ache.'
         }
       }
     ]
   },
 
-  /* =========================================================================
-   * MODULE 4 — TRIADS & CHORDS (l1-triads)
-   * ========================================================================= */
-
-  'rm-maj-min-triad': {
+  'rm-min-scale': {
     duration: '5 min',
     slides: [
       {
-        title: 'A triad is a snowman of three stacked notes',
-        body: 'The most fundamental chord in music is a <strong>triad</strong> — three pitches built by skipping every other letter: <strong>Root – 3rd – 5th</strong>. Start on C, skip D to grab E, skip F to grab G, and you have a radiant <strong>C Major triad</strong>.<br><br>On the staff, a root-position triad always looks like a neat stack of three lines or three spaces.',
-        staff: { midis: [60, 64, 67], stacked: true },
-        piano: { startMidi: 60, octaves: 1, highlights: [60, 64, 67], rootMidi: 60 },
+        title: 'Home in the dark: the soundtrack of alt &amp; indie',
+        body: 'Press play and notice how instantly familiar this ladder feels. Sad, brooding, cinematic, defiant — this is the <strong>Natural Minor Scale</strong>, the single most used mood palette in alt-rock, post-punk, metal, and moody pop.<br><br>We’re learning minor <em>first</em> because it’s the home base of modern guitar and synth writing.',
+        piano: { startMidi: 57, octaves: 1, highlights: [57, 59, 60, 62, 64, 65, 67, 69], rootMidi: 57 },
         audio: [
-          { label: '♪ C Major triad (C – E – G)', play: { kind: 'chord', midis: [60, 64, 67] } },
-          { label: '♪ Arpeggiated (1 – 3 – 5)', play: { kind: 'scale', midis: [60, 64, 67] } }
+          { label: '♪ Hear A Natural Minor (home in the dark)', play: { kind: 'scale', midis: [57, 59, 60, 62, 64, 65, 67, 69] } }
+        ],
+        tip: '<strong>Cheat code:</strong> Start on <strong>A</strong> and play every white key up to the next A — instant A minor, zero black keys needed!'
+      },
+      {
+        title: 'The minor blueprint: W – H – W – W – H – W – W',
+        body: 'Every minor scale on any starting note follows the exact same step recipe:<br><strong>W – H – W – W – H – W – W</strong><br><br>On <strong>A</strong>, that gives you <strong>A – B – C – D – E – F – G – A</strong>. Notice where the dark magic lives: that early <strong>half step (B → C)</strong> creates a brooding <strong>minor 3rd</strong> (A → C) right away, and the soft <strong>F → E</strong> drop feels like sighing at the end of a line.',
+        piano: { startMidi: 57, octaves: 1, highlights: [57, 59, 60, 62, 64, 65, 67], rootMidi: 57 },
+        audio: [
+          { label: '♪ Slow climb: A–B–C–D–E–F–G–A', play: { kind: 'scale', midis: [57, 59, 60, 62, 64, 65, 67, 69] } }
         ]
       },
       {
-        title: 'One half step changes everything',
-        body: 'The outer shell (Root → 5th, <strong>7 semitones</strong>) stays completely identical in both Major and Minor triads! The <em>only</em> note that shifts is the middle note — the <strong>3rd</strong>:<br>• <strong>Major triad (1–3–5)</strong>: 4 semitones + 3 semitones (bright, open).<br>• <strong>Minor triad (1–♭3–5)</strong>: 3 semitones + 4 semitones (wistful, inward).<br><br>Flip back and forth between C Major and C Minor and listen solely to E sliding down one key to E♭.',
-        piano: { startMidi: 60, octaves: 1, highlights: [60, 63, 67], rootMidi: 60, preferFlats: true },
+        title: 'Compare: A minor vs. E minor (same dark DNA)',
+        body: 'Move the exact same <strong>W–H–W–W–H–W–W</strong> recipe to <strong>E</strong> (the lowest open string on a guitar!) and you only need one black key: <strong>F♯</strong>. Same aching mood, just sitting lower and heavier.',
+        piano: { startMidi: 52, octaves: 1, highlights: [52, 54, 55, 57, 59, 60, 62], rootMidi: 52 },
         audio: [
-          { label: '♪ C Major (C – E – G)', play: { kind: 'chord', midis: [60, 64, 67] } },
-          { label: '♪ C Minor (C – E♭ – G)', play: { kind: 'chord', midis: [60, 63, 67] } }
+          { label: '♪ A: A minor (all white keys)', play: { kind: 'scale', midis: [57, 59, 60, 62, 64, 65, 67, 69] } },
+          { label: '♪ B: E minor (adds F♯ — guitar classic)', play: { kind: 'scale', midis: [52, 54, 55, 57, 59, 60, 62, 64] } }
         ]
       },
       {
-        title: 'Check 1: Build C Minor',
+        title: 'Write a brooding riff in 10 seconds',
+        body: '<strong>Try this right now:</strong> Keep your thumb anchored on <strong>A</strong> (home). Bounce up to <strong>C</strong> (the moody minor 3rd), creep down to <strong>G</strong>, and fall onto <strong>F → E</strong>.<br><br>Almost every melancholic indie vocal hook and post-punk bass line lives right inside those five white keys.',
+        audio: [
+          { label: '♪ Moody minor phrase (A–C–G–F–E–A)', play: { kind: 'scale', midis: [57, 60, 55, 53, 52, 57] } }
+        ],
+        tip: '<strong>Vocalist trick:</strong> When a note feels like the place you can stop and breathe peacefully, you’ve found your <strong>root (home note)</strong>.'
+      },
+      {
+        title: 'Check 1: The minor step recipe',
+        quiz: {
+          prompt: 'Which step formula builds every Natural Minor scale from any starting note?',
+          options: [
+            'W – W – H – W – W – W – H',
+            'W – H – W – W – H – W – W',
+            'H – W – W – H – W – W – W',
+            'W – W – W – H – W – W – H'
+          ],
+          answer: 1,
+          explain: 'Natural Minor follows W–H–W–W–H–W–W, which puts the half steps early (giving you the dark minor 3rd right away).'
+        }
+      },
+      {
+        title: 'Check 2: E minor’s one sharp',
         pianoQuiz: {
-          prompt: 'Tap the 3 keys of a <strong>C Minor triad (C – E♭ – G)</strong>.',
-          target: [60, 63, 67],
+          prompt: 'In the <strong>E minor</strong> scale (E–F♯–G–A–B–C–D), tap the root <strong>E</strong> and the <strong>one black key</strong> required to keep the minor recipe intact.',
+          target: [64, 66],
+          explain: 'E to F is only a half step, so E minor steps up a whole step to F♯ (66) before continuing cleanly on white keys.'
+        }
+      }
+    ]
+  },
+
+  'rm-maj-scale': {
+    duration: '5 min',
+    slides: [
+      {
+        title: 'Home in the light: the brightest ladder in music',
+        body: 'Press play and feel the contrast with minor. Clear skies, open windows, anthemic choruses, bittersweet nostalgia — this is the <strong>Major Scale</strong>.<br><br>Even in heavy or shoegaze music, switching into major for a chorus hits like sunlight breaking straight through storm clouds.',
+        piano: { startMidi: 60, octaves: 1, highlights: [60, 62, 64, 65, 67, 69, 71, 72], rootMidi: 60 },
+        audio: [
+          { label: '♪ Hear C Major (home in the light)', play: { kind: 'scale', midis: [60, 62, 64, 65, 67, 69, 71, 72] } }
+        ],
+        tip: '<strong>Cheat code:</strong> Start on <strong>C</strong> and play every white key up to the next C — instant C major!'
+      },
+      {
+        title: 'The major blueprint: W – W – H – W – W – W – H',
+        body: 'Every major scale follows the exact same bright recipe:<br><strong>W – W – H – W – W – W – H</strong><br><br>On <strong>C</strong>, that’s <strong>C – D – E – F – G – A – B – C</strong>. Two features give it its sunlit pull:<br>• Two whole steps right off the bat create a bright <strong>Major 3rd (C → E)</strong>.<br>• The final <strong>half step (B → C)</strong> acts like a magnet that snaps triumphantly back home.',
+        piano: { startMidi: 60, octaves: 1, highlights: [60, 62, 64, 65, 67, 69, 71], rootMidi: 60 },
+        audio: [
+          { label: '♪ Hear the magnetic pull B → C', play: { kind: 'scale', midis: [69, 71, 72] } }
+        ]
+      },
+      {
+        title: 'Compare: same 7 white keys, two opposite worlds',
+        body: 'Wild plot twist: <strong>C Major</strong> and <strong>A Minor</strong> use the exact same seven white keys — the only thing that changes is <strong>which note feels like home</strong>! Listen side by side and feel your entire emotional center flip.',
+        audio: [
+          { label: '♪ A: A Minor (same white keys, home = A)', play: { kind: 'scale', midis: [57, 59, 60, 62, 64, 65, 67, 69] } },
+          { label: '♪ B: C Major (same white keys, home = C)', play: { kind: 'scale', midis: [60, 62, 64, 65, 67, 69, 71, 72] } }
+        ]
+      },
+      {
+        title: 'The shoegaze magic of the 7th note',
+        body: '<strong>Try this:</strong> Climb straight up C Major (C–D–E–F–G–A–B) and <em>freeze</em> right on <strong>B</strong> without finishing on C. Feel that floating, unresolved daydream? That’s why indie and dream-pop songs love hanging on the top half step right before resolving home.',
+        piano: { startMidi: 60, octaves: 1, highlights: [60, 64, 67, 71], rootMidi: 60 },
+        audio: [
+          { label: '♪ Climb and freeze on B (floating!) then home', play: { kind: 'scale', midis: [60, 62, 64, 65, 67, 69, 71, 72] } }
+        ],
+        tip: 'The final note just one half step below home is called the <strong>leading tone</strong> — it literally leads your ear straight back to the root.'
+      },
+      {
+        title: 'Check 1: Major step recipe',
+        quiz: {
+          prompt: 'Which step formula builds the Major Scale from any root note?',
+          options: [
+            'W – H – W – W – H – W – W',
+            'W – W – H – W – W – W – H',
+            'W – W – W – H – W – W – H',
+            'H – W – W – W – H – W – W'
+          ],
+          answer: 1,
+          explain: 'Major follows W–W–H–W–W–W–H, putting the Major 3rd early and a magnetic half-step pull right before the octave.'
+        }
+      },
+      {
+        title: 'Check 2: Relative neighbors',
+        quiz: {
+          prompt: 'If C Major and A Minor share the exact same 7 white keys, what completely changes the mood from bright to dark?',
+          options: [
+            'Playing faster',
+            'Playing louder',
+            'Which note acts as the gravitational home base (root)',
+            'Using only the black keys'
+          ],
+          answer: 2,
+          explain: 'Centering your phrases on A brings out minor gravity; centering on C brings out major sunlight.'
+        }
+      }
+    ]
+  },
+
+  'rm-pentatonic': {
+    duration: '4 min',
+    slides: [
+      {
+        title: 'Five notes that almost never sound wrong',
+        body: 'Press play and notice how effortlessly this five-note loop sings. No harsh clashes, no awkward tension — just instant vocal hook and guitar-solo magic.<br><br>That is the <strong>pentatonic scale</strong> (“penta” = five): the secret weapon behind rock solos, indie leads, R&amp;B runs, and folk melodies worldwide.',
+        piano: { startMidi: 57, octaves: 1, highlights: [57, 60, 62, 64, 67], rootMidi: 57 },
+        audio: [
+          { label: '♪ Hear A Minor Pentatonic (5 effortless notes)', play: { kind: 'scale', midis: [57, 60, 62, 64, 67, 69] } }
+        ],
+        tip: 'Stuck writing a melody? Drop two notes from the 7-note scale and instantly get cleaner, catchier hooks.'
+      },
+      {
+        title: 'Why cutting two notes unlocks freedom',
+        body: 'Take your 7-note scale and simply pull out the two tightest half-step friction notes. What’s left is pure open space:<br>• <strong>Minor Pentatonic</strong> (dark, bluesy, heavy): <strong>1 – ♭3 – 4 – 5 – ♭7</strong> (in A: <strong>A – C – D – E – G</strong>).<br>• <strong>Major Pentatonic</strong> (bright, warm, wide open): <strong>1 – 2 – 3 – 5 – 6</strong> (in C: <strong>C – D – E – G – A</strong>).<br><br>With the cramped half steps gone, you can jump in any direction and still land gracefully.',
+        piano: { startMidi: 60, octaves: 1, highlights: [60, 62, 64, 67, 69], rootMidi: 60 },
+        audio: [
+          { label: '♪ C Major Pentatonic (C–D–E–G–A–C)', play: { kind: 'scale', midis: [60, 62, 64, 67, 69, 72] } }
+        ]
+      },
+      {
+        title: 'Compare: moody pentatonic vs. bright pentatonic',
+        body: 'Listen to the exact same five-note simplicity wearing two totally different jackets: grit and shadow in A minor pentatonic versus sunlit lift in C major pentatonic.',
+        audio: [
+          { label: '♪ A: A Minor Pentatonic (grit &amp; shadow)', play: { kind: 'scale', midis: [57, 60, 62, 64, 67, 69] } },
+          { label: '♪ B: C Major Pentatonic (bright &amp; anthemic)', play: { kind: 'scale', midis: [60, 62, 64, 67, 69, 72] } }
+        ]
+      },
+      {
+        title: 'Instant jam: the 5 black keys shortcut',
+        body: '<strong>Zero-effort improvisation hack:</strong> Remember the 5 black keys from Phase 1? Together they form a complete <strong>major pentatonic scale</strong> (G♭/F♯)!<br><br>Press the black keys in <em>any random order</em>, add a couple of rests, and repeat your favorite two-note shape — congrats, you just wrote a catchy synth riff in ten seconds.',
+        piano: { startMidi: 60, octaves: 1, highlights: [61, 63, 66, 68, 70], rootMidi: 61 },
+        audio: [
+          { label: '♪ Black-key pentatonic phrase', play: { kind: 'scale', midis: [61, 66, 68, 66, 63, 61] } }
+        ],
+        tip: '<strong>Vocalist trick:</strong> Sing a short 3-note pentatonic phrase, leave one full beat of silence, then answer it higher. Instant chorus melody.'
+      },
+      {
+        title: 'Check 1: Why pentatonics feel so easy',
+        quiz: {
+          prompt: 'Why is the 5-note pentatonic scale so forgiving for singing and improvising fast?',
+          options: [
+            'It uses only the quietest notes on the keyboard',
+            'It removes the two tight half-step tension notes from the 7-note scale',
+            'It only plays octaves',
+            'It locks every note to Beat 1'
+          ],
+          answer: 1,
+          explain: 'Removing the two tense half steps leaves five open, resonant notes that blend smoothly in almost any order.'
+        }
+      },
+      {
+        title: 'Check 2: Build A Minor Pentatonic',
+        pianoQuiz: {
+          prompt: 'Tap the first three notes of <strong>A minor pentatonic</strong>: <strong>A</strong> (root), <strong>C</strong> (♭3), and <strong>D</strong> (4).',
+          target: [57, 60, 62],
           preferFlats: true,
-          explain: 'C (60) is the root, E♭ (63) is the minor 3rd (3 semitones up), and G (67) is the perfect 5th (7 semitones up).'
-        }
-      },
-      {
-        title: 'Hearing Major vs. Minor on new roots',
-        body: 'Because the semitone blueprint never changes (<strong>4 + 3 = Major</strong>, <strong>3 + 4 = Minor</strong>), you can build any triad from scratch on any key:<br>• <strong>D Major</strong>: D – F♯ – A · <strong>D Minor</strong>: D – F – A.<br>• <strong>F Major</strong>: F – A – C · <strong>F Minor</strong>: F – A♭ – C.<br>• <strong>G Major</strong>: G – B – D · <strong>G Minor</strong>: G – B♭ – D.',
-        audio: [
-          { label: '♪ D Major vs. D Minor', play: { kind: 'progression', chords: [[62, 66, 69], [62, 65, 69]] } },
-          { label: '♪ F Major vs. F Minor', play: { kind: 'progression', chords: [[65, 69, 72], [65, 68, 72]] } }
-        ]
-      },
-      {
-        title: 'Chord symbols & common traps',
-        body: '<strong>How they appear on lead sheets:</strong> A bare letter like <code>C</code> means C Major. Adding lowercase <code>m</code> (<code>Cm</code>) or a minus sign (<code>C-</code>) means C Minor.<br><br><strong>Practice drill:</strong> Play a Major triad on every white key (C, D, E, F, G, A, B), then immediately lower the middle note by one key to hear its Minor twin.<br><br><strong>Common trap:</strong> Spelling C Minor as <code>C – D♯ – G</code>. Always use <em>every other letter</em> (C–E–G) so the 3rd is spelled as <strong>E♭</strong>, never D♯!',
-        tip: '<strong>Half-step rule:</strong> If a triad looks like a stack of white keys (like F–A–C), check whether the bottom gap is 4 semitones (Major) or 3 semitones (Minor) — don’t assume all white-key chords are Major!'
-      },
-      {
-        title: 'Check 2: Semitone architecture',
-        quiz: {
-          prompt: 'How many semitones sit between the Root and the 3rd — and between the 3rd and the 5th — of a <strong>Major triad</strong>?',
-          options: ['3 semitones + 4 semitones', '4 semitones + 3 semitones', '3 semitones + 3 semitones', '4 semitones + 4 semitones'],
-          answer: 1,
-          explain: 'Major = 4 semitones (M3) + 3 semitones (m3). Minor flips the order to 3 + 4!'
+          explain: 'A – C – D opens up the classic minor pentatonic box — add E and G to complete all five notes.'
         }
       }
     ]
   },
 
-  'rm-aug-dim': {
+  'rm-groove-feels': {
     duration: '5 min',
     slides: [
       {
-        title: 'Squeezing vs. stretching the 5th',
-        body: 'Major and Minor triads always keep a steady Perfect 5th (7 semitones). When you squeeze or stretch that outer 5th by one half step, two dramatic, theatrical colors appear:<br>• <strong>Diminished (°)</strong>: minor 3rd + minor 3rd (<strong>3 + 3 = 6 semitones</strong>) — tight, anxious, pulls inward.<br>• <strong>Augmented (+)</strong>: major 3rd + major 3rd (<strong>4 + 4 = 8 semitones</strong>) — dreamy, floating, expands outward.',
+        title: 'Break out of the 4-count box',
+        body: 'Press play and notice how your body stops marching straight and starts <strong>swaying</strong> like a pendulum. Not every song lives in a square 4-count — shifting the pulse grouping immediately unlocks slow-burn waltzes, soaring indie ballads, and crushing sludgy breakdowns.',
         audio: [
-          { label: '♪ C Diminished (C – E♭ – G♭)', play: { kind: 'chord', midis: [60, 63, 66] } },
-          { label: '♪ C Augmented (C – E – G♯)', play: { kind: 'chord', midis: [60, 64, 68] } }
-        ]
-      },
-      {
-        title: 'Four triad qualities side by side',
-        body: 'Every single triad in Western music is one of these four shapes. Listen to C transform smoothly through all four colors — from brightest expansion down to tightest compression:<br><strong>C+ (4+4)</strong> → <strong>C (4+3)</strong> → <strong>Cm (3+4)</strong> → <strong>C° (3+3)</strong>.',
-        staff: { midis: [60, 63, 66], stacked: true, preferFlats: true },
-        piano: { startMidi: 60, octaves: 1, highlights: [60, 63, 66], rootMidi: 60, preferFlats: true },
-        audio: [
-          { label: '♪ Hear C+ → C → Cm → C°', play: { kind: 'progression', chords: [[60, 64, 68], [60, 64, 67], [60, 63, 67], [60, 63, 66]] } }
-        ]
-      },
-      {
-        title: 'Why both chords sound “suspended in mid-air”',
-        body: 'Notice what makes diminished and augmented triads so special: they are <strong>symmetrical</strong>! Stacking equal 3rds removes the stable Perfect 5th pillar, so neither chord feels at rest.<br><br>Hear how naturally <strong>B° (B–D–F)</strong> resolves into C Major, and how smoothly <strong>C+ (C–E–G♯)</strong> lifts upward into F Major or A Minor.',
-        audio: [
-          { label: '♪ B° resolves to C Major', play: { kind: 'progression', chords: [[59, 62, 65], [60, 64, 67]] } },
-          { label: '♪ C+ pushes warmly to F Major', play: { kind: 'progression', chords: [[60, 64, 68], [65, 69, 72]] } }
+          { label: '♪ Feel the sway (3-pulse loop)', play: { kind: 'rhythm', pattern: [3, 1, 1, 3, 1, 1], bpm: 108, subdivision: 1 } }
         ],
-        tip: 'In silent-film villain cues and dramatic classical bridges, diminished triads signal suspense; in Disney dream sequences and Beatles ballads, augmented triads signal wonder.'
+        tip: 'Don’t do math first — listen to whether your shoulders move <em>side-to-side</em> (3/4, 6/8) or <em>head-nod slow-heavy</em> (half-time).'
       },
       {
-        title: 'Symbols, spelling & beginner traps',
-        body: '<strong>Standard symbols:</strong> Diminished uses <code>°</code> or <code>dim</code> (e.g., <code>C°</code>, <code>Bdim</code>). Augmented uses <code>+</code> or <code>aug</code> (e.g., <code>C+</code>, <code>Caug</code>).<br><br><strong>Common trap:</strong> Calling C–E–G♯ an “A♭ chord.” Keep the stacked-thirds spelling aligned with the chord’s root: <strong>C–E–G♯</strong> for C augmented, and <strong>C–E♭–G♭</strong> for C diminished!',
-        piano: { startMidi: 60, octaves: 1, highlights: [60, 64, 68], rootMidi: 60 },
+        title: 'Three iconic feels: 3/4, 6/8 &amp; Half-Time',
+        body: 'Here are the three easiest ways to break a flat 4/4 groove:<br>• <strong>3/4 (Waltz):</strong> Count <strong>“1 – 2 – 3, 1 – 2 – 3.”</strong> Crisp, spinning, intimate — classic acoustic indie sway.<br>• <strong>6/8 (Slow-burn rock sway):</strong> Two big waves per bar, each split into three quick pulses: <strong>“ONE-two-three, FOUR-five-six.”</strong> Huge, dramatic, towering (think shoegaze &amp; slow ballads).<br>• <strong>Half-Time:</strong> Same fast song speed, but the heavy snare drops from 2 &amp; 4 to just <strong>Beat 3</strong> — instantly doubling the weight and sludge!',
         audio: [
-          { label: '♪ C Augmented (1 – 3 – ♯5)', play: { kind: 'scale', midis: [60, 64, 68] } }
+          { label: '♪ 3/4 waltz: 1–2–3, 1–2–3', play: { kind: 'rhythm', pattern: [3, 1, 1, 3, 1, 1], bpm: 112, subdivision: 1 } },
+          { label: '♪ 6/8 sway: ONE-2-3 FOUR-5-6', play: { kind: 'rhythm', pattern: [3, 1, 1, 2, 1, 1], bpm: 92, subdivision: 2 } }
         ]
       },
       {
-        title: 'Check 1: Build C Augmented',
-        pianoQuiz: {
-          prompt: 'Tap the 3 keys of a <strong>C Augmented triad (C – E – G♯)</strong>.',
-          target: [60, 64, 68],
-          explain: 'C (60) + E (64, +4 semitones) + G♯ (68, +4 semitones): two equal major 3rds stacked!'
-        }
+        title: 'Compare: normal 4/4 vs. heavy Half-Time drop',
+        body: 'Same exact tempo, zero extra notes — listen to what happens when the snare stops cracking on 2 &amp; 4 and slams down once on Beat 3 instead. Suddenly the groove feels twice as wide, slow, and massive.',
+        audio: [
+          { label: '♪ A: Standard rock (snare on 2 &amp; 4)', play: { kind: 'rhythm', pattern: [3, 2, 1, 2, 3, 2, 1, 2], bpm: 120, subdivision: 1 } },
+          { label: '♪ B: Half-time breakdown (snare on 3 only)', play: { kind: 'rhythm', pattern: [3, 0, 2, 0, 3, 0, 2, 0], bpm: 120, subdivision: 1 } }
+        ]
       },
       {
-        title: 'Check 2: Identify the formula',
+        title: 'Songwriter’s bridge trick',
+        body: '<strong>Instant drama without changing chords:</strong> Play your verse in steady 4/4 with snare on 2 &amp; 4. When the final bridge or breakdown arrives, keep your guitar playing the same speed — just drop the drums into <strong>half-time</strong>.<br><br>The floor suddenly opens beneath the band and the whole room drops into slow motion.',
+        audio: [
+          { label: '♪ 6/8 dramatic rock pulse', play: { kind: 'rhythm', pattern: [3, 1, 1, 2, 1, 1, 3, 1, 1, 2, 1, 1], bpm: 96, subdivision: 2 } }
+        ],
+        tip: '<strong>Quick ear test:</strong> Count “ONE-two-three, TWO-two-three.” If Beat 4 feels like a big warm second wave, you’re in <strong>6/8</strong>.'
+      },
+      {
+        title: 'Check 1: Spotting the 6/8 sway',
+        audio: [
+          { label: '♪ Listen to the swaying pattern', play: { kind: 'rhythm', pattern: [3, 1, 1, 2, 1, 1], bpm: 90, subdivision: 2 } }
+        ],
         quiz: {
-          prompt: 'Which interval stack builds a <strong>Diminished (°)</strong> triad?',
-          options: ['Major 3rd + Minor 3rd (1–3–5)', 'Minor 3rd + Major 3rd (1–♭3–5)', 'Minor 3rd + Minor 3rd (1–♭3–♭5)', 'Major 3rd + Major 3rd (1–3–♯5)'],
+          prompt: 'Which feel groups each bar into <strong>two big waves of three pulses</strong> (“ONE-two-three, FOUR-five-six”)?',
+          options: ['4/4 straight rock', 'Half-time', '6/8 sway', 'Syncopated rest'],
           answer: 2,
-          explain: 'A diminished triad stacks two minor 3rds (3 + 3 semitones), creating a tense tritone between root and ♭5.'
+          explain: '6/8 creates that towering, sweeping two-wave sway beloved in indie ballads, post-rock, and slow-burn alt-rock.'
         }
-      }
-    ]
-  },
-
-  'rm-diatonic': {
-    duration: '6 min',
-    slides: [
-      {
-        title: 'One scale generates 7 chords that belong together',
-        body: 'Pick <em>any</em> white key in C Major, skip a white key, skip another white key, and play the triad. Do that on all 7 scale steps and you automatically discover a family of chords that never clash — the <strong>diatonic chords</strong> of the key.<br><br>Play the entire ladder right now and listen to every quality unfold naturally: <strong>C – Dm – Em – F – G – Am – B°</strong>.',
-        audio: [
-          { label: '♪ Hear I – ii – iii – IV – V – vi – vii°', play: { kind: 'progression', chords: [[60, 64, 67], [62, 65, 69], [64, 67, 71], [65, 69, 72], [67, 71, 74], [69, 72, 76], [71, 74, 77]] } }
-        ],
-        tip: '<strong>Roman numeral code:</strong> <strong>Uppercase = Major</strong> (I, IV, V) · <strong>lowercase = minor</strong> (ii, iii, vi) · <strong>° = diminished</strong> (vii°).'
       },
       {
-        title: 'The timeless formula in EVERY Major key',
-        body: 'Because every major scale uses the exact same W–W–H–W–W–W–H spacing, the chord qualities never change regardless of key:<br>• <strong>I</strong> (Major) — Tonic<br>• <strong>ii</strong> (minor) — Supertonic<br>• <strong>iii</strong> (minor) — Mediant<br>• <strong>IV</strong> (Major) — Subdominant<br>• <strong>V</strong> (Major) — Dominant<br>• <strong>vi</strong> (minor) — Submediant (relative minor)<br>• <strong>vii°</strong> (diminished) — Leading-tone chord',
-        piano: { startMidi: 60, octaves: 2, highlights: [60, 64, 67, 65, 69, 72, 67, 71, 74], rootMidi: 60 },
-        audio: [
-          { label: '♪ The three Major pillars: I – IV – V', play: { kind: 'progression', chords: [[60, 64, 67], [65, 69, 72], [67, 71, 74]] } },
-          { label: '♪ The three minor colors: ii – iii – vi', play: { kind: 'progression', chords: [[62, 65, 69], [64, 67, 71], [69, 72, 76]] } }
-        ]
-      },
-      {
-        title: 'The 3 jobs of chords: Home, Away, Tension',
-        body: 'Every chord progression in pop, jazz, and classical tells a miniature story using just three harmonic roles:<br>• <strong>Tonic (I, vi, iii)</strong>: feels rested at home.<br>• <strong>Subdominant (IV, ii)</strong>: steps away from home to open the story.<br>• <strong>Dominant (V, vii°)</strong>: leans tightly with tension, pulling you home to I.',
-        audio: [
-          { label: '♪ Home → Away → Tension → Home (I–IV–V–I)', play: { kind: 'progression', chords: [[60, 64, 67], [65, 69, 72], [67, 71, 74], [60, 64, 67]] } },
-          { label: '♪ Classic pop loop (I–V–vi–IV)', play: { kind: 'progression', chords: [[60, 64, 67], [67, 71, 74], [69, 72, 76], [65, 69, 72]] } }
-        ]
-      },
-      {
-        title: 'Keyboard drill & common traps',
-        body: '<strong>Practice drill:</strong> Freeze your right hand in a 3-finger triad claw (thumb–middle–pinky) skipping every other white key. Walk straight up from C to B playing all 7 chords aloud: “C major, D minor, E minor, F major, G major, A minor, B diminished.”<br><br><strong>Common trap:</strong> Assuming “all chords in a major key are major.” Nope — only <strong>I, IV, and V</strong> are major! ii, iii, and vi are minor, and vii° is diminished.',
-        tip: 'Notice that the <strong>I–V–vi–IV</strong> progression (C–G–Am–F) powers hundreds of chart-topping songs from the Beatles to Adele.'
-      },
-      {
-        title: 'Check 1: Major chords in a Major key',
+        title: 'Check 2: How half-time hits heavier',
         quiz: {
-          prompt: 'In any Major key, which three Roman numerals are always <strong>MAJOR</strong> triads?',
-          options: ['ii, iii, vi', 'I, IV, V', 'I, ii, V', 'iii, IV, vii°'],
+          prompt: 'You want a loud breakdown to suddenly feel twice as slow and heavy <em>without</em> changing the tempo. What do you do?',
+          options: [
+            'Add twice as many notes inside every beat',
+            'Drop the main snare hit to half-time (landing once on Beat 3 instead of 2 and 4)',
+            'Remove Beat 1 completely',
+            'Switch everything to a higher octave'
+          ],
           answer: 1,
-          explain: 'I, IV, and V are always Major; ii, iii, and vi are minor; vii° is diminished.'
-        }
-      },
-      {
-        title: 'Check 2: Build the ii chord in C Major',
-        pianoQuiz: {
-          prompt: 'In C Major, the <strong>ii chord</strong> is D minor. Tap its three notes (<strong>D – F – A</strong>).',
-          target: [62, 65, 69],
-          explain: 'Starting on degree 2 (D) and stacking every other white key gives D (62) – F (65) – A (69), a D minor triad.'
-        }
-      }
-    ]
-  },
-
-  'rm-circle5': {
-    duration: '5 min',
-    slides: [
-      {
-        title: 'A clock face that connects all 12 keys',
-        body: 'Picture a clock with <strong>C</strong> at 12 o’clock. Moving <strong>clockwise by a Perfect 5th</strong> (C → G → D → A → E → B) adds <strong>one sharp (♯)</strong> at each hour. Moving <strong>counter-clockwise by a Perfect 4th</strong> (C → F → B♭ → E♭ → A♭) adds <strong>one flat (♭)</strong> at each hour.<br><br>Every key sits right beside its closest musical cousins — neighboring keys share <strong>6 out of 7 notes</strong>!',
-        audio: [
-          { label: '♪ Clockwise by 5ths (C → G → D → A)', play: { kind: 'progression', chords: [[60, 64, 67], [67, 71, 74], [62, 66, 69], [69, 73, 76]] } }
-        ],
-        tip: '<strong>Counter-clockwise</strong> moves by 4ths (C → F → B♭ → E♭), which is the exact engine behind the jazz <strong>ii–V–I</strong> cadence!'
-      },
-      {
-        title: 'Instant I – IV – V chord finder',
-        body: 'Pick <em>any</em> major key on the clock face and look at its immediate left and right neighbors:<br>• One step <strong>counter-clockwise</strong> (left) = its <strong>IV chord</strong>.<br>• One step <strong>clockwise</strong> (right) = its <strong>V chord</strong>.<br><br>In C: <strong>F (IV) – C (I) – G (V)</strong>. In G: <strong>C (IV) – G (I) – D (V)</strong>. No counting needed!',
-        audio: [
-          { label: '♪ C’s neighbors: F → G → C (IV–V–I)', play: { kind: 'progression', chords: [[65, 69, 72], [67, 71, 74], [60, 64, 67]] } },
-          { label: '♪ G’s neighbors: C → D → G (IV–V–I)', play: { kind: 'progression', chords: [[60, 64, 67], [62, 66, 69], [67, 71, 74]] } }
-        ]
-      },
-      {
-        title: 'The order of sharps & flats',
-        body: 'Sharps and flats are never added randomly — they always arrive in one fixed sequence:<br>• <strong>Order of sharps (♯):</strong> F – C – G – D – A – E – B<br><em>(“Father Charles Goes Down And Ends Battle”)</em><br>• <strong>Order of flats (♭):</strong> B – E – A – D – G – C – F<br><em>(The exact same order, backwards!)</em>',
-        piano: { startMidi: 60, octaves: 1, highlights: [60, 65, 67], rootMidi: 60 },
-        audio: [
-          { label: '♪ Counter-clockwise by 4ths: C → F → B♭ → E♭', play: { kind: 'scale', midis: [60, 65, 70, 63] } }
-        ]
-      },
-      {
-        title: 'Practical shortcuts & common traps',
-        body: '<strong>Bonus:</strong> Every major key on the outer ring shares its position with its <strong>relative minor</strong> on the inner ring (C / Am at 12:00, G / Em at 1:00, F / Dm at 11:00).<br><br><strong>Common trap:</strong> Mixing up clockwise vs. counter-clockwise. Remember the simple rule: <strong>sharps go RIGHT (up a 5th)</strong>; <strong>flats go LEFT (up a 4th / down a 5th)</strong>.',
-        tip: '<strong>Quick memory check:</strong> Up a 5th from C is G (1♯). Up a 5th from G is D (2♯). Up a 5th from D is A (3♯).'
-      },
-      {
-        title: 'Check 1: Moving clockwise',
-        quiz: {
-          prompt: 'Stepping <strong>one position clockwise</strong> from C on the Circle of Fifths lands on which key?',
-          options: ['F Major (1 flat)', 'G Major (1 sharp)', 'D Major (2 sharps)', 'A minor (0 sharps)'],
-          answer: 1,
-          explain: 'A Perfect 5th above C is G, so G Major adds the very first sharp (F♯).'
-        }
-      },
-      {
-        title: 'Check 2: Order of sharps',
-        quiz: {
-          prompt: 'Which two sharps appear in the <strong>order of sharps</strong> right after F♯?',
-          options: ['B♯ and E♯', 'C♯ and G♯', 'D♯ and A♯', 'G♯ and D♯'],
-          answer: 1,
-          explain: 'F – C – G – D – A – E – B: the first three sharps are always F♯, C♯, and G♯.'
-        }
-      }
-    ]
-  },
-
-  'rm-key-sigs': {
-    duration: '5 min',
-    slides: [
-      {
-        title: 'Key signatures eliminate clutter',
-        body: 'Imagine writing the key of D Major and having to draw a sharp symbol before <em>every single F and C</em> on the page. A <strong>key signature</strong> places those required sharps or flats once at the very beginning of every staff line, telling you: <em>“automatically play these notes sharp/flat everywhere in the piece.”</em>',
-        piano: { startMidi: 60, octaves: 2, highlights: [62, 64, 66, 67, 69, 71, 73, 74], rootMidi: 62 },
-        audio: [
-          { label: '♪ C Major (0 sharps)', play: { kind: 'scale', midis: [60, 62, 64, 65, 67, 69, 71, 72] } },
-          { label: '♪ D Major (2 sharps: F♯, C♯)', play: { kind: 'scale', midis: [62, 64, 66, 67, 69, 71, 73, 74] } }
-        ]
-      },
-      {
-        title: 'Fast tricks to name ANY Major key',
-        body: 'You never need to memorize all 15 key signatures blindly — use these two one-second shortcuts:<br>• <strong>For sharp keys:</strong> Look at the <em>last sharp</em> to the right and go <strong>up one half step</strong>. (Last sharp F♯ → G Major. Last sharp C♯ → D Major.)<br>• <strong>For flat keys:</strong> Look at the <em>second-to-last flat</em>! (B♭, E♭ → <strong>B♭ Major</strong>. B♭, E♭, A♭ → <strong>E♭ Major</strong>. Only F Major has a single flat, B♭.)',
-        piano: { startMidi: 58, octaves: 2, highlights: [58, 60, 62, 63, 65, 67, 69, 70], rootMidi: 58, preferFlats: true },
-        audio: [
-          { label: '♪ F Major (1 flat: B♭)', play: { kind: 'scale', midis: [65, 67, 69, 70, 72, 74, 76, 77] } },
-          { label: '♪ B♭ Major (2 flats: B♭, E♭)', play: { kind: 'scale', midis: [58, 60, 62, 63, 65, 67, 69, 70] } }
-        ]
-      },
-      {
-        title: 'Transposing moves the song, not its soul',
-        body: 'A singer asks, “Could we shift this song up a whole step to fit my voice?” That is <strong>transposition</strong>: moving every pitch by the exact same number of semitones. The melody, intervals, and emotional story remain 100% identical — only the key signature changes!',
-        audio: [
-          { label: '♪ I–V–I in C Major', play: { kind: 'progression', chords: [[60, 64, 67], [67, 71, 74], [60, 64, 67]] } },
-          { label: '♪ Same I–V–I transposed to D Major', play: { kind: 'progression', chords: [[62, 66, 69], [69, 73, 76], [62, 66, 69]] } }
-        ]
-      },
-      {
-        title: 'Accidentals & common traps',
-        body: '<strong>Natural sign (♮):</strong> Cancels a sharp or flat from the key signature for the rest of that single measure. Once the bar line passes, the key signature takes back control!<br><br><strong>Practice drill:</strong> Play a simple I–IV–V–I progression in C, then immediately transpose it to G (remember F♯), F (remember B♭), and D (remember F♯, C♯).<br><br><strong>Common trap:</strong> Thinking a key signature applies only to the exact octave line where the sharp is printed. False — an F♯ in the key signature makes <em>every F in every octave</em> sharp.',
-        tip: 'Turn on <strong>All 12 Keys</strong> inside Sonata’s Ear Training tab to build effortless fluency beyond C Major.'
-      },
-      {
-        title: 'Check 1: Counting sharps',
-        quiz: {
-          prompt: 'How many sharps are in the key signature of <strong>D Major</strong>?',
-          options: ['0 sharps', '1 sharp (F♯)', '2 sharps (F♯, C♯)', '3 sharps (F♯, C♯, G♯)'],
-          answer: 2,
-          explain: 'C (0) → G (1: F♯) → D (2: F♯, C♯). Look at the last sharp (C♯) and step up one half step to D!'
-        }
-      },
-      {
-        title: 'Check 2: Naming a flat key',
-        quiz: {
-          prompt: 'A key signature has three flats: <strong>B♭, E♭, and A♭</strong>. Which Major key is it?',
-          options: ['B♭ Major', 'E♭ Major', 'A♭ Major', 'F Major'],
-          answer: 1,
-          explain: 'Use the flat-key shortcut: the second-to-last flat in (B♭, E♭, A♭) is E♭ — so the key is E♭ Major!'
-        }
-      }
-    ]
-  },
-
-  'rm-inversions': {
-    duration: '5 min',
-    slides: [
-      {
-        title: 'Same three notes, three different bass lines',
-        body: 'A triad doesn’t have to keep its root stuck on the bottom. Flipping the lowest note up an octave gives you three unique <strong>inversions</strong> of the exact same chord:<br>• <strong>Root position (I)</strong>: root on bottom — <strong>C – E – G</strong><br>• <strong>1st inversion (I⁶ / C/E)</strong>: 3rd on bottom — <strong>E – G – C</strong><br>• <strong>2nd inversion (I⁶₄ / C/G)</strong>: 5th on bottom — <strong>G – C – E</strong>',
-        piano: { startMidi: 60, octaves: 2, highlights: [64, 67, 72], rootMidi: 64 },
-        audio: [
-          { label: '♪ Root → 1st → 2nd inversion', play: { kind: 'progression', chords: [[60, 64, 67], [64, 67, 72], [67, 72, 76]] } }
-        ],
-        tip: 'In modern <strong>slash-chord notation</strong>, read <code>C/E</code> as “a C Major chord over an E bass note.” The letter after the slash is always the lowest pitch!'
-      },
-      {
-        title: 'Why real pianists almost never jump root-to-root',
-        body: 'Playing I–IV–V–I strictly in root position forces your hand to leap awkwardly around the keyboard. By inverting chords to keep <strong>common tones</strong> in place (<strong>voice leading</strong>), your fingers barely move and the harmony sounds silky and connected.<br><br>Compare clunky jumping versus smooth inverted voice leading right now.',
-        audio: [
-          { label: '♪ Jumpy root positions (C–F–G–C)', play: { kind: 'progression', chords: [[60, 64, 67], [65, 69, 72], [67, 71, 74], [60, 64, 67]] } },
-          { label: '♪ Smooth inversions (C–F/C–G/B–C)', play: { kind: 'progression', chords: [[60, 64, 67], [60, 65, 69], [59, 62, 67], [60, 64, 67]] } }
-        ]
-      },
-      {
-        title: 'Singing bass lines with slash chords',
-        body: 'First inversion chords turn blocky harmony into a singing melody in the bass. Hear how inserting <strong>G/B</strong> smoothly walks the bass note step-by-step down from C to A minor: <strong>C → B → A → F</strong>.',
-        audio: [
-          { label: '♪ Walking bass: C → G/B → Am → F', play: { kind: 'progression', chords: [[60, 64, 67], [59, 62, 67], [57, 60, 64], [53, 57, 60]] } }
-        ]
-      },
-      {
-        title: 'Keyboard drill & common traps',
-        body: '<strong>Practice drill:</strong> Play a C Major triad in root position (C–E–G). Move your thumb (C) up to C5 to get 1st inversion (E–G–C). Then move E up to E5 to get 2nd inversion (G–C–E). Walk up and down smoothly without pausing.<br><br><strong>Common trap:</strong> Assuming <code>C/E</code> means “play a C chord OR an E chord.” Nope — it means <strong>one single C Major chord</strong> whose lowest note in the bass is <strong>E</strong>.',
-        piano: { startMidi: 59, octaves: 1, highlights: [59, 62, 67], rootMidi: 59 },
-        audio: [
-          { label: '♪ G/B (1st inversion of G Major)', play: { kind: 'chord', midis: [59, 62, 67] } }
-        ],
-        tip: 'Notice the slight stability ranking: <strong>Root position</strong> feels most grounded, <strong>1st inversion</strong> feels warm and flowing, and <strong>2nd inversion</strong> feels bright and expectant (often resolving right back to root).'
-      },
-      {
-        title: 'Check 1: Reading slash chords',
-        quiz: {
-          prompt: 'In a <strong>C/E</strong> chord (first inversion of C Major), which note is played lowest in the bass?',
-          options: ['C', 'E', 'G', 'B'],
-          answer: 1,
-          explain: 'In slash-chord notation, the note after the slash is always the lowest bass pitch — here, the 3rd (E).'
-        }
-      },
-      {
-        title: 'Check 2: Build 1st inversion C Major',
-        pianoQuiz: {
-          prompt: 'Build a <strong>C Major chord in 1st inversion (C/E)</strong>: tap <strong>E4 – G4 – C5</strong>.',
-          target: [64, 67, 72],
-          explain: 'Moving C4 (60) up an octave to C5 (72) keeps all three notes of C Major while putting the 3rd (E4 = 64) on the bottom.'
+          explain: 'Dropping the snare to Beat 3 cuts the perceived backbeat speed in half, instantly opening huge space and sludge weight.'
         }
       }
     ]

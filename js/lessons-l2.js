@@ -1,842 +1,327 @@
 /**
- * Sonata — Intermediate (L2) Interactive Lessons (17 handcrafted lessons)
+ * Sonata — Intermediate (L2) Interactive Lessons (15 handcrafted lessons)
+ * Phase 3: Chords, Progressions & Movement (8 lessons)
+ * Phase 4: Color, Atmosphere & Vocal Melody (7 lessons)
+ *
+ * Ear-first 6-slide loop on every lesson:
+ *   1. Vibe Hook  2. The Single Mechanic  3. A/B Ear Contrast
+ *   4. Modern Writing / Vocal / Keyboard Application  5. Check 1  6. Check 2
  */
 
 export const LESSONS_L2 = {
-  'rm-maj7-min7': {
+  /* =========================================================================
+   * PHASE 3 — CHORDS, PROGRESSIONS & MOVEMENT
+   * ========================================================================= */
+
+  'rm-maj-min-triad': {
     duration: '5 min',
     slides: [
       {
-        title: 'Why adding one note changes everything',
-        body: 'Triads are the sturdy primary colors of harmony: joyful, sad, bright, tense. When you stack one more skip (a 3rd) on top of a triad, you add the <strong>7th</strong> — and suddenly the chord gains <em>atmosphere</em>. A plain C major triad feels open and direct; add B on top and it blooms into a warm, sunlit sunset. A plain D minor triad feels earnest; add C on top and it turns velvety, nocturnal, and reflective.',
+        title: 'One finger flips the entire sky',
+        body: 'Play two three-note chords back to back. Same bottom note, same top note, completely different emotional universe. The first feels sunlit, open, and direct; the second drops a shadow straight across the room. That instant mood shift comes from moving just <strong>one single note</strong> in the middle by one half-step.',
         audio: [
-          { label: '♪ C major triad (C–E–G)', play: { kind: 'chord', midis: [60, 64, 67] } },
-          { label: '♪ Cmaj7 (C–E–G–B)', play: { kind: 'chord', midis: [60, 64, 67, 71] } },
-          { label: '♪ D minor triad (D–F–A)', play: { kind: 'chord', midis: [62, 65, 69] } },
-          { label: '♪ Dm7 (D–F–A–C)', play: { kind: 'chord', midis: [62, 65, 69, 72] } }
+          { label: '♪ C Major (open, sunlit)', play: { kind: 'chord', midis: [60, 64, 67] } },
+          { label: '♪ C minor (shadowed, moody)', play: { kind: 'chord', midis: [60, 63, 67] } },
+          { label: '♪ Back and forth: C ↔ Cm', play: { kind: 'progression', chords: [[60, 64, 67], [60, 63, 67], [60, 64, 67], [60, 63, 67]] } }
         ]
       },
       {
-        title: 'How to build Maj7 and min7',
-        body: 'Think of both chords as a triad wearing a matching crown — two stacked 3rds, then one more 3rd on top:<br>• <strong>Major 7th (Maj7): 1 – 3 – 5 – 7</strong><br>A major triad (1–3–5) plus a <em>major 7th</em> — the note just <strong>one half-step</strong> below the root (11 semitones above 1). Example: <strong>Cmaj7 = C–E–G–B</strong>.<br>• <strong>Minor 7th (min7): 1 – ♭3 – 5 – ♭7</strong><br>A minor triad (1–♭3–5) plus a <em>minor 7th</em> — the note <strong>two half-steps (a whole step)</strong> below the root (10 semitones above 1). Example: <strong>Dm7 = D–F–A–C</strong>.',
-        staff: { midis: [60, 64, 67, 71], stacked: true },
-        piano: { startMidi: 60, octaves: 1, highlights: [60, 64, 67, 71], rootMidi: 60 }
-      },
-      {
-        title: 'Hear the color shift side by side',
-        body: 'The easiest way to lock Maj7 and min7 into your ear is to build them on the <strong>same root (C)</strong>. Listen closely to the inner clash of <strong>Cmaj7</strong>: the B sits only a half-step below the next C, creating a shimmering, nostalgic rub. Now compare <strong>Cm7</strong>: lowering both the 3rd (E→E♭) and the 7th (B→B♭) rounds off every sharp edge into smooth, effortless warmth.',
-        piano: { startMidi: 60, octaves: 1, highlights: [60, 63, 67, 70], rootMidi: 60, preferFlats: true },
+        title: 'The formula: 4+3 vs. 3+4',
+        body: 'Every major and minor triad stacks a <strong>root (1)</strong>, a <strong>3rd</strong>, and a <strong>perfect 5th (5)</strong>. Because the 5th is locked at 7 semitones above the root, the 3rd in the middle decides the entire mood:<br>• <strong>Major triad (1–3–5): 4 + 3 semitones</strong> — bright major 3rd on the bottom (4), minor 3rd on top (3).<br>• <strong>Minor triad (1–♭3–5): 3 + 4 semitones</strong> — minor 3rd on the bottom (3), major 3rd on top (4).<br><br>Notice the C major triad on the keys: <strong>C – E – G</strong> (4 steps, then 3 steps).',
+        piano: { startMidi: 60, octaves: 1, highlights: [60, 64, 67], rootMidi: 60 },
         audio: [
-          { label: '♪ Cmaj7 (C–E–G–B)', play: { kind: 'chord', midis: [60, 64, 67, 71] } },
-          { label: '♪ Cm7 (C–E♭–G–B♭)', play: { kind: 'chord', midis: [60, 63, 67, 70] } },
-          { label: '♪ Lush ii7 → V7 → Imaj7 taste', play: { kind: 'progression', chords: [[62, 65, 69, 72], [55, 59, 62, 65], [60, 64, 67, 71]] } }
+          { label: '♪ C Major arpeggiated (C–E–G)', play: { kind: 'scale', midis: [60, 64, 67] } },
+          { label: '♪ C Major stacked', play: { kind: 'chord', midis: [60, 64, 67] } }
         ]
       },
       {
-        title: 'In the real world & at the keyboard',
-        body: '<strong>Maj7</strong> chords anchor lo-fi hip-hop, neo-soul, bossa nova, and film scores whenever a composer wants tender nostalgia without gloom (think Bill Evans, Debussy, or Studio Ghibli). <strong>min7</strong> chords are the heartbeat of funk, R&amp;B, and jazz — smooth enough to loop for minutes without sounding stark.<br><br><strong>Practice drill:</strong> Play <strong>Cmaj7 → Am7 → Fmaj7 → Dm7</strong> slowly. Notice how each chord shares <em>two or three notes</em> with its neighbor, letting your hand glide smoothly instead of jumping.',
+        title: 'A/B Ear Contrast: Same root, opposite light',
+        body: 'Lock the difference into your ear by comparing Major and minor from the <strong>exact same root</strong>. Feel how the outer shell (<strong>C and G</strong>) stays rock solid while the middle voice melts down a half-step from <strong>E → E♭</strong> (and on A, from <strong>C♯ → C</strong>).',
+        piano: { startMidi: 60, octaves: 1, highlights: [60, 63, 67], rootMidi: 60, preferFlats: true },
         audio: [
-          { label: '♪ Cmaj7 → Am7 → Fmaj7 → Dm7', play: { kind: 'progression', chords: [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [62, 65, 69, 72]] } }
+          { label: '♪ C Major (C–E–G)', play: { kind: 'chord', midis: [60, 64, 67] } },
+          { label: '♪ C minor (C–E♭–G)', play: { kind: 'chord', midis: [60, 63, 67] } },
+          { label: '♪ A Major (A–C♯–E)', play: { kind: 'chord', midis: [57, 61, 64] } },
+          { label: '♪ A minor (A–C–E)', play: { kind: 'chord', midis: [57, 60, 64] } }
+        ]
+      },
+      {
+        title: 'Modern writing: Borrow the dark switch',
+        body: 'In indie, shoegaze, and alt-rock, one of the most devastating harmonic tricks is the <strong>minor iv</strong> — playing a bright major chord, then immediately turning it minor right before going home (like <strong>C → F → Fm → C</strong>). Heavy guitar bands also lean on the root and 5th alone (a <em>power chord</em>) so distortion stays crushing and neutral, letting the <em>vocal melody</em> reveal whether the moment is major or minor.<br><br><strong>Practice drill:</strong> Play any major triad in your right hand, then lower the middle finger by one key. Sing all three notes top-to-bottom on “ah” to internalize the color of 3 vs. ♭3.',
+        audio: [
+          { label: '♪ C → F → Fm → C (bittersweet pull)', play: { kind: 'progression', chords: [[60, 64, 67], [65, 69, 72], [65, 68, 72], [60, 64, 67]] } }
         ],
-        tip: '<strong>Common trap:</strong> A plain “<strong>7</strong>” symbol (like C7) is <em>never</em> a Maj7 chord — it means a dominant 7th with a <strong>♭7 (B♭)</strong>. Always look for “maj7” or “△7” when you want that dreamy natural 7th.'
+        tip: '<strong>Quick check:</strong> Never build minor triads by moving the root or the 5th. Keep the outer 1–5 frame frozen and only slide the 3rd down one half-step.'
       },
       {
-        title: 'Check 1: Build Cmaj7 on the keys',
+        title: 'Check 1: Build C minor on the keys',
         pianoQuiz: {
-          prompt: 'Tap the 4 keys of a <strong>Cmaj7 chord (C – E – G – B)</strong>.',
-          target: [60, 64, 67, 71],
-          explain: 'A C major triad (C–E–G) crowned by the major 7th (B), sitting just one half-step below C.'
+          prompt: 'Tap the 3 keys of a <strong>C minor triad (C – E♭ – G)</strong>.',
+          target: [60, 63, 67],
+          preferFlats: true,
+          explain: 'C minor uses the 3+4 semitone formula: C (root), E♭ (3 semitones up), and G (7 semitones up).'
         }
       },
       {
-        title: 'Check 2: Spell the minor 7th chord',
+        title: 'Check 2: Spot the mood switch',
         quiz: {
-          prompt: 'Which four notes spell a <strong>Dm7</strong> chord, and why does it feel smoother than a D minor triad?',
+          prompt: 'Your verse is parked on an <strong>F major triad (F–A–C)</strong> and you want to turn it minor for a heartbreaking pre-chorus drop. Which single note changes?',
           options: [
-            'D – F – A – C♯ (leading-tone sparkle)',
-            'D – F – A – C (minor triad + minor 7th, ♭7)',
-            'D – F♯ – A – C (major triad + minor 7th)',
-            'D – F – A♭ – C (diminished triad + minor 7th)'
+            'Lower F to F♭',
+            'Lower A to A♭',
+            'Raise C to C♯',
+            'Raise A to B♭'
           ],
           answer: 1,
-          explain: 'Dm7 pairs a D minor triad (D–F–A) with C, a whole step below D (♭7). That minor 7th softens the triad into velvet warmth.'
-        }
-      }
-    ]
-  },
-
-  'rm-dom7': {
-    duration: '5 min',
-    slides: [
-      {
-        title: 'The chord with built-in gravity',
-        body: 'If Maj7 floats like a daydream and min7 lounges on velvet, the <strong>dominant 7th chord (7)</strong> leans forward like a runner in the starting blocks. Play <strong>G7</strong> and pause: your ear practically begs for the next chord. That urgent pull toward home is the engine behind centuries of classical cadences, jazz turnarounds, and twelve-bar blues.',
-        audio: [
-          { label: '♪ G7 (hangs in suspense)', play: { kind: 'chord', midis: [55, 59, 62, 65] } },
-          { label: '♪ G7 → C (instant relief)', play: { kind: 'progression', chords: [[55, 59, 62, 65], [60, 64, 67]] } }
-        ]
-      },
-      {
-        title: 'Formula & the secret tritone inside',
-        body: 'A dominant 7th chord combines a <strong>major triad</strong> with a <strong>minor 7th</strong>: <strong>1 – 3 – 5 – ♭7</strong>.<br>In C major, the diatonic 7th chord built on the 5th degree (G) is <strong>G7: G – B – D – F</strong>.<br><br>Why does it pull so hard? Look inside at the 3rd (<strong>B</strong>) and the ♭7th (<strong>F</strong>). They are <strong>6 semitones apart</strong> — a restless <strong>tritone</strong> (specifically a diminished 5th). Neither note feels settled, so both clamor to resolve.',
-        staff: { midis: [55, 59, 62, 65], stacked: true },
-        piano: { startMidi: 55, octaves: 2, highlights: [55, 59, 62, 65], rootMidi: 55 },
-        audio: [
-          { label: '♪ Just the tritone (B–F)', play: { kind: 'interval', midis: [59, 65] } },
-          { label: '♪ Tritone resolves to C–E', play: { kind: 'progression', chords: [[59, 65], [60, 64]] } }
-        ]
-      },
-      {
-        title: 'Two-voice magnet: contrary half-step resolution',
-        body: 'Listen to how effortlessly the voices move when <strong>G7</strong> resolves to <strong>C</strong>:<br>• <strong>B</strong> (the leading tone) pulls <em>up</em> a half-step to <strong>C</strong>.<br>• <strong>F</strong> (the chordal 7th) relaxes <em>down</em> a half-step to <strong>E</strong>.<br>• <strong>G</strong> leaps down a 5th (or up a 4th) to anchor the bass on <strong>C</strong>.<br><br>Compare all three 7th chord flavors on C below — hear how the single change of the 3rd or 7th flips the mood completely.',
-        audio: [
-          { label: '♪ Cmaj7 (1–3–5–7: dreamy)', play: { kind: 'chord', midis: [60, 64, 67, 71] } },
-          { label: '♪ C7 (1–3–5–♭7: pulling forward)', play: { kind: 'chord', midis: [60, 64, 67, 70] } },
-          { label: '♪ Cm7 (1–♭3–5–♭7: mellow)', play: { kind: 'chord', midis: [60, 63, 67, 70] } }
-        ]
-      },
-      {
-        title: 'Dominant 7ths beyond V7',
-        body: 'Classical theory puts dominant 7ths primarily on <strong>V7</strong> so they resolve home to I. Blues, funk, and rock discovered a cheeky twist: treat <em>every</em> chord like a dominant 7th (<strong>C7, F7, G7</strong>) and enjoy that gritty, energetic buzz without demanding immediate resolution.<br><br><strong>Practice drill:</strong> Isolate the two “guide tones” (<strong>B and F</strong>) in your right hand while your left hand plays <strong>G → C</strong>. Those two notes carry the entire harmonic story.',
-        tip: '<strong>Common trap:</strong> Remember to spell the ♭7 properly for the root! <strong>F7</strong> is <strong>F–A–C–E♭</strong> (not D♯), and <strong>C7</strong> is <strong>C–E–G–B♭</strong> (not A♯). A 7th chord must always skip letter names: 1–3–5–7.'
-      },
-      {
-        title: 'Check 1: Build G7 on the keys',
-        pianoQuiz: {
-          prompt: 'Tap the 4 keys of a <strong>G7 chord (G – B – D – F)</strong>.',
-          target: [55, 59, 62, 65],
-          explain: 'G major triad (G–B–D) plus the minor 7th (F). Notice the B–F tritone humming inside.'
-        }
-      },
-      {
-        title: 'Check 2: How the tritone resolves',
-        quiz: {
-          prompt: 'When <strong>G7</strong> resolves to <strong>C</strong>, how do the tritone notes <strong>B</strong> and <strong>F</strong> naturally move?',
-          options: [
-            'B moves down to A; F moves up to G',
-            'B moves up a half-step to C; F moves down a half-step to E',
-            'Both notes move up a whole step together',
-            'B stays on B; F moves down to E'
-          ],
-          answer: 1,
-          explain: 'This inward half-step squeeze (B→C and F→E) is the signature voice-leading engine of dominant resolution.'
-        }
-      }
-    ]
-  },
-
-  'rm-half-dim-dim7': {
-    duration: '6 min',
-    slides: [
-      {
-        title: 'Noir tension and cinematic suspense',
-        body: 'When music needs mystery, heartbreak, or a dramatic plot twist, composers reach for the <strong>diminished 7th family</strong>. Both half-diminished (<strong>ø7</strong>) and fully diminished (<strong>°7</strong>) chords narrow the 5th by a half-step — giving them a dark, lean silhouette that major and minor chords cannot imitate.',
-        audio: [
-          { label: '♪ Bm7♭5 / Bø7 (bittersweet noir)', play: { kind: 'chord', midis: [59, 62, 65, 69] } },
-          { label: '♪ C°7 (dramatic suspense)', play: { kind: 'chord', midis: [60, 63, 66, 69] } }
-        ]
-      },
-      {
-        title: 'Exact construction: one half-step apart',
-        body: 'Both chords begin with a <strong>diminished triad (1 – ♭3 – ♭5)</strong>. Only the top note separates them:<br>• <strong>Half-diminished (ø7 or m7♭5): 1 – ♭3 – ♭5 – ♭7</strong><br>Adds a minor 7th (10 semitones). Example: <strong>Bm7♭5 = B – D – F – A</strong>. On root C: <strong>Cø7 = C – E♭ – G♭ – B♭</strong>.<br>• <strong>Fully diminished (°7 or dim7): 1 – ♭3 – ♭5 – 𝄫7</strong><br>Adds a <em>diminished 7th</em> (9 semitones — enharmonically the same pitch as a major 6th). Example: <strong>C°7 = C – E♭ – G♭ – B𝄫</strong> (same key as A).',
-        staff: { midis: [60, 63, 66, 69], stacked: true, preferFlats: true },
-        piano: { startMidi: 60, octaves: 1, highlights: [60, 63, 66, 69], rootMidi: 60, preferFlats: true }
-      },
-      {
-        title: 'Parallel ear test: ø7 vs °7',
-        body: 'Listen to <strong>Cø7</strong> and <strong>C°7</strong> back to back. Notice why <strong>°7</strong> sounds so eerie and ungrounded: its notes sit at <strong>0, 3, 6, and 9 semitones</strong> — dividing the 12-tone octave into four identical <strong>minor 3rds</strong>! Because it contains <em>two</em> overlapping tritones (C–G♭ and E♭–B𝄫), your ear genuinely cannot tell which note is the root. <strong>ø7</strong>, with only one tritone, feels warmer and more directional.',
-        audio: [
-          { label: '♪ Cø7 (C–E♭–G♭–B♭)', play: { kind: 'chord', midis: [60, 63, 66, 70] } },
-          { label: '♪ C°7 (C–E♭–G♭–B𝄫)', play: { kind: 'chord', midis: [60, 63, 66, 69] } },
-          { label: '♪ C°7 arpeggiated (minor 3rds)', play: { kind: 'scale', midis: [60, 63, 66, 69, 72] } }
-        ]
-      },
-      {
-        title: 'Where composers deploy each chord',
-        body: '• <strong>Half-diminished (iiø7)</strong> launches the classic <strong>minor ii–V–i</strong> cadence: <strong>Bm7♭5 → E7 → Am</strong>. It appears in nearly every minor jazz standard, ballad, and tango.<br>• <strong>Fully diminished (°7)</strong> excels as a <em>passing chord</em> (C → C♯°7 → Dm) or a <em>magic portal</em> to modulate: because all four notes are symmetrical, any note in <strong>G♯°7</strong> can act as a leading tone to a brand-new key!',
-        audio: [
-          { label: '♪ Minor iiø–V7–i (Bm7♭5 → E7 → Am)', play: { kind: 'progression', chords: [[59, 62, 65, 69], [52, 56, 59, 62], [57, 60, 64]] } },
-          { label: '♪ Passing °7 (C → C♯°7 → Dm7)', play: { kind: 'progression', chords: [[60, 64, 67], [61, 64, 67, 70], [62, 65, 69, 72]] } }
-        ],
-        tip: '<strong>Spelling tip:</strong> Always write the 7th of <strong>C°7</strong> as <strong>B𝄫</strong> (double-flat), not A. Keeping the letters C–E–G–B reminds your brain that the chord functions as a 7th chord, not a C diminished 6th.'
-      },
-      {
-        title: 'Check 1: Why °7 sounds symmetrical',
-        quiz: {
-          prompt: 'Which interval separates every adjacent pair of notes in a fully diminished 7th (°7) chord?',
-          options: [
-            'Major 2nd (2 semitones)',
-            'Minor 3rd (3 semitones)',
-            'Major 3rd (4 semitones)',
-            'Perfect 4th (5 semitones)'
-          ],
-          answer: 1,
-          explain: 'A °7 chord stacks three minor 3rds (0–3–6–9 semitones), dividing the 12-semitone octave symmetrically.'
-        }
-      },
-      {
-        title: 'Check 2: Spotting ø7 in a minor key',
-        quiz: {
-          prompt: 'In the key of <strong>A minor</strong>, which chord plays the role of <strong>iiø7</strong> to launch a minor iiø–V7–i progression?',
-          options: [
-            'Bm7♭5 (B–D–F–A)',
-            'B°7 (B–D–F–A♭)',
-            'Dm7 (D–F–A–C)',
-            'E7 (E–G♯–B–D)'
-          ],
-          answer: 0,
-          explain: 'Using natural A minor notes above B gives B–D–F–A — a half-diminished chord (Bm7♭5) that leads cleanly into E7 → Am.'
+          explain: 'Lowering the 3rd (A → A♭) shifts the spacing from 4+3 to 3+4 semitones, turning F major straight into F minor (F–A♭–C).'
         }
       }
     ]
   },
 
   'rm-sus': {
-    duration: '4 min',
+    duration: '5 min',
     slides: [
       {
-        title: 'Open air: chords without a gender',
-        body: 'The <strong>3rd</strong> of a chord is the single note that decides whether it sounds major (happy/bright) or minor (sad/dark). What happens if you temporarily lift the 3rd out and replace it with a neighbor? You get a <strong>suspended chord</strong> — airy, luminous, and hovering in gentle suspense, like a singer holding a breath before finishing the phrase.',
+        title: 'No 3rd, pure open sky',
+        body: 'What happens when you strip the emotional referee — the 3rd — right out of a chord? You get a <strong>suspended chord (sus)</strong>: neither happy nor sad, just glowing, wide-open tension hanging in midair. Clean indie guitars, dream-pop keys, and shoegaze swells live here because sus chords soak up reverb without ever sounding cheesy.',
         audio: [
-          { label: '♪ Csus4 (floating, open)', play: { kind: 'chord', midis: [60, 65, 67] } },
-          { label: '♪ Csus4 → C (gentle landing)', play: { kind: 'progression', chords: [[60, 65, 67], [60, 64, 67]] } },
-          { label: '♪ Csus2 (shimmering, modern)', play: { kind: 'chord', midis: [60, 62, 67] } }
+          { label: '♪ Csus2 (airy, crystalline)', play: { kind: 'chord', midis: [60, 62, 67] } },
+          { label: '♪ Csus4 (floaty, yearning)', play: { kind: 'chord', midis: [60, 65, 67] } },
+          { label: '♪ Csus2 → Csus4 → C (the sigh)', play: { kind: 'progression', chords: [[60, 62, 67], [60, 65, 67], [60, 64, 67]] } }
         ]
       },
       {
-        title: 'Two shapes: sus4 and sus2',
-        body: 'Both suspended chords keep the <strong>root (1)</strong> and the <strong>perfect 5th (5)</strong> steady, swapping only the middle note:<br>• <strong>sus4 (1 – 4 – 5)</strong>: replaces the 3rd with the perfect 4th. Example: <strong>Csus4 = C – F – G</strong>. F sits just one half-step above E, creating a cozy pull downward.<br>• <strong>sus2 (1 – 2 – 5)</strong>: replaces the 3rd with the major 2nd. Example: <strong>Csus2 = C – D – G</strong>. D sits a whole step below E, feeling wide and windswept.',
+        title: 'The formula: Replace the 3rd with 2 or 4',
+        body: 'A sus chord literally <em>suspends</em> the 3rd and swaps in its next-door neighbor:<br>• <strong>sus2 = 1 – 2 – 5</strong> (e.g., <strong>Csus2 = C – D – G</strong>): bright, chimey, open.<br>• <strong>sus4 = 1 – 4 – 5</strong> (e.g., <strong>Csus4 = C – F – G</strong>): lush, pleading, pulls gently down toward the 3rd.<br><br>Because there is no 3rd or ♭3rd, a sus chord works smoothly inside either major <em>or</em> minor progressions.',
+        piano: { startMidi: 60, octaves: 1, highlights: [60, 62, 67], rootMidi: 60 },
+        audio: [
+          { label: '♪ Csus2 (C–D–G)', play: { kind: 'chord', midis: [60, 62, 67] } },
+          { label: '♪ Csus4 (C–F–G)', play: { kind: 'chord', midis: [60, 65, 67] } }
+        ]
+      },
+      {
+        title: 'A/B Ear Contrast: Suspended vs. Settled',
+        body: 'Listen to how much closer and more restrained <strong>sus4 → Major</strong> feels compared to a plain Major chord sitting still. That tiny half-step drop from <strong>F → E</strong> (4 → 3) acts like an exhale. Then hear <strong>sus2</strong> shimmer without demanding resolution at all.',
         piano: { startMidi: 60, octaves: 1, highlights: [60, 65, 67], rootMidi: 60 },
-        staff: { midis: [60, 65, 67], stacked: true }
-      },
-      {
-        title: 'Compare the pull: sus4 vs sus2 vs major',
-        body: 'Notice how differently the two suspensions behave when placed next to a plain C major triad. <strong>sus4</strong> leans <em>downward</em> — your ear hears F wanting to step down a half-step to E. <strong>sus2</strong> feels more balanced and modern; pop and ambient artists often let a sus2 float freely without ever resolving it.',
         audio: [
-          { label: '♪ Csus4 → C (4 falls to 3)', play: { kind: 'progression', chords: [[60, 65, 67], [60, 64, 67]] } },
-          { label: '♪ Csus2 → C (2 rises to 3)', play: { kind: 'progression', chords: [[60, 62, 67], [60, 64, 67]] } },
-          { label: '♪ Gsus4 → G7 → C (classic ending)', play: { kind: 'progression', chords: [[55, 60, 62], [55, 59, 62, 65], [60, 64, 67]] } }
+          { label: '♪ Csus4 → C (4 settles to 3)', play: { kind: 'progression', chords: [[60, 65, 67], [60, 64, 67]] } },
+          { label: '♪ Csus2 → C (2 lifts into 3)', play: { kind: 'progression', chords: [[60, 62, 67], [60, 64, 67]] } },
+          { label: '♪ Dsus2 → Dsus4 → D (indie classic)', play: { kind: 'progression', chords: [[62, 64, 69], [62, 67, 69], [62, 66, 69]] } }
         ]
       },
       {
-        title: 'In songwriting & practice',
-        body: 'From The Who and Tom Petty to acoustic folk, gospel, and worship music, suspended chords turn static strumming into living melodies. Try inserting <strong>sus4 → triad</strong> on the final beat of any long chord, or play <strong>Dsus2</strong> and <strong>Asus4</strong> to give simple progressions wide-screen shimmer.<br><br><strong>Practice drill:</strong> Play a C major chord, then nudge only your middle finger: <strong>E → F → E → D → E</strong>. Keep C and G anchored as calm bookends.',
-        tip: '<strong>Common trap:</strong> A true <strong>sus</strong> chord contains <em>no 3rd</em>. If you keep E in the chord alongside F or D, you are playing an <em>add</em> chord (like Cadd9 or Cadd11), which has a denser, crunchier rub.'
+        title: 'Modern writing: Hold the shimmer',
+        body: 'Classic theory treats sus chords as temporary pit stops that must resolve to 1–3–5 right away. Modern alt-rock, post-rock, and shoegaze threw that rule out the window — bands loop <strong>Dsus2 → Asus4 → Esus4</strong> for entire verses so the chords blur into a hypnotic shimmer behind the vocal.<br><br><strong>Practice drill:</strong> Play a standard <strong>C → G → Am → F</strong> loop, but turn every chord into a <strong>sus2</strong> on the first two beats before settling onto the triad on beat 3. Notice how it instantly sounds wider and more modern.',
+        audio: [
+          { label: '♪ Dsus2 → Asus2 → Gsus2 (open wall)', play: { kind: 'progression', chords: [[62, 64, 69], [57, 59, 64], [55, 57, 62]] } }
+        ],
+        tip: '<strong>Vocal trick:</strong> Because sus chords have no 3rd, your voice can float freely across the open 5th — sing the 2 or 4 over a fuzz guitar drone for instant tension.'
       },
       {
         title: 'Check 1: Build Csus4 on the keys',
         pianoQuiz: {
           prompt: 'Tap the 3 keys of a <strong>Csus4 chord (C – F – G)</strong>.',
           target: [60, 65, 67],
-          explain: 'Replace the 3rd (E) with the 4th (F). Notice how clearly F wants to relax down one half-step to E.'
+          explain: 'Csus4 replaces the 3rd (E) with the 4th (F), keeping the root (C) and perfect 5th (G) anchored.'
         }
       },
       {
-        title: 'Check 2: Why suspended chords feel open',
+        title: 'Check 2: Why sus chords feel neutral',
         quiz: {
-          prompt: 'Why does a <strong>Csus2</strong> or <strong>Csus4</strong> chord sound neither purely major nor purely minor?',
+          prompt: 'Why do <strong>sus2</strong> and <strong>sus4</strong> chords sound neither definitively major nor minor?',
           options: [
-            'Because it drops the root note',
-            'Because it replaces the 3rd, which defines major vs. minor quality',
-            'Because it lowers the 5th to a tritone',
-            'Because it adds a minor 7th on top'
+            'They leave out the root note',
+            'They replace the 3rd — the note that defines major vs. minor',
+            'They flatten the 5th by a half-step',
+            'They always contain a major 7th'
           ],
           answer: 1,
-          explain: 'Without the 3rd (E or E♭), a suspended chord leaves its emotional color open until it resolves.'
+          explain: 'The 3rd (3 vs. ♭3) is the sole note that separates major from minor. Removing it leaves an open, ambiguous shimmer.'
         }
       }
     ]
   },
 
-  'rm-add9': {
-    duration: '4 min',
-    slides: [
-      {
-        title: 'Extra sparkle without jazz complexity',
-        body: 'Sometimes a plain triad feels a little too simple, yet a full 7th chord shifts the vibe too far into jazz or R&amp;B. Enter <strong>add9</strong> and <strong>6th chords</strong>: gentle harmonic garnishes that keep the grounded clarity of a triad while adding a halo of indie shimmer or vintage warmth.',
-        audio: [
-          { label: '♪ C major triad (plain)', play: { kind: 'chord', midis: [60, 64, 67] } },
-          { label: '♪ Cadd9 (bright, crystalline)', play: { kind: 'chord', midis: [60, 64, 67, 74] } },
-          { label: '♪ C6 (warm, vintage hug)', play: { kind: 'chord', midis: [60, 64, 67, 69] } }
-        ]
-      },
-      {
-        title: 'Formulas & letter math',
-        body: '• <strong>add9 (1 – 3 – 5 – 9)</strong>: keeps the entire major (or minor) triad intact and adds the <strong>2nd an octave higher (the 9th)</strong> — skipping the 7th completely. Example: <strong>Cadd9 = C – E – G – D</strong>.<br>• <strong>Major 6th (1 – 3 – 5 – 6)</strong>: adds the major 6th right above the 5th. Example: <strong>C6 = C – E – G – A</strong>.<br>• <strong>Minor 6th (1 – ♭3 – 5 – 6)</strong>: pairs a minor triad with the bright major 6th — instant film-noir mystery! Example: <strong>Am6 = A – C – E – F♯</strong>.',
-        piano: { startMidi: 60, octaves: 1, highlights: [60, 64, 67, 69], rootMidi: 60 },
-        staff: { midis: [60, 64, 67, 74], stacked: true }
-      },
-      {
-        title: 'Compare: Cadd9 vs Cmaj9 vs Csus2',
-        body: 'Three chords with the letter <strong>D</strong> — listen to how distinct their personalities are:<br>• <strong>Csus2 (C–D–G)</strong>: no 3rd, open and airy.<br>• <strong>Cadd9 (C–E–G–D)</strong>: keeps the 3rd, skips the 7th — crisp acoustic pop sparkle.<br>• <strong>Cmaj9 (C–E–G–B–D)</strong>: adds both the major 7th (B) and the 9th (D) — lush, cinematic neo-soul.',
-        audio: [
-          { label: '♪ Csus2 (no 3rd)', play: { kind: 'chord', midis: [60, 62, 67] } },
-          { label: '♪ Cadd9 (triad + 9, no 7th)', play: { kind: 'chord', midis: [60, 64, 67, 74] } },
-          { label: '♪ Cmaj9 (triad + 7th + 9)', play: { kind: 'chord', midis: [60, 64, 67, 71, 74] } }
-        ]
-      },
-      {
-        title: 'Songwriting tricks & secret identity',
-        body: 'Here is a delightful theory secret: <strong>C6 (C–E–G–A)</strong> contains the <em>exact same four notes</em> as <strong>Am7 (A–C–E–G)</strong>! Only the bass note decides whether it feels like a sunny vintage ending (C6) or a mellow minor groove (Am7).<br><br><strong>Practice drill:</strong> Play a classic pop progression with add9 sparkle — <strong>Cadd9 → G → Am7 → F</strong> — keeping the high <strong>D</strong> ringing smoothly where it fits.',
-        audio: [
-          { label: '♪ C6 (C in bass) vs Am7 (A in bass)', play: { kind: 'progression', chords: [[60, 64, 67, 69], [57, 60, 64, 67]] } },
-          { label: '♪ Am6 (noir minor 6th)', play: { kind: 'chord', midis: [57, 60, 64, 66] } }
-        ],
-        tip: '<strong>Common trap:</strong> On guitar and piano alike, beginners often confuse <strong>Cadd9</strong> with <strong>Cmaj9</strong>. If there is no B (or B♭) in the chord, it is an <em>add9</em> — never a full 9th chord.'
-      },
-      {
-        title: 'Check 1: Build C6 on the keys',
-        pianoQuiz: {
-          prompt: 'Tap the 4 keys of a <strong>C6 chord (C – E – G – A)</strong>.',
-          target: [60, 64, 67, 69],
-          explain: 'C major triad (C–E–G) plus the major 6th (A) — the exact same pitch collection as Am7, voiced with C as home!'
-        }
-      },
-      {
-        title: 'Check 2: add9 vs maj9',
-        quiz: {
-          prompt: 'What is the essential difference between a <strong>Cadd9</strong> chord and a <strong>Cmaj9</strong> chord?',
-          options: [
-            'Cadd9 drops the 5th (G)',
-            'Cadd9 omits the 7th (B)',
-            'Cadd9 lowers the 3rd to E♭',
-            'They contain the exact same notes'
-          ],
-          answer: 1,
-          explain: '“add9” attaches the 9th (D) straight onto a triad without adding the 7th. Cmaj9 includes both B and D.'
-        }
-      }
-    ]
-  },
-
-  'rm-dorian': {
-    duration: '5 min',
-    slides: [
-      {
-        title: 'Minor with a hopeful glow',
-        body: 'Meet <strong>Dorian</strong> — the favorite minor mode of jazz soloists, funk keyboardists, and cinematic storytellers. Where natural minor can feel heavy or resigned, Dorian lifts the curtain just enough to let in a cool, soulful ray of light. It feels confident, nocturnal, and irresistibly groovy.',
-        audio: [
-          { label: '♪ C Dorian scale', play: { kind: 'scale', midis: [60, 62, 63, 65, 67, 69, 70, 72] } },
-          { label: '♪ Dorian mood vamp (Cm7 → F7)', play: { kind: 'progression', chords: [[60, 63, 67, 70], [53, 57, 60, 63]] } }
-        ]
-      },
-      {
-        title: 'Parallel method: one single note changes',
-        body: 'Never memorize modes only as “white keys starting on D.” Your ear learns modes far faster in <strong>parallel</strong> — keeping the home note fixed on <strong>C</strong>.<br><br>• <strong>C Natural Minor:</strong> C – D – E♭ – F – G – <strong>A♭</strong> – B♭ – C<br>• <strong>C Dorian:</strong> C – D – E♭ – F – G – <strong>A♮</strong> – B♭ – C<br><br>Only degree <strong>6</strong> moves (A♭ → A♮). Its formula is <strong>1 – 2 – ♭3 – 4 – 5 – 6 – ♭7</strong>.',
-        piano: { startMidi: 60, octaves: 2, highlights: [60, 62, 63, 65, 67, 69, 70, 72], rootMidi: 60, preferFlats: true }
-      },
-      {
-        title: 'Side-by-side ear test: Natural Minor vs Dorian',
-        body: 'Listen to both scales back to back on C, paying laser attention to the <strong>6th note</strong>. When <strong>A♭</strong> drops darkly back toward G, you hear Aeolian (natural minor). When <strong>A♮</strong> gleams brightly on the way up toward B♭, you hear Dorian.',
-        audio: [
-          { label: '♪ C Natural Minor (dark A♭)', play: { kind: 'scale', midis: [60, 62, 63, 65, 67, 68, 70, 72] } },
-          { label: '♪ C Dorian (bright A♮)', play: { kind: 'scale', midis: [60, 62, 63, 65, 67, 69, 70, 72] } },
-          { label: '♪ Minor i7 → iv7 (Cm7 → Fm7)', play: { kind: 'progression', chords: [[60, 63, 67, 70], [53, 56, 60, 63]] } },
-          { label: '♪ Dorian i7 → IV7 (Cm7 → F7)', play: { kind: 'progression', chords: [[60, 63, 67, 70], [53, 57, 60, 63]] } }
-        ]
-      },
-      {
-        title: 'The signature Dorian vamp & real songs',
-        body: 'Because the 6th note is raised (A♮), the chord built on degree 4 is <strong>F–A–C–E♭</strong> — a <strong>MAJOR/dominant IV7 chord</strong> instead of minor Fm7! Vamping <strong>i7 → IV7 (Cm7 → F7)</strong> is the unmistakable DNA of Miles Davis’s <em>So What</em>, Santana’s <em>Oye Como Va</em>, and Daft Punk’s <em>Get Lucky</em>.<br><br><strong>Practice drill:</strong> Loop <strong>Cm7 → F7</strong> in your left hand and target the bright <strong>A♮</strong> in your right hand every time the chord changes to F7.',
-        audio: [
-          { label: '♪ Hear Cm7 → F7 vamp', play: { kind: 'progression', chords: [[60, 63, 67, 70], [53, 57, 60, 63], [60, 63, 67, 70], [53, 57, 60, 63]] } }
-        ],
-        tip: '<strong>Common trap:</strong> Don’t confuse Dorian with a minor key that accidentally uses a major IV from melodic minor. True Dorian keeps the relaxed <strong>♭7 (B♭)</strong> so there is no harsh leading-tone pull back to C.'
-      },
-      {
-        title: 'Check 1: Spot the signature Dorian degree',
-        quiz: {
-          prompt: 'Compared to <strong>Natural Minor</strong>, which single scale degree is raised in the <strong>Dorian</strong> mode?',
-          options: ['The 3rd (♭3 → 3)', 'The 4th (4 → ♯4)', 'The 6th (♭6 → ♮6)', 'The 7th (♭7 → ♮7)'],
-          answer: 2,
-          explain: 'Raising only the 6th degree turns C Natural Minor (A♭) into C Dorian (A♮).'
-        }
-      },
-      {
-        title: 'Check 2: Harmonic consequence of Dorian',
-        quiz: {
-          prompt: 'Because C Dorian contains <strong>A♮</strong> instead of A♭, what quality is the <strong>IV7 chord</strong> built on F?',
-          options: [
-            'Fm7 (minor 7th)',
-            'F7 (dominant 7th — F–A–C–E♭)',
-            'Fmaj7 (major 7th)',
-            'Fø7 (half-diminished)'
-          ],
-          answer: 1,
-          explain: 'F–A–C–E♭ pairs a major 3rd (A♮) with the scale’s flat 7th (E♭), creating the iconic i7 → IV7 (Cm7 → F7) Dorian vamp.'
-        }
-      }
-    ]
-  },
-
-  'rm-mixo': {
-    duration: '5 min',
-    slides: [
-      {
-        title: 'Sunny, grounded, and endlessly groovy',
-        body: 'If Major (Ionian) sounds polished and buttoned-up, <strong>Mixolydian</strong> loosens the collar and opens the sunroof. It keeps every bright, cheerful major chord you love — yet smooths away the urgent classical pull at the top of the scale. That is why classic rock anthems, funk grooves, Celtic reels, and blues jams live in Mixolydian.',
-        audio: [
-          { label: '♪ C Mixolydian scale', play: { kind: 'scale', midis: [60, 62, 64, 65, 67, 69, 70, 72] } },
-          { label: '♪ Classic rock vamp (C → B♭ → F)', play: { kind: 'progression', chords: [[60, 64, 67], [58, 62, 65], [53, 57, 60]] } }
-        ]
-      },
-      {
-        title: 'Parallel construction: lower only the 7th',
-        body: 'Start with a familiar C Major scale and lower <strong>only degree 7</strong> by one half-step:<br><br>• <strong>C Major (Ionian):</strong> C – D – E – F – G – A – <strong>B♮</strong> – C<br>• <strong>C Mixolydian:</strong> C – D – E – F – G – A – <strong>B♭</strong> – C<br><br>Formula: <strong>1 – 2 – 3 – 4 – 5 – 6 – ♭7</strong>. Because it keeps the major 3rd (E), Mixolydian is unmistakably a <em>major</em> mode — just more relaxed.',
-        piano: { startMidi: 60, octaves: 2, highlights: [60, 62, 64, 65, 67, 69, 70, 72], rootMidi: 60, preferFlats: true }
-      },
-      {
-        title: 'Parallel ear test: Major vs Mixolydian',
-        body: 'Compare the top of both scales carefully. In <strong>C Major</strong>, the B♮ clings tightly to C like a magnet, creating crisp finality. In <strong>C Mixolydian</strong>, the <strong>B♭</strong> sits a whole step below C — softening the ending into a swaggering, open loop that loves to repeat forever.',
-        audio: [
-          { label: '♪ C Major (sharp leading tone B♮)', play: { kind: 'scale', midis: [60, 62, 64, 65, 67, 69, 71, 72] } },
-          { label: '♪ C Mixolydian (relaxed B♭)', play: { kind: 'scale', midis: [60, 62, 64, 65, 67, 69, 70, 72] } },
-          { label: '♪ C7 home groove (I7 → IV)', play: { kind: 'progression', chords: [[60, 64, 67, 70], [53, 57, 60]] } }
-        ]
-      },
-      {
-        title: 'Signature chords & real-world feel',
-        body: 'Lowering degree 7 transforms the chords around your home key:<br>• The tonic 7th chord becomes <strong>I7 (C7)</strong> — giving Mixolydian its bluesy swagger.<br>• The chord a whole step below tonic becomes a proud <strong>♭VII major triad (B♭)</strong> — hear it in <em>Sweet Child o’ Mine</em>, <em>Norwegian Wood</em>, and <em>Hey Jude</em>’s famous outro.<br><br><strong>Practice drill:</strong> Alternate <strong>C → B♭ → C</strong> in your left hand while improvising freely with C Mixolydian in your right hand.',
-        tip: '<strong>Common trap:</strong> In pop and rock, players often mistake <strong>I – ♭VII – IV</strong> (C–B♭–F) for the key of F major because B♭ is in F’s key signature. Trust your ear: <strong>C</strong> feels like home, so the music is in <strong>C Mixolydian</strong>!'
-      },
-      {
-        title: 'Check 1: Turning Major into Mixolydian',
-        quiz: {
-          prompt: 'Which single note change converts <strong>C Major</strong> into <strong>C Mixolydian</strong>?',
-          options: [
-            'Raising F to F♯',
-            'Lowering E to E♭',
-            'Lowering B to B♭',
-            'Lowering A to A♭'
-          ],
-          answer: 2,
-          explain: 'Mixolydian is simply a Major scale with a lowered 7th degree (♭7).'
-        }
-      },
-      {
-        title: 'Check 2: Signature Mixolydian harmony',
-        quiz: {
-          prompt: 'In <strong>C Mixolydian</strong>, which chord sits a whole step below home and drives classic rock progressions like <em>Hey Jude</em>?',
-          options: [
-            'B diminished (vii°)',
-            'B♭ Major (♭VII)',
-            'B minor (vii)',
-            'D♭ Major (♭II)'
-          ],
-          answer: 1,
-          explain: 'With B♭ replacing B♮, the triad built on degree ♭7 is B♭–D–F — a warm, resonant ♭VII Major chord.'
-        }
-      }
-    ]
-  },
-
-  'rm-lydian': {
-    duration: '5 min',
-    slides: [
-      {
-        title: 'Weightless wonder and silver-screen magic',
-        body: 'Close your eyes and picture a spaceship lifting silently past the clouds, or a childhood bicycle taking flight across the moon. That unmistakable feeling of awe is <strong>Lydian</strong> — the brightest of all seven diatonic modes. Film composers like John Williams, Danny Elfman, and Joe Hisaishi reach for it whenever normal Major feels too ordinary.',
-        audio: [
-          { label: '♪ C Lydian scale (soaring lift)', play: { kind: 'scale', midis: [60, 62, 64, 66, 67, 69, 71, 72] } },
-          { label: '♪ Lydian wonder (C → D → C)', play: { kind: 'progression', chords: [[60, 64, 67], [62, 66, 69], [60, 64, 67]] } }
-        ]
-      },
-      {
-        title: 'Parallel construction: raise only the 4th',
-        body: 'Start with C Major and raise <strong>only degree 4</strong> by one half-step:<br><br>• <strong>C Major (Ionian):</strong> C – D – E – <strong>F♮</strong> – G – A – B – C<br>• <strong>C Lydian:</strong> C – D – E – <strong>F♯</strong> – G – A – B – C<br><br>Formula: <strong>1 – 2 – 3 – ♯4 – 5 – 6 – 7</strong>. Because F♯ sits just one half-step below G, it lifts the melody upward instead of pulling back down toward E.',
-        piano: { startMidi: 60, octaves: 2, highlights: [60, 62, 64, 66, 67, 69, 71, 72], rootMidi: 60 }
-      },
-      {
-        title: 'Parallel ear test: why Major sinks & Lydian floats',
-        body: 'In normal C Major, <strong>F♮</strong> clashes gently with E and drops back down like gravity. Raise that note to <strong>F♯</strong> and the downward pull vanishes — suddenly F♯ wants to float <em>upward</em> to G, creating an ethereal, shimmering horizon.',
-        audio: [
-          { label: '♪ C Major (grounded F♮)', play: { kind: 'scale', midis: [60, 62, 64, 65, 67, 69, 71, 72] } },
-          { label: '♪ C Lydian (floating F♯)', play: { kind: 'scale', midis: [60, 62, 64, 66, 67, 69, 71, 72] } },
-          { label: '♪ Cmaj7♯11 (sparkling Lydian chord)', play: { kind: 'chord', midis: [60, 64, 66, 71] } }
-        ]
-      },
-      {
-        title: 'The magic II chord & jazz color',
-        body: 'Raising F to F♯ flips the <strong>ii chord</strong> from humble D minor into a radiant <strong>D Major (II)</strong>! Alternating <strong>Cmaj7 → D (over a C bass or plain)</strong> instantly evokes cinematic wonder. In jazz, soloists love layering the <strong>♯4 (called the ♯11)</strong> on top of tonic Maj7 chords to avoid any dull clash with the 3rd.<br><br><strong>Practice drill:</strong> Play a warm Cmaj7 chord in your left hand and slowly glide through <strong>E – F♯ – G – B</strong> in your right hand. Listen to how weightless that F♯ feels.',
-        tip: '<strong>Common trap:</strong> If you play C Lydian over a progression that spends too much time on G major, your ear will flip its home base to G! Anchor the <strong>C bass note</strong> clearly so C stays the magical center of gravity.'
-      },
-      {
-        title: 'Check 1: Identifying the Lydian alteration',
-        quiz: {
-          prompt: 'Which signature altered scale degree defines the <strong>Lydian</strong> mode?',
-          options: ['♭7', '♯4', '♭2', '♭6'],
-          answer: 1,
-          explain: 'Lydian is a Major scale with a raised 4th (♯4), removing the normal downward pull of degree 4.'
-        }
-      },
-      {
-        title: 'Check 2: Lydian’s signature chord pair',
-        quiz: {
-          prompt: 'In <strong>C Lydian</strong>, raising F to F♯ transforms the diatonic chord built on D into which radiant chord?',
-          options: [
-            'Dm (minor ii)',
-            'D Major (major II)',
-            'D° (diminished ii°)',
-            'D♭ Major (♭II)'
-          ],
-          answer: 1,
-          explain: 'D–F♯–A is a bright D Major triad (II). Alternating I → II (C → D) over a C pedal is the quintessential Lydian sound.'
-        }
-      }
-    ]
-  },
-
-  'rm-phrygian-locrian': {
+  'rm-diatonic': {
     duration: '6 min',
     slides: [
       {
-        title: 'Entering the shadows: Phrygian and Locrian',
-        body: 'Now we step beyond sunlit major and soulful minor into the two darkest diatonic modes. <strong>Phrygian</strong> bristles with fiery tension — think flamenco guitar, epic battle themes, and ancient drama. <strong>Locrian</strong> goes one shadow deeper: even the home chord itself is unstable and diminished, making it the soundtrack of eerie suspense.',
+        title: 'Seven chords that automatically belong together',
+        body: 'Ever wonder how songwriters grab four chords in a row and they instantly sound like they grew from the same tree? They pulled them from one <strong>key</strong>. When you build a three-note triad on every note of a major scale using <em>only</em> notes from that scale, you unlock a built-in family of seven <strong>diatonic chords</strong>.',
         audio: [
-          { label: '♪ C Phrygian (dramatic ♭2)', play: { kind: 'scale', midis: [60, 61, 63, 65, 67, 68, 70, 72] } },
-          { label: '♪ C Locrian (unsettled ♭2 & ♭5)', play: { kind: 'scale', midis: [60, 61, 63, 65, 66, 68, 70, 72] } }
+          { label: '♪ All 7 diatonic chords in C Major', play: { kind: 'progression', chords: [[60, 64, 67], [62, 65, 69], [64, 67, 71], [65, 69, 72], [67, 71, 74], [69, 72, 76], [71, 74, 77]] } }
         ]
       },
       {
-        title: 'Formulas side by side',
-        body: '• <strong>C Phrygian: 1 – ♭2 – ♭3 – 4 – 5 – ♭6 – ♭7</strong><br>Notes: <strong>C – D♭ – E♭ – F – G – A♭ – B♭ – C</strong>.<br>Natural minor plus a lowered <strong>♭2 (D♭)</strong> sitting one sharp half-step above home.<br><br>• <strong>C Locrian: 1 – ♭2 – ♭3 – 4 – ♭5 – ♭6 – ♭7</strong><br>Notes: <strong>C – D♭ – E♭ – F – G♭ – A♭ – B♭ – C</strong>.<br>Phrygian with a lowered <strong>♭5 (G♭)</strong> — leaving the home triad diminished (C–E♭–G♭).',
-        piano: { startMidi: 60, octaves: 2, highlights: [60, 61, 63, 65, 67, 68, 70, 72], rootMidi: 60, preferFlats: true }
-      },
-      {
-        title: 'Hear the Phrygian half-step & Locrian instability',
-        body: 'In <strong>Phrygian</strong>, alternating <strong>i ↔ ♭II (Cm ↔ D♭)</strong> creates an unmistakable descending squeeze (D♭ → C). In <strong>Locrian</strong>, try resting on the home chord <strong>C° (C–E♭–G♭)</strong>: without a stable perfect 5th, the ground itself feels like it is tilting beneath your feet.',
+        title: 'The Roman numeral map: I ii iii IV V vi vii°',
+        body: 'Uppercase Roman numerals mark <strong>major</strong> chords; lowercase mark <strong>minor</strong>; the circle (<strong>°</strong>) marks <strong>diminished</strong>. Every single major key follows the <em>exact same order</em>:<br><strong>I (Maj) · ii (min) · iii (min) · IV (Maj) · V (Maj) · vi (min) · vii° (dim)</strong><br><br>In C major (all white keys): <strong>C · Dm · Em · F · G · Am · B°</strong>. Climb the white keys below and watch every chord snap cleanly into place.',
+        piano: { startMidi: 60, octaves: 2, highlights: [60, 62, 64, 65, 67, 69, 71, 72, 74, 77], rootMidi: 60 },
         audio: [
-          { label: '♪ Phrygian vamp (Cm → D♭ → Cm)', play: { kind: 'progression', chords: [[60, 63, 67], [61, 65, 68], [60, 63, 67]] } },
-          { label: '♪ Locrian home chord (C° / Cm7♭5)', play: { kind: 'chord', midis: [60, 63, 66, 70] } },
-          { label: '♪ Compare: C Natural Minor (Cm → D°)', play: { kind: 'progression', chords: [[60, 63, 67], [62, 65, 68]] } }
+          { label: '♪ I–ii–iii–IV–V–vi–vii° (C → B°)', play: { kind: 'progression', chords: [[60, 64, 67], [62, 65, 69], [64, 67, 71], [65, 69, 72], [67, 71, 74], [69, 72, 76], [71, 74, 77]] } }
         ]
       },
       {
-        title: 'The complete 7-mode brightness ladder',
-        body: 'Here is all of modal harmony in one memorable sweep from <strong>brightest to darkest</strong> — each step lowers exactly <em>one</em> note by a half-step:<br>1. <strong>Lydian</strong> (♯4) — weightless glow<br>2. <strong>Ionian / Major</strong> (all natural) — sunny &amp; resolved<br>3. <strong>Mixolydian</strong> (♭7) — relaxed rock/blues<br>4. <strong>Dorian</strong> (♭3, ♭7) — soulful minor<br>5. <strong>Aeolian / Nat. Minor</strong> (♭3, ♭6, ♭7) — classic minor<br>6. <strong>Phrygian</strong> (♭2, ♭3, ♭6, ♭7) — dark flamenco edge<br>7. <strong>Locrian</strong> (♭2, ♭3, ♭5, ♭6, ♭7) — eerie instability',
-        tip: '<strong>Quick memory hook:</strong> Memorize the phrase <em>“<strong>L</strong>oud <strong>I</strong>guanas <strong>M</strong>ake <strong>D</strong>ancing <strong>A</strong>nts <strong>P</strong>lay <strong>L</strong>ute”</em> (Lydian → Ionian → Mixolydian → Dorian → Aeolian → Phrygian → Locrian). Going down the ladder always adds one flat!'
-      },
-      {
-        title: 'Check 1: The Phrygian trademark',
-        quiz: {
-          prompt: 'Which lowered scale degree gives <strong>Phrygian</strong> its fierce half-step pull down to home?',
-          options: ['♯4', '♭2', '♮6', '♮7'],
-          answer: 1,
-          explain: 'The ♭2 sits just one half-step above the tonic, creating the iconic ♭II → i flamenco/metal cadence.'
-        }
-      },
-      {
-        title: 'Check 2: Why Locrian is rarely a resting key',
-        quiz: {
-          prompt: 'What makes <strong>Locrian</strong> uniquely unstable compared to all other diatonic modes?',
-          options: [
-            'It has no 3rd degree',
-            'Its 5th is lowered (♭5), making the tonic triad diminished',
-            'It raises the 7th degree to a leading tone',
-            'It only contains five notes'
-          ],
-          answer: 1,
-          explain: 'With a diminished 5th (1–♭3–♭5), even the home chord contains a restless tritone and resists feeling settled.'
-        }
-      }
-    ]
-  },
-
-  'rm-harm-min': {
-    duration: '5 min',
-    slides: [
-      {
-        title: 'Why minor keys needed one more sharp',
-        body: 'Play a natural minor progression ending with <strong>v → i (Em → Am)</strong>. It sounds pleasant, modal, and gentle — almost medieval. Classical composers wanted the same electrifying dominant punch in minor that <strong>G7 → C</strong> delivers in major. Their brilliant fix was simple: raise the <strong>7th degree</strong> by one half-step.',
+        title: 'A/B Ear Contrast: The 3 major vs. 3 minor colors',
+        body: 'Inside any major key, three bright anchors hold the pillars (<strong>I, IV, V</strong>), three darker cousins add depth and aching warmth (<strong>ii, iii, vi</strong>), and one edgy wildcard (<strong>vii°</strong>) begs to tumble right back home to <strong>I</strong>.',
         audio: [
-          { label: '♪ Natural minor: Em → Am (gentle)', play: { kind: 'progression', chords: [[52, 55, 59], [57, 60, 64]] } },
-          { label: '♪ Harmonic minor: E7 → Am (magnetic!)', play: { kind: 'progression', chords: [[52, 56, 59, 62], [57, 60, 64]] } }
+          { label: '♪ The 3 Major pillars: I → IV → V', play: { kind: 'progression', chords: [[60, 64, 67], [65, 69, 72], [67, 71, 74]] } },
+          { label: '♪ The 3 minor shadows: ii → iii → vi', play: { kind: 'progression', chords: [[62, 65, 69], [64, 67, 71], [69, 72, 76]] } },
+          { label: '♪ The edgy vii° pulling home: B° → C', play: { kind: 'progression', chords: [[71, 74, 77], [60, 64, 67]] } }
         ]
       },
       {
-        title: 'Building A Harmonic Minor',
-        body: 'Start with <strong>A Natural Minor</strong> and raise <strong>only degree 7 (G → G♯)</strong>:<br><br>• <strong>A Natural Minor:</strong> A – B – C – D – E – F – <strong>G♮</strong> – A<br>• <strong>A Harmonic Minor:</strong> A – B – C – D – E – F – <strong>G♯</strong> – A<br><br>Formula: <strong>1 – 2 – ♭3 – 4 – 5 – ♭6 – 7</strong>. That single raised G♯ restores the <em>leading tone</em> sitting just one half-step below A.',
-        piano: { startMidi: 57, octaves: 2, highlights: [57, 59, 60, 62, 64, 65, 68, 69], rootMidi: 57 },
-        staff: { midis: [57, 59, 60, 62, 64, 65, 68, 69], stacked: false }
-      },
-      {
-        title: 'The exotic gap between ♭6 and ♮7',
-        body: 'Listen closely to the top half of <strong>A Harmonic Minor</strong>. Raising G to G♯ while leaving F natural opens an unusual <strong>3-semitone gap (an augmented 2nd)</strong> between <strong>F and G♯</strong>. That dramatic leap gives harmonic minor its unforgettable baroque, klezmer, neoclassical, and Middle Eastern shimmer.',
+        title: 'Modern writing: Think in numbers, not letters',
+        body: 'When you learn a progression as <strong>I – iii – IV – ii</strong> instead of “C – Em – F – Dm,” you can transpose it into <em>any</em> key in seconds for a singer’s range without relearning the song’s shape.<br><br><strong>Practice drill:</strong> Pick a major key (try G major: 1 sharp, F♯) and play its <strong>I – IV – V – vi</strong> chords slowly, calling out each Roman numeral aloud as your ear registers its mood.',
         audio: [
-          { label: '♪ A Natural Minor (smooth top)', play: { kind: 'scale', midis: [57, 59, 60, 62, 64, 65, 67, 69] } },
-          { label: '♪ A Harmonic Minor (F → G♯ sparkle)', play: { kind: 'scale', midis: [57, 59, 60, 62, 64, 65, 68, 69] } },
-          { label: '♪ Just the F–G♯ augmented 2nd', play: { kind: 'interval', midis: [65, 68], melodic: true } }
-        ]
-      },
-      {
-        title: 'Harmonic treasures unlocked by ♮7',
-        body: 'Raising G to G♯ supercharges two chords in A minor:<br>• <strong>V7 becomes E7 (E–G♯–B–D)</strong> — a fierce dominant pulling home to Am.<br>• <strong>vii°7 becomes G♯°7 (G♯–B–D–F)</strong> — a dramatic fully diminished chord built straight from the scale!<br><br><strong>Practice drill:</strong> Play <strong>Am → Dm → E7 → Am</strong> and savor how firmly the G♯ snaps upward into A.',
-        audio: [
-          { label: '♪ Am → Dm → E7 → Am', play: { kind: 'progression', chords: [[57, 60, 64], [50, 53, 57], [52, 56, 59, 62], [57, 60, 64]] } }
+          { label: '♪ I → iii → IV → ii → I (dreamy indie)', play: { kind: 'progression', chords: [[60, 64, 67], [64, 67, 71], [65, 69, 72], [62, 65, 69], [60, 64, 67]] } }
         ],
-        tip: '<strong>Common trap:</strong> Harmonic minor is <em>not</em> a different key signature! A minor still has zero sharps or flats at the clef; you write the <strong>G♯</strong> as an accidental whenever you want V7, E major, or G♯°7.'
+        tip: '<strong>One-second shortcut:</strong> Memorize the shape <strong>Maj–min–min–Maj–Maj–min–dim</strong>. It never changes — not in C, not in G, not in E♭ major.'
       },
       {
-        title: 'Check 1: Purpose of Harmonic Minor',
+        title: 'Check 1: Identify the quality in a major key',
         quiz: {
-          prompt: 'Why did composers create the <strong>Harmonic Minor</strong> scale?',
+          prompt: 'In any major key, which three scale degrees naturally produce <strong>minor</strong> triads?',
           options: [
-            'To remove every sharp and flat from minor keys',
-            'To create a half-step leading tone for a strong V7 → i resolution',
-            'To make the minor scale sound like major pentatonic',
-            'To lower the 5th degree like Locrian'
+            'I, IV, and V',
+            'ii, iii, and vi',
+            'ii, V, and vii°',
+            'iii, IV, and vi'
           ],
           answer: 1,
-          explain: 'Raising degree 7 turns the gentle minor v chord into a dominant V7 chord with a magnetic leading tone.'
+          explain: 'Every major key follows I – ii – iii – IV – V – vi – vii°: degrees ii, iii, and vi are always minor.'
         }
       },
       {
-        title: 'Check 2: The distinctive melodic leap',
-        quiz: {
-          prompt: 'In <strong>A Harmonic Minor</strong>, which wide interval appears between <strong>F (♭6)</strong> and <strong>G♯ (♮7)</strong>?',
-          options: [
-            'Minor 2nd (1 semitone)',
-            'Major 2nd (2 semitones)',
-            'Augmented 2nd (3 semitones)',
-            'Perfect 4th (5 semitones)'
-          ],
-          answer: 2,
-          explain: 'Keeping F natural while raising G to G♯ creates a 3-semitone augmented 2nd — the signature exotic color of harmonic minor.'
+        title: 'Check 2: Build the edgy vii° chord',
+        pianoQuiz: {
+          prompt: 'Tap the 3 keys of <strong>B° (vii° in C major)</strong>: B – D – F.',
+          target: [71, 74, 77],
+          preferFlats: true,
+          explain: 'Built on the 7th degree of C major using only white keys, B–D–F creates a tight diminished triad that pulls straight up to C.'
         }
       }
     ]
   },
 
-  'rm-melodic-min': {
-    duration: '5 min',
+  'rm-diatonic-min': {
+    duration: '6 min',
     slides: [
       {
-        title: 'Smooth, sleek, and secretly one note from Major',
-        body: 'As dramatic as harmonic minor is, classical singers found that 3-semitone leap (F→G♯) awkward to sing smoothly. So they simply raised the <strong>6th degree too</strong> on the way up! The result is <strong>Melodic Minor</strong> — sleek, cinematic, and so close to Major that it feels like minor wearing a tailored tuxedo.',
+        title: 'The darker chord box behind rock & indie',
+        body: 'Flip the same seven white keys so <strong>A</strong> is home base instead of C, and the entire atmosphere drops into dusk. You just stepped into <strong>A natural minor</strong> — the moody chord palette driving alt-rock, post-punk, heavy metal, lo-fi beats, and bittersweet indie ballads.',
         audio: [
-          { label: '♪ C Melodic Minor (ascending)', play: { kind: 'scale', midis: [60, 62, 63, 65, 67, 69, 71, 72] } },
-          { label: '♪ Compare: C Harmonic Minor', play: { kind: 'scale', midis: [60, 62, 63, 65, 67, 68, 71, 72] } }
+          { label: '♪ All 7 diatonic chords in A minor', play: { kind: 'progression', chords: [[57, 60, 64], [59, 62, 65], [60, 64, 67], [62, 65, 69], [64, 67, 71], [65, 69, 72], [67, 71, 74]] } }
         ]
       },
       {
-        title: 'The easiest formula to remember',
-        body: 'Look at <strong>C Melodic Minor</strong> compared to <strong>C Major</strong>:<br><br>• <strong>C Major:</strong> C – D – <strong>E♮</strong> – F – G – A – B – C<br>• <strong>C Melodic Minor:</strong> C – D – <strong>E♭</strong> – F – G – A – B – C<br><br>Formula: <strong>1 – 2 – ♭3 – 4 – 5 – 6 – 7</strong>. Literally a Major scale with <em>just one lowered note</em>: the minor 3rd!',
-        piano: { startMidi: 60, octaves: 2, highlights: [60, 62, 63, 65, 67, 69, 71, 72], rootMidi: 60, preferFlats: true }
-      },
-      {
-        title: 'Classical vs. Jazz: two traditions',
-        body: 'Listen to how classical and modern jazz musicians treat the exact same scale:<br>• <strong>Classical:</strong> raises 6 and 7 while climbing <em>up</em> toward home, then relaxes back down into <strong>Natural Minor</strong> (♭7, ♭6) when descending.<br>• <strong>Jazz &amp; modern scoring:</strong> uses the ascending shape (<strong>1–2–♭3–4–5–6–7</strong>) both up <em>and</em> down — often called the <strong>jazz minor scale</strong>.',
+        title: 'The minor palette: i ii° ♭III iv v ♭VI ♭VII',
+        body: 'Relative to a major key built on the same root, natural minor flattens degrees 3, 6, and 7 — which explains the flats in the numerals:<br><strong>i (min) · ii° (dim) · ♭III (Maj) · iv (min) · v (min) · ♭VI (Maj) · ♭VII (Maj)</strong><br><br>In A minor (all white keys): <strong>Am · B° · C · Dm · Em · F · G</strong>.',
+        piano: { startMidi: 57, octaves: 2, highlights: [57, 60, 64, 65, 67, 69, 71, 72, 74], rootMidi: 57, preferFlats: true },
         audio: [
-          { label: '♪ Classical ascending (A♮, B♮)', play: { kind: 'scale', midis: [60, 62, 63, 65, 67, 69, 71, 72] } },
-          { label: '♪ Classical descending (B♭, A♭)', play: { kind: 'scale', midis: [72, 70, 68, 67, 65, 63, 62, 60] } },
-          { label: '♪ Cm(maj7) tonic color', play: { kind: 'chord', midis: [60, 63, 67, 71] } }
+          { label: '♪ i → ♭VI → ♭VII → i (anthemic minor)', play: { kind: 'progression', chords: [[57, 60, 64], [65, 69, 72], [67, 71, 74], [57, 60, 64]] } }
         ]
       },
       {
-        title: 'Why jazz players adore melodic minor',
-        body: 'Think of the jazz minor scale as a master key to modern harmony. Play C melodic minor over a <strong>Cm(maj7)</strong> chord for instant James Bond intrigue. Start the exact same notes on other degrees and you unlock powerhouse improvisation scales like <strong>Lydian Dominant</strong> (from degree 4) and the fiery <strong>Altered scale</strong> (from degree 7).<br><br><strong>Practice drill:</strong> Play a C Major scale, then change only E → E♭. Listen to how that single key flips the entire emotional universe.',
-        tip: '<strong>Quick memory trick:</strong> Three minor scales, three clear jobs — <strong>Natural</strong> for pure modal color, <strong>Harmonic</strong> for strong V7→i chords, and <strong>Melodic</strong> for sleek lines and modern jazz harmony.'
-      },
-      {
-        title: 'Check 1: One-note difference from Major',
-        quiz: {
-          prompt: 'How does ascending <strong>Melodic Minor</strong> differ from a <strong>Major scale</strong> on the same root?',
-          options: [
-            'It lowers the 3rd only (♭3)',
-            'It lowers degrees 3, 6, and 7',
-            'It raises the 4th (♯4)',
-            'It lowers the 2nd (♭2)'
-          ],
-          answer: 0,
-          explain: '1–2–♭3–4–5–6–7 shares six of its seven notes with Major — only the minor 3rd (♭3) makes it minor.'
-        }
-      },
-      {
-        title: 'Check 2: Classical vs. jazz usage',
-        quiz: {
-          prompt: 'How do <strong>jazz musicians</strong> typically treat the melodic minor scale differently from classical composers?',
-          options: [
-            'They omit the 5th degree entirely',
-            'They keep the raised 6th and 7th both ascending and descending',
-            'They always lower the 2nd degree on the way up',
-            'They only play it over major triads'
-          ],
-          answer: 1,
-          explain: 'Classical tradition descends as natural minor; jazz keeps the sleek 1–2–♭3–4–5–6–7 (“jazz minor”) shape in both directions.'
-        }
-      }
-    ]
-  },
-
-  'rm-authentic': {
-    duration: '5 min',
-    slides: [
-      {
-        title: 'The musical period at the end of a sentence',
-        body: 'In speech, your voice drops clearly at the end of a sentence so listeners know the thought is complete. In music, that punctuation mark is called a <strong>cadence</strong>. The strongest, most unmistakable period in Western harmony is the <strong>Authentic Cadence: V → I</strong> (or <strong>V7 → I</strong>).',
+        title: 'A/B Ear Contrast: Natural v vs. Raised V',
+        body: 'In natural minor, the 5 chord is <strong>minor (v)</strong> — moody, cool, and hazy (think post-punk or ambient rock). Borrow the raised leading tone from harmonic minor to turn it <strong>major (V)</strong>, and suddenly it grabs your collar with sharp, dramatic urgency.',
         audio: [
-          { label: '♪ G → C (V → I triad cadence)', play: { kind: 'progression', chords: [[55, 59, 62], [60, 64, 67]] } },
-          { label: '♪ G7 → C (V7 → I with tritone pull)', play: { kind: 'progression', chords: [[55, 59, 62, 65], [60, 64, 67]] } }
+          { label: '♪ Cool & hazy: Am → Em → Am (i → v → i)', play: { kind: 'progression', chords: [[57, 60, 64], [64, 67, 71], [57, 60, 64]] } },
+          { label: '♪ Sharp & dramatic: Am → E → Am (i → V → i)', play: { kind: 'progression', chords: [[57, 60, 64], [64, 68, 71], [57, 60, 64]] } },
+          { label: '♪ Classic rock lift: Am → F → G (i → ♭VI → ♭VII)', play: { kind: 'progression', chords: [[57, 60, 64], [65, 69, 72], [67, 71, 74]] } }
         ]
       },
       {
-        title: 'Why V → I feels so final',
-        body: 'Three forces team up at once when <strong>G7</strong> resolves to <strong>C</strong>:<br>• <strong>Root motion:</strong> The bass drops a strong 5th (or climbs a 4th) from <strong>G</strong> to <strong>C</strong>.<br>• <strong>Leading tone:</strong> <strong>B</strong> glides up one half-step to <strong>C</strong>.<br>• <strong>Chordal 7th:</strong> <strong>F</strong> relaxes down one half-step to <strong>E</strong>.<br><br>Together, they convert maximum harmonic tension into complete stillness.',
-        staff: { midis: [55, 59, 62, 65], stacked: true },
-        piano: { startMidi: 55, octaves: 2, highlights: [60, 64, 67], rootMidi: 60 }
-      },
-      {
-        title: 'PAC vs. IAC: two flavors of closure',
-        body: 'Not every V → I ending carries the exact same finality:<br>• <strong>Perfect Authentic Cadence (PAC):</strong> Both V and I are in <em>root position</em>, and the melody ends cleanly on the <strong>tonic note (C)</strong> on top. Maximum “The End!”<br>• <strong>Imperfect Authentic Cadence (IAC):</strong> Either a chord is inverted, or the melody stops on the 3rd (E) or 5th (G) — still clearly finished, just slightly softer.',
+        title: 'Modern writing: Power of the ♭VI and ♭VII',
+        body: 'Notice why minor-key rock and indie sound so huge: both <strong>♭VI</strong> and <strong>♭VII</strong> are <em>major</em> chords climbing a whole step at a time straight back into <strong>i</strong>. You can build an entire stadium chorus on just <strong>i → ♭VI → ♭VII</strong>.<br><br><strong>Practice drill:</strong> Play <strong>Am → F → G → Am</strong> with a steady bass pulse. Then try starting on <strong>Dm</strong> (or <strong>Em</strong>) — notice the eerie, brooding drift when you avoid ♭III (C) completely.',
         audio: [
-          { label: '♪ PAC (C on top — total closure)', play: { kind: 'progression', chords: [[55, 59, 62, 65], [48, 60, 64, 72]] } },
-          { label: '♪ IAC (E on top — gentler finish)', play: { kind: 'progression', chords: [[55, 59, 62, 65], [60, 64, 67, 76]] } }
-        ]
-      },
-      {
-        title: 'Setting it up: ii → V → I',
-        body: 'Great endings rarely slam onto V out of nowhere. Composers love preparing V with a <strong>predominant</strong> chord like <strong>ii (Dm)</strong> or <strong>IV (F)</strong>, creating the golden three-step arc: <strong>Home → Away → Tension → Home</strong> (<strong>C → Dm7 → G7 → C</strong>).<br><br><strong>Practice drill:</strong> Play <strong>Dm7 → G7 → C</strong> in three different keys (C, F, and G major) until your hands feel that drop-a-5th bass motion automatically.',
-        audio: [
-          { label: '♪ ii7 → V7 → I (Dm7 → G7 → C)', play: { kind: 'progression', chords: [[62, 65, 69, 72], [55, 59, 62, 65], [60, 64, 67]] } }
+          { label: '♪ Heavy alt-rock pulse: i → iv → ♭VI → ♭VII', play: { kind: 'progression', chords: [[57, 60, 64], [62, 65, 69], [65, 69, 72], [67, 71, 74]] } }
         ],
-        tip: '<strong>Ear check:</strong> If a song sounds like the curtain just dropped and the audience is ready to applaud, listen to the last two chords — almost certainly a <strong>Perfect Authentic Cadence (V → I)</strong>.'
+        tip: '<strong>Don’t miss the shift:</strong> A minor and C major share the exact same 7 chords — only the gravity center changes. Making <strong>Am (i)</strong> feel like home turns bright pop into nocturnal rock.'
       },
       {
-        title: 'Check 1: Core motion of an Authentic Cadence',
+        title: 'Check 1: Name the climbing rock chords',
         quiz: {
-          prompt: 'Which chord progression defines an <strong>Authentic Cadence</strong>?',
-          options: ['IV → I', 'V → I', 'V → vi', 'I → IV'],
+          prompt: 'In the key of <strong>A minor</strong>, what are the Roman numerals for the classic climbing progression <strong>Am → F → G</strong>?',
+          options: [
+            'I → IV → V',
+            'i → ♭VI → ♭VII',
+            'i → iv → v',
+            'ii → ♭III → iv'
+          ],
           answer: 1,
-          explain: 'Moving from dominant (V or V7) to tonic (I) produces the strongest harmonic closure in tonal music.'
+          explain: 'In A minor, Am is i, F is ♭VI (major), and G is ♭VII (major). Those two major chords marching upward create huge rock/indie lift.'
         }
       },
       {
-        title: 'Check 2: What makes it “Perfect”?',
-        quiz: {
-          prompt: 'Besides using V → I, which condition is required for a <strong>Perfect Authentic Cadence (PAC)</strong>?',
-          options: [
-            'The progression must end on a minor chord',
-            'Both chords are in root position and the highest voice ends on the tonic (1)',
-            'The melody must jump down an octave onto the 5th',
-            'A sus4 chord must replace V'
-          ],
-          answer: 1,
-          explain: 'A PAC demands root-position V and I chords plus the tonic note in the soprano (top) voice for absolute finality.'
+        title: 'Check 2: Build the natural v chord in A minor',
+        pianoQuiz: {
+          prompt: 'Tap the 3 keys of <strong>Em (the natural v chord in A minor)</strong>: E – G – B.',
+          target: [64, 67, 71],
+          preferFlats: true,
+          explain: 'Using only the natural notes of A minor gives E–G–B (a minor triad, v). Raising G to G♯ turns it into the sharper harmonic-minor V.'
         }
       }
     ]
   },
 
-  'rm-plagal': {
-    duration: '4 min',
-    slides: [
-      {
-        title: 'The warm exhale: “A–men”',
-        body: 'If the authentic cadence is a crisp exclamation mark or period, the <strong>Plagal Cadence (IV → I)</strong> is a gentle exhale at the end of a prayer. Sung at the close of hymns for centuries as <em>“A–men,”</em> it arrives home without pushing, pulling, or flashing a tritone.',
-        audio: [
-          { label: '♪ F → C (Plagal “Amen”)', play: { kind: 'progression', chords: [[53, 57, 60], [60, 64, 67]] } },
-          { label: '♪ G7 → C (Authentic contrast)', play: { kind: 'progression', chords: [[55, 59, 62, 65], [60, 64, 67]] } }
-        ]
-      },
-      {
-        title: 'Why IV → I feels calm and comforting',
-        body: 'Look at the notes of <strong>F → C</strong>:<br>• <strong>C</strong> stays glued right where it is — a comforting <em>common tone</em> tying both chords together.<br>• <strong>F</strong> drifts gently down a half-step to <strong>E</strong>.<br>• <strong>A</strong> drifts gently down a whole step to <strong>G</strong>.<br><br>No leading tone (B). No tritone (B–F). Just soft downward relaxation.',
-        piano: { startMidi: 53, octaves: 2, highlights: [53, 57, 60], rootMidi: 60 },
-        staff: { midis: [53, 57, 60], stacked: true }
-      },
-      {
-        title: 'Double magic: the Minor Plagal Cadence',
-        body: 'Songwriters from The Beatles to Radiohead discovered a breathtaking twist: make the IV chord <em>minor</em> (<strong>iv → I</strong>, or <strong>Fm → C</strong>). Lowering A to A♭ adds a tender, bittersweet ache right before landing warmly on major C — pure movie-ending heartbreak.',
-        audio: [
-          { label: '♪ Major Plagal: F → C (peaceful)', play: { kind: 'progression', chords: [[53, 57, 60], [60, 64, 67]] } },
-          { label: '♪ Minor Plagal: Fm → C (bittersweet!)', play: { kind: 'progression', chords: [[53, 56, 60], [60, 64, 67]] } },
-          { label: '♪ Classic tag: G7 → C → F → C', play: { kind: 'progression', chords: [[55, 59, 62, 65], [60, 64, 67], [53, 57, 60], [60, 64, 67]] } }
-        ]
-      },
-      {
-        title: 'In pop, gospel, and songwriting',
-        body: 'Many songs follow a strong <strong>V → I</strong> with a soft <strong>IV → I</strong> “tag” to linger in the warmth a little longer. In gospel, folk, and indie ballads, <strong>IV → I</strong> often carries entire verses with zero dominant chords at all.<br><br><strong>Practice drill:</strong> Play <strong>C → F → Fm → C</strong> slowly and listen to the top note glide chromatically: <strong>G → A → A♭ → G</strong>.',
-        audio: [
-          { label: '♪ C → F → Fm → C (voice-leading gem)', play: { kind: 'progression', chords: [[60, 64, 67], [53, 57, 60], [53, 56, 60], [60, 64, 67]] } }
-        ],
-        tip: '<strong>Ear check:</strong> If a cadence feels cozy and resolved with zero sharp tension before it — like humming “A-men” — you are hearing <strong>IV → I</strong>, not V → I.'
-      },
-      {
-        title: 'Check 1: Identify the Plagal Cadence',
-        quiz: {
-          prompt: 'Which chord movement forms a classic <strong>Plagal (“Amen”) cadence</strong>?',
-          options: ['IV → I', 'ii → V', 'V → vi', 'iii → I'],
-          answer: 0,
-          explain: 'IV → I resolves gently without a dominant tritone, anchored by the shared tonic note.'
-        }
-      },
-      {
-        title: 'Check 2: Emotional color of iv → I',
-        quiz: {
-          prompt: 'In the key of <strong>C major</strong>, what happens when you play a <strong>minor plagal cadence (Fm → C)</strong>?',
-          options: [
-            'It turns the ending into a dominant 7th cliffhanger',
-            'The lowered A♭ adds a poignant, bittersweet pull down to G',
-            'It removes the shared note C',
-            'It modulates permanently to A minor'
-          ],
-          answer: 1,
-          explain: 'Lowering the 3rd of IV (A → A♭) creates a tender half-step drop into G, giving the resolution aching beauty.'
-        }
-      }
-    ]
-  },
-
-  'rm-deceptive': {
+  'rm-chord-function': {
     duration: '5 min',
     slides: [
       {
-        title: 'The plot twist cadence',
-        body: 'Great storytelling knows how to build expectation — and then playfully dodge it. When a composer sets up <strong>G7</strong>, every fiber of your musical memory expects <strong>C major</strong>. Instead, the music sidesteps to <strong>A minor (vi)</strong>. Your brain catches its breath and smiles: <em>“Wait — we’re not done yet!”</em> That twist is the <strong>Deceptive Cadence (V → vi)</strong>.',
+        title: 'Why some progressions feel like a story',
+        body: 'Random chords wander; great progressions <em>travel</em>. Every chord inside a key plays one of three emotional roles: <strong>Home</strong> (settled), <strong>Lift</strong> (stepping away to explore), or <strong>Pull</strong> (leaning forward, desperate to land back home). Once your ear hears those three magnets, you stop guessing chord changes.',
         audio: [
-          { label: '♪ Expected: G7 → C', play: { kind: 'progression', chords: [[55, 59, 62, 65], [60, 64, 67]] } },
-          { label: '♪ Deceptive twist: G7 → Am', play: { kind: 'progression', chords: [[55, 59, 62, 65], [57, 60, 64]] } }
+          { label: '♪ Home → Lift → Pull → Home (C → F → G → C)', play: { kind: 'progression', chords: [[60, 64, 67], [65, 69, 72], [67, 71, 74], [60, 64, 67]] } }
         ]
       },
       {
-        title: 'Why vi fools your ear so effortlessly',
-        body: 'A random chord like F♯ major after G7 would sound jarring. <strong>A minor (vi)</strong> works like magic because it shares <strong>two out of three notes</strong> with C major:<br>• <strong>C major (I):</strong> <strong>C – E</strong> – G<br>• <strong>A minor (vi):</strong> A – <strong>C – E</strong><br><br>The tritone inside G7 still resolves smoothly! <strong>B</strong> still rises a half-step to <strong>C</strong>, and <strong>F</strong> still falls a half-step to <strong>E</strong> — only the bass sneaks <em>up</em> to <strong>A</strong> instead of landing on C.',
-        piano: { startMidi: 55, octaves: 2, highlights: [57, 60, 64], rootMidi: 57 }
-      },
-      {
-        title: 'Hear the emotional pivot: bright vs. bittersweet',
-        body: 'Listen to a longer phrase that teases closure, dodges to <strong>vi</strong>, and then tries again to reach home. Notice how the deceptive cadence instantly buys extra emotional mileage — turning a simple 4-bar idea into an 8-bar journey.',
+        title: 'The three families: Tonic, Subdominant, Dominant',
+        body: 'All seven diatonic chords group into just three functional teams:<br>• <strong>Tonic (Home): I, vi, iii</strong> — stable, resting, grounded.<br>• <strong>Subdominant (Lift / Away): IV, ii</strong> — opens the road forward, builds gentle anticipation.<br>• <strong>Dominant (Pull): V, vii°</strong> — carries the tight leading tone (B in C major) that yanks straight back to C.',
+        piano: { startMidi: 60, octaves: 1, highlights: [60, 65, 67], rootMidi: 60 },
         audio: [
-          { label: '♪ Full phrase: C → F → G7 → Am (twist!)', play: { kind: 'progression', chords: [[60, 64, 67], [53, 57, 60], [55, 59, 62, 65], [57, 60, 64]] } },
-          { label: '♪ True ending: F → G7 → C (home)', play: { kind: 'progression', chords: [[53, 57, 60], [55, 59, 62, 65], [60, 64, 67]] } }
+          { label: '♪ Tonic (I): C — resting', play: { kind: 'chord', midis: [60, 64, 67] } },
+          { label: '♪ Subdominant (IV): F — lifting away', play: { kind: 'chord', midis: [65, 69, 72] } },
+          { label: '♪ Dominant (V): G — pulling home', play: { kind: 'chord', midis: [67, 71, 74] } }
         ]
       },
       {
-        title: 'Where songwriters hide deceptive cadences',
-        body: 'Deceptive cadences shine right before a <strong>bridge</strong>, a <strong>guitar solo</strong>, or a final emotional chorus repeat — anywhere you want to keep listeners leaning forward instead of packing up their coats.<br><br><strong>Practice drill:</strong> Play the end of a pop chorus — <strong>F → G → Am</strong> instead of <strong>F → G → C</strong>. Sing the final word on <strong>C</strong> above both chords and feel how the meaning of the lyric changes instantly.',
-        tip: '<strong>Beyond vi:</strong> While <strong>V → vi</strong> is the classic deceptive cadence, modern composers also dodge to <strong>IV (G7 → F)</strong> or the dramatic borrowed <strong>♭VI (G7 → A♭)</strong> for huge cinematic plot twists.'
+        title: 'A/B Ear Contrast: Authentic vs. Plagal landing',
+        body: 'Compare the two most famous ways to come home:<br>• <strong>Authentic cadence (V → I):</strong> crisp, bold, unmistakable punch — the leading tone climbs a half-step right into home.<br>• <strong>Plagal cadence (IV → I):</strong> warm, nostalgic, gentle exhale — the famous “amen” sigh beloved in indie, shoegaze, and folk.',
+        audio: [
+          { label: '♪ Authentic (V → I): G → C (bold snap)', play: { kind: 'progression', chords: [[67, 71, 74], [60, 64, 67]] } },
+          { label: '♪ Plagal (IV → I): F → C (warm sigh)', play: { kind: 'progression', chords: [[65, 69, 72], [60, 64, 67]] } },
+          { label: '♪ Half cadence (ends on V): C → F → G', play: { kind: 'progression', chords: [[60, 64, 67], [65, 69, 72], [67, 71, 74]] } }
+        ]
       },
       {
-        title: 'Check 1: Name the surprise chord',
+        title: 'Modern writing: Delay the landing',
+        body: 'Pop and indie verses often avoid <strong>V → I</strong> on purpose — looping <strong>I → IV</strong> (plagal sway) or ending a pre-chorus on <strong>V</strong> (a <em>half cadence</em>) so the chorus explodes when it finally lands on <strong>I</strong>.<br><br><strong>Practice drill:</strong> Play a 4-chord loop using one chord from each team: <strong>vi → ii → V → I</strong> (Am → Dm → G → C). Notice how effortlessly it turns around even when you swap <strong>I</strong> for its Tonic cousin <strong>vi</strong>.',
+        audio: [
+          { label: '♪ vi → ii → V → I (effortless loop)', play: { kind: 'progression', chords: [[57, 60, 64], [62, 65, 69], [67, 71, 74], [60, 64, 67]] } }
+        ],
+        tip: '<strong>Quick substitution:</strong> Anytime a loop feels stale, swap <strong>I</strong> for <strong>vi</strong> (both Tonic) or swap <strong>IV</strong> for <strong>ii</strong> (both Subdominant). Same function, fresher shade.'
+      },
+      {
+        title: 'Check 1: Name the warm “sigh” landing',
         quiz: {
-          prompt: 'In a classic deceptive cadence in <strong>C major</strong>, <strong>G7 (V7)</strong> sidesteps to which unexpected chord?',
-          options: ['F Major (IV)', 'A minor (vi)', 'D minor (ii)', 'C Major (I)'],
+          prompt: 'Which progression is the warm, nostalgic <strong>plagal cadence</strong> that avoids the sharp pull of the leading tone?',
+          options: [
+            'V → I (G → C)',
+            'IV → I (F → C)',
+            'I → V (C → G)',
+            'ii → V (Dm → G)'
+          ],
           answer: 1,
-          explain: 'V → vi replaces the expected tonic (C) with the relative minor (Am), keeping the phrase alive with bittersweet energy.'
+          explain: 'IV → I is the plagal cadence — softer and more reflective than V → I, making it a staple of indie, dream-pop, and folk endings.'
         }
       },
       {
-        title: 'Check 2: Why the twist sounds smooth',
-        quiz: {
-          prompt: 'Why does <strong>A minor (vi)</strong> act as such a convincing substitute for <strong>C major (I)</strong> after G7?',
-          options: [
-            'It contains a tritone',
-            'It shares two notes with C major (C and E), letting the tritone resolve properly',
-            'It is built on the exact same root note C',
-            'It removes all minor 3rds'
-          ],
-          answer: 1,
-          explain: 'Because Am (A–C–E) shares C and E with C major, B→C and F→E still resolve normally while the bass steps up to A.'
+        title: 'Check 2: Build the Dominant pull in C',
+        pianoQuiz: {
+          prompt: 'Tap the 3 keys of the <strong>Dominant (V) chord in C major</strong> that pulls straight home to C.',
+          target: [67, 71, 74],
+          explain: 'G major (G–B–D) is V in C major. Its 3rd (B) sits a single half-step below C, creating the magnetic pull home.'
         }
       }
     ]
@@ -846,184 +331,629 @@ export const LESSONS_L2 = {
     duration: '5 min',
     slides: [
       {
-        title: 'Four chords that built modern pop',
-        body: 'There is a reason <strong>I – V – vi – IV</strong> shows up in everything from <em>Let It Be</em> and <em>With or Without You</em> to <em>Someone Like You</em> and <em>Take On Me</em>. It isn’t laziness — it’s remarkably balanced storytelling. Every single chord plays a clear emotional role in a single seamless loop.',
+        title: 'Four chords, a thousand completely different moods',
+        body: 'The exact same four chords can sound triumphant, nostalgic, or heartbreaking — purely depending on <strong>which chord you start on</strong>. Shifting the starting point rotates where the ear hears “home,” turning one familiar loop into a totally different emotional genre.',
         audio: [
-          { label: '♪ C → G → Am → F (I–V–vi–IV)', play: { kind: 'progression', chords: [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]] } }
+          { label: '♪ Pop lift: I–V–vi–IV (C–G–Am–F)', play: { kind: 'progression', chords: [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]] } },
+          { label: '♪ Dark rotation: vi–IV–I–V (Am–F–C–G)', play: { kind: 'progression', chords: [[57, 60, 64], [53, 57, 60], [60, 64, 67], [55, 59, 62]] } }
         ]
       },
       {
-        title: 'How the progression works inside',
-        body: 'In <strong>C major</strong>, the four chords are:<br>• <strong>I (C):</strong> Home base — bright, grounded, optimistic.<br>• <strong>V (G):</strong> Lift &amp; momentum — steps away from home.<br>• <strong>vi (Am):</strong> Heart — a bittersweet <em>deceptive</em> turn (V → vi!) that deepens the mood.<br>• <strong>IV (F):</strong> Horizon — opens softly and leads gently back to C (<em>plagal</em> return!).<br><br>Notice those two classic cadences hiding inside: <strong>G → Am</strong> (deceptive) and <strong>F → C</strong> (plagal)!',
-        piano: { startMidi: 53, octaves: 2, highlights: [60, 64, 67], rootMidi: 60 }
-      },
-      {
-        title: 'Same four chords, four completely different moods',
-        body: 'Because the loop is circular, simply <strong>starting on a different chord</strong> transforms its emotional gravity:<br>• <strong>I–V–vi–IV (C–G–Am–F):</strong> anthemic, hopeful pop.<br>• <strong>vi–IV–I–V (Am–F–C–G):</strong> yearning, dramatic minor vibe.<br>• <strong>IV–I–V–vi (F–C–G–Am):</strong> floating, nostalgic verse feel.',
+        title: 'The three core rotations',
+        body: 'Take the four powerhouse chords <strong>C, G, Am, F</strong> and rotate the spotlight:<br>• <strong>I – V – vi – IV</strong> (C–G–Am–F): anthemic, bright, triumphant pop.<br>• <strong>vi – IV – I – V</strong> (Am–F–C–G): moody, driving, emotional alt-rock.<br>• <strong>i – ♭VI – ♭III – ♭VII</strong> (Am–F–C–G heard in minor): the exact same four chords re-anchored around A minor!',
+        piano: { startMidi: 53, octaves: 2, highlights: [57, 60, 64, 65, 67, 69, 71, 74], rootMidi: 57, preferFlats: true },
         audio: [
-          { label: '♪ Bright pop: C–G–Am–F (I–V–vi–IV)', play: { kind: 'progression', chords: [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]] } },
-          { label: '♪ Emotional minor: Am–F–C–G (vi–IV–I–V)', play: { kind: 'progression', chords: [[57, 60, 64], [53, 57, 60], [60, 64, 67], [55, 59, 62]] } },
-          { label: '♪ Floating start: F–C–G–Am (IV–I–V–vi)', play: { kind: 'progression', chords: [[53, 57, 60], [60, 64, 67], [55, 59, 62], [57, 60, 64]] } }
+          { label: '♪ i–♭VI–♭III–♭VII (Am–F–C–G)', play: { kind: 'progression', chords: [[57, 60, 64], [53, 57, 60], [60, 64, 67], [55, 59, 62]] } }
         ]
       },
       {
-        title: 'Making it your own',
-        body: 'The chords are only a canvas — <em>rhythm, voicing, and melody</em> make the song unforgettable. Try adding <strong>add9</strong> sparkle, putting the 3rd in the bass (slash chords like <strong>G/B</strong> to walk smoothly C → G/B → Am), or changing the start chord between verse (<strong>vi–IV–I–V</strong>) and chorus (<strong>I–V–vi–IV</strong>).<br><br><strong>Practice drill:</strong> Transpose <strong>I–V–vi–IV</strong> to <strong>G major</strong>: <strong>G → D → Em → C</strong>. Notice how thinking in Roman numerals makes transposing instant.',
-        tip: '<strong>Songwriting secret:</strong> Notice the bass line in <strong>C → G/B → Am → F</strong>: <strong>C – B – A – F</strong> glides downward effortlessly, giving even four simple chords cinematic flow.'
+        title: 'A/B Ear Contrast: Same chords, flipped gravity',
+        body: 'Play these three loops back to back. Every single one uses the <em>exact same chords</em> (C, G, Am, F) — only the order and starting accent change. Notice how your melody instinctively gets brighter on loop 1 and sadder on loops 2 and 3.',
+        audio: [
+          { label: '♪ 1. I–V–vi–IV (bright anthem)', play: { kind: 'progression', chords: [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]] } },
+          { label: '♪ 2. vi–IV–I–V (cinematic ache)', play: { kind: 'progression', chords: [[57, 60, 64], [53, 57, 60], [60, 64, 67], [55, 59, 62]] } },
+          { label: '♪ 3. IV–I–V–vi (never-ending float)', play: { kind: 'progression', chords: [[53, 57, 60], [60, 64, 67], [55, 59, 62], [57, 60, 64]] } }
+        ]
       },
       {
-        title: 'Check 1: Transpose I–V–vi–IV to G major',
+        title: 'Modern writing: Rotate verse into chorus',
+        body: 'One of the smartest songwriting moves costs zero extra chords: run <strong>vi – IV – I – V</strong> (melancholic, restrained) during your verse, then jump straight into <strong>I – V – vi – IV</strong> (wide, explosive) when the chorus hits. Same harmonic DNA, instant emotional lift.<br><br><strong>Practice drill:</strong> Play <strong>Am – F – C – G</strong> for two bars, then drop smoothly onto <strong>C – G – Am – F</strong>. Hum one single melody note across the transition to feel the sky open up.',
+        audio: [
+          { label: '♪ Verse (Am–F–C–G) → Chorus (C–G–Am–F)', play: { kind: 'progression', chords: [[57, 60, 64], [53, 57, 60], [60, 64, 67], [55, 59, 62], [60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]] } }
+        ],
+        tip: '<strong>Shoegaze twist:</strong> Starting the exact same loop on <strong>IV (F)</strong> avoids landing home squarely on bar 1 — creating that endless, weightless dream-pop drift.'
+      },
+      {
+        title: 'Check 1: Identify the rotation trick',
         quiz: {
-          prompt: 'If <strong>I–V–vi–IV</strong> in C major is <strong>C–G–Am–F</strong>, what are the same four chords in the key of <strong>G major</strong>?',
+          prompt: 'If your verse uses <strong>Am → F → C → G</strong> (<code>vi–IV–I–V</code>) and you want the chorus to sound brighter and more anthemic using the <em>exact same chords</em>, which chord should launch the chorus?',
           options: [
-            'G – C – D – Em',
-            'G – D – Em – C',
-            'G – Am – D – C',
-            'Em – C – G – D'
+            'G (V)',
+            'C (I)',
+            'F (IV)',
+            'Dm (ii)'
           ],
           answer: 1,
-          explain: 'In G major: I = G, V = D, vi = Em, IV = C — giving G–D–Em–C.'
+          explain: 'Starting on C (I) shifts the loop to I–V–vi–IV, turning the exact same four chords from brooding minor-leaning tension into open major release.'
         }
       },
       {
-        title: 'Check 2: Rotating the loop',
+        title: 'Check 2: Build the ♭III chord in A minor',
+        pianoQuiz: {
+          prompt: 'In the rock loop <strong>i – ♭VI – ♭III – ♭VII</strong> (key of A minor), tap the 3 keys of the <strong>♭III chord (C major)</strong>.',
+          target: [60, 64, 67],
+          preferFlats: true,
+          explain: '♭III in A minor is C major (C–E–G) — the bright peak in the middle of the looping Am–F–C–G progression.'
+        }
+      }
+    ]
+  },
+
+  'rm-slash': {
+    duration: '5 min',
+    slides: [
+      {
+        title: 'Same chords, silky bass line',
+        body: 'When a chord progression sounds clunky or jumpy, the culprit is usually the <strong>bass note</strong> leaping wildly from root to root. <strong>Slash chords</strong> fix that instantly: they let you keep the exact same chord on top while putting a smoother, step-by-step note underneath — or locking the bass on one hypnotic drone.',
+        audio: [
+          { label: '♪ Pedal bass: C → F/C → G/C → C', play: { kind: 'progression', chords: [[60, 64, 67], [60, 65, 69], [60, 67, 71, 74], [60, 64, 67]] } }
+        ]
+      },
+      {
+        title: 'How to read a slash chord (Top / Bottom)',
+        body: 'Read every slash chord from left to right as <strong>CHORD over BASS</strong>:<br>• <strong>C/E</strong> = a C major triad (C–E–G) with <strong>E</strong> in the bass (first inversion).<br>• <strong>G/B</strong> = a G major triad (G–B–D) with <strong>B</strong> in the bass — connects <strong>C → G/B → Am</strong> with a silky walking bass.<br>• <strong>G/C</strong> = a G major triad (G–B–D) floating over a held <strong>C</strong> pedal note (<strong>C – G – B – D</strong>)!',
+        piano: { startMidi: 60, octaves: 2, highlights: [60, 67, 71, 74], rootMidi: 60 },
+        audio: [
+          { label: '♪ G/C pedal chord (C–G–B–D)', play: { kind: 'chord', midis: [60, 67, 71, 74] } }
+        ]
+      },
+      {
+        title: 'A/B Ear Contrast: Jumpy roots vs. Smooth bass',
+        body: 'Compare the exact same progression played twice. First with plain root-position jumps, then with <strong>G/B</strong> tucked in the middle so the bass glides downward effortlessly: <strong>C → B → A → G → F</strong>.',
+        audio: [
+          { label: '♪ Plain root jumps: C → G → Am → F', play: { kind: 'progression', chords: [[48, 60, 64, 67], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]] } },
+          { label: '♪ Smooth slash line: C → G/B → Am → C/G → F', play: { kind: 'progression', chords: [[48, 60, 64, 67], [47, 59, 62, 67], [45, 60, 64, 69], [43, 60, 64, 67], [41, 60, 65, 69]] } }
+        ]
+      },
+      {
+        title: 'Modern writing: The hypnotic pedal drone',
+        body: 'One of the fastest ways to make a simple progression sound cinematic and dreamy is a <strong>pedal bass</strong>: freeze one bass note (usually 1 or 5) underneath moving chords on top. Playing <strong>C → F/C → G/C → C</strong> creates gorgeous friction against the held C drone.<br><br><strong>Practice drill:</strong> Hold a low <strong>C</strong> with your left-hand pinky while your right hand calmly cycles through <strong>C → F → G → F</strong> triads. Listen to how much wider and more cohesive it feels.',
+        audio: [
+          { label: '♪ C pedal drone: C → F/C → G/C → F/C', play: { kind: 'progression', chords: [[60, 64, 67], [60, 65, 69], [60, 67, 71, 74], [60, 65, 69]] } }
+        ],
+        tip: '<strong>Don’t misread the slash:</strong> <strong>C/E</strong> does <em>not</em> mean “play C and E.” It means play the <em>entire C chord</em> on top with a single <strong>E</strong> underneath as the lowest note.'
+      },
+      {
+        title: 'Check 1: Decode G/B',
         quiz: {
-          prompt: 'How does starting the exact same four chords on <strong>vi (vi–IV–I–V)</strong> change the feel of the song?',
+          prompt: 'In a chord chart showing <strong>C → G/B → Am</strong>, what does the symbol <strong>G/B</strong> tell you to play?',
           options: [
-            'It turns every chord into a diminished 7th',
-            'It shifts the emotional center to the relative minor, feeling moodier and more urgent',
-            'It removes the IV chord completely',
-            'It makes the progression sound identical'
+            'A B major chord with G in the bass',
+            'A G major chord with B as the lowest bass note',
+            'Alternate quickly between G major and B major',
+            'A G chord leaving out the note B'
           ],
           answer: 1,
-          explain: 'Placing the minor vi chord on beat 1 anchors the ear in yearning, minor-leaning energy while keeping the same chords.'
+          explain: 'Left of the slash is the chord (G major: G–B–D); right of the slash is the lowest bass note (B), creating a smooth C → B → A bass walk.'
+        }
+      },
+      {
+        title: 'Check 2: Build the G/C pedal chord',
+        pianoQuiz: {
+          prompt: 'Tap the 4 keys of <strong>G/C</strong> (low C pedal underneath a G major triad: <strong>C – G – B – D</strong>).',
+          target: [60, 67, 71, 74],
+          explain: 'Keeping C (60) pinned below G–B–D (67, 71, 74) creates the unmistakable shimmering pedal-bass rub.'
+        }
+      }
+    ]
+  },
+
+  'rm-syncopation': {
+    duration: '5 min',
+    slides: [
+      {
+        title: 'Steal half a beat and launch the chorus',
+        body: 'Why do two bands playing the exact same four chords feel totally different — one stiff and robotic, the other electric and alive? <strong>Syncopation</strong>. Instead of slapping every chord squarely on beat 1, you nudge the change just half a beat early — onto the <strong>“& of 4”</strong> — so the groove leaps forward into the next bar.',
+        audio: [
+          { label: '♪ Square (hits strictly on 1 & 3)', play: { kind: 'rhythm', pattern: [3, 0, 0, 0, 2, 0, 0, 0], bpm: 110, subdivision: 2 } },
+          { label: '♪ Pushed (“& of 4” anticipation!)', play: { kind: 'rhythm', pattern: [3, 0, 1, 0, 2, 0, 0, 1], bpm: 112, subdivision: 2 } }
+        ]
+      },
+      {
+        title: 'The single mechanic: The “& of 4” push',
+        body: 'Count a 4/4 measure in eighth notes: <strong>1 & 2 & 3 & 4 &</strong>.<br>Normally, a new chord lands right on the strong <strong>1</strong>. With an <strong>anticipation (or push)</strong>, you hit the new chord on the weak <strong>& after 4</strong> — and tie/hold it right across beat 1! Your listener expects beat 1, gets hit a split-second early, and feels an instant surge of forward momentum.',
+        audio: [
+          { label: '♪ Slow push: feel the final “&” spark', play: { kind: 'rhythm', pattern: [3, 0, 0, 0, 2, 0, 0, 1], bpm: 92, subdivision: 2 } },
+          { label: '♪ Full groove with offbeat bounce', play: { kind: 'rhythm', pattern: [3, 0, 1, 0, 2, 0, 0, 1], bpm: 112, subdivision: 2 } }
+        ]
+      },
+      {
+        title: 'A/B Ear Contrast: On-beat vs. Anticipated',
+        body: 'Compare the steady downbeat grid with two classic modern syncopated grooves: the <strong>offbeat push</strong> (hitting the & of 2 and & of 4) and the <strong>chorus launch</strong> (a quiet bar that strikes early on the & of 4). Notice how the silent gap right before the push makes the hit punch twice as hard.',
+        audio: [
+          { label: '♪ Straight on-beat (1 – 2 – 3 – 4)', play: { kind: 'rhythm', pattern: [3, 0, 1, 0, 2, 0, 1, 0], bpm: 110, subdivision: 2 } },
+          { label: '♪ Syncopated push (offbeat & of 4)', play: { kind: 'rhythm', pattern: [3, 0, 1, 0, 2, 0, 0, 1], bpm: 110, subdivision: 2 } },
+          { label: '♪ Double-anticipation drive', play: { kind: 'rhythm', pattern: [3, 0, 0, 1, 0, 0, 0, 1], bpm: 116, subdivision: 2 } }
+        ]
+      },
+      {
+        title: 'Modern writing: Silence creates the snap',
+        body: 'You don’t need busy strumming to sound rhythmic. In indie, funk, and alt-rock, leaving beat <strong>4 empty</strong> and striking the next chord on the <strong>& of 4</strong> turns even a simple two-chord loop into a head-nodding groove.<br><br><strong>Practice drill:</strong> Tap your foot strictly on <strong>1–2–3–4</strong> while clapping on <strong>1, 2, 3, and the “& of 4”</strong> (leaving beat 4 itself silent). Once your foot and hands stay locked, drop your chord changes onto that exact early snap.',
+        audio: [
+          { label: '♪ Tap-along groove (1 · 2 · 3 · _&)', play: { kind: 'rhythm', pattern: [3, 0, 2, 0, 2, 0, 0, 1], bpm: 108, subdivision: 2 } }
+        ],
+        tip: '<strong>Vocal magic:</strong> Start your chorus vocal lyric on the <strong>“& of 4”</strong> right with the pushed chord — it hooks the listener into the chorus half a beat before they expect it.'
+      },
+      {
+        title: 'Check 1: Define anticipation in rhythm',
+        quiz: {
+          prompt: 'What does it mean to “<strong>push</strong>” (anticipate) a chord change on the <strong>“& of 4”</strong>?',
+          options: [
+            'Play the chord twice as slowly on beat 1',
+            'Strike the next bar’s chord half a beat early and hold it across beat 1',
+            'Skip the chord completely for an entire bar',
+            'Switch the time signature from 4/4 to 3/4'
+          ],
+          answer: 1,
+          explain: 'Anticipating on the “& of 4” places the accent on a weak subdivision right before the barline, snapping the groove forward.'
+        }
+      },
+      {
+        title: 'Check 2: Read the syncopated grid',
+        quiz: {
+          prompt: 'In an eighth-note count (<code>1 & 2 & 3 & 4 &</code>), which pattern clearly shows a rest on beat 4 followed by an early push on the <strong>“& of 4”</strong>?',
+          options: [
+            '3 · 0 · 1 · 0 · 2 · 0 · 1 · 0',
+            '3 · 0 · 1 · 0 · 2 · 0 · 0 · 1',
+            '3 · 1 · 1 · 1 · 2 · 1 · 1 · 1',
+            '0 · 0 · 0 · 0 · 3 · 0 · 0 · 0'
+          ],
+          answer: 1,
+          explain: 'The last two slots represent “4” and “&”. A 0 on beat 4 followed by 1 on the “&” creates the unmistakable pushed anticipation.'
+        }
+      }
+    ]
+  },
+
+  /* =========================================================================
+   * PHASE 4 — COLOR, ATMOSPHERE & VOCAL MELODY
+   * ========================================================================= */
+
+  'rm-maj7-min7': {
+    duration: '5 min',
+    slides: [
+      {
+        title: 'A single half-step rub that blooms in reverb',
+        body: 'Plain triads are sturdy primary colors. Add just one more skip on top — the <strong>7th</strong> — and suddenly the chord breathes nostalgia, haze, and depth. On a <strong>Maj7</strong> chord, the top note sits only <em>one half-step</em> below the root — that glassy, dreamy rub under reverb or fuzz is the pure sound of shoegaze and dream-pop.',
+        audio: [
+          { label: '♪ C major triad (direct)', play: { kind: 'chord', midis: [60, 64, 67] } },
+          { label: '♪ Cmaj7 (glassy, dreamy rub)', play: { kind: 'chord', midis: [60, 64, 67, 71] } },
+          { label: '♪ Dm7 (velvet, nocturnal)', play: { kind: 'chord', midis: [62, 65, 69, 72] } }
+        ]
+      },
+      {
+        title: 'The formula: Maj7 vs. min7',
+        body: 'Stack one more 3rd on top of a triad to add the 7th:<br>• <strong>Maj7 = 1 – 3 – 5 – 7</strong> (e.g., <strong>Cmaj7 = C – E – G – B</strong>): major triad + <em>major 7th</em> (1 half-step below the root).<br>• <strong>min7 = 1 – ♭3 – 5 – ♭7</strong> (e.g., <strong>Cm7 = C – E♭ – G – B♭</strong>): minor triad + <em>minor 7th</em> (1 whole step below the root).',
+        piano: { startMidi: 60, octaves: 1, highlights: [60, 64, 67, 71], rootMidi: 60 },
+        audio: [
+          { label: '♪ Just the Maj7 half-step rub (B–C)', play: { kind: 'interval', midis: [71, 72], melodic: false } }
+        ]
+      },
+      {
+        title: 'A/B Ear Contrast: Glassy shimmer vs. Velvet smooth',
+        body: 'Compare <strong>Cmaj7</strong> and <strong>Cm7</strong> built on the same root. Hear how <strong>Cmaj7</strong> glistens with that tight B-to-C shimmer, while lowering both the 3rd (E→E♭) and 7th (B→B♭) rounds <strong>Cm7</strong> into warm, late-night velvet.',
+        piano: { startMidi: 60, octaves: 1, highlights: [60, 63, 67, 70], rootMidi: 60, preferFlats: true },
+        audio: [
+          { label: '♪ Cmaj7 (C–E–G–B: shoegaze glow)', play: { kind: 'chord', midis: [60, 64, 67, 71] } },
+          { label: '♪ Cm7 (C–E♭–G–B♭: velvet smooth)', play: { kind: 'chord', midis: [60, 63, 67, 70] } },
+          { label: '♪ Fmaj7 → Cmaj7 (weightless loop)', play: { kind: 'progression', chords: [[53, 57, 60, 64], [60, 64, 67, 71]] } }
+        ]
+      },
+      {
+        title: 'Modern writing: Drift between two Maj7 chords',
+        body: 'Shoegaze, dream-pop, and lo-fi tracks love parking on just <strong>two Maj7 chords</strong> — like <strong>Cmaj7 ↔ Fmaj7</strong> — letting that half-step rub shimmer softly under chorus, delay, or wall-of-sound fuzz. Mix in <strong>min7</strong> chords (like <strong>Am7</strong> or <strong>Dm7</strong>) whenever you want the air to turn darker and smoother.<br><br><strong>Practice drill:</strong> Play <strong>Cmaj7 → Am7 → Fmaj7 → Dm7</strong> slowly. Notice how every chord shares <em>two or three notes</em> with the chord next to it, letting your fingers glide instead of jump.',
+        audio: [
+          { label: '♪ Cmaj7 → Am7 → Fmaj7 → Dm7', play: { kind: 'progression', chords: [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [62, 65, 69, 72]] } }
+        ],
+        tip: '<strong>Common trap:</strong> A plain “<strong>7</strong>” (like C7) is <em>never</em> a Maj7 — it means a dominant 7th with a <strong>♭7 (B♭)</strong>. Look for “maj7” or “△7” whenever you want that dreamy natural 7th.'
+      },
+      {
+        title: 'Check 1: Build Cmaj7 on the keys',
+        pianoQuiz: {
+          prompt: 'Tap the 4 keys of <strong>Cmaj7 (C – E – G – B)</strong>.',
+          target: [60, 64, 67, 71],
+          explain: 'Cmaj7 stacks the major 7th (B) right on top of a C major triad — just one half-step below the next C.'
+        }
+      },
+      {
+        title: 'Check 2: Identify the dreamy rub',
+        quiz: {
+          prompt: 'Which interval inside a <strong>Cmaj7</strong> chord creates its shimmering, shoegaze-ready atmosphere?',
+          options: [
+            'The root (C) and the 5th (G)',
+            'The major 7th (B) sitting a half-step below the next root (C)',
+            'The flattened 3rd (E♭) and root (C)',
+            'The tritone between E and B♭'
+          ],
+          answer: 1,
+          explain: 'That close half-step rub between the major 7th (B) and the root (C) gives Maj7 chords their iconic nostalgic bloom.'
+        }
+      }
+    ]
+  },
+
+  'rm-add9': {
+    duration: '5 min',
+    slides: [
+      {
+        title: 'Clean indie sparkle in one extra note',
+        body: 'Want that wide, glassy, clean-guitar arpeggio sparkle without adding the drowsy nostalgia of a 7th? Add the <strong>9th</strong> (which is simply the <strong>2nd note</strong> floated up an octave). You keep the full warmth of a major triad, topped with a crystalline silver halo.',
+        audio: [
+          { label: '♪ C major triad (plain)', play: { kind: 'chord', midis: [60, 64, 67] } },
+          { label: '♪ Cadd9 (1–3–5–9: sparkling!)', play: { kind: 'chord', midis: [60, 64, 67, 74] } },
+          { label: '♪ Cadd9 clean arpeggio', play: { kind: 'scale', midis: [60, 64, 67, 74, 67, 64] } }
+        ]
+      },
+      {
+        title: 'The formula: add9 vs. 6th',
+        body: 'Both chords color a basic triad with a single pentatonic glow — zero 7th needed:<br>• <strong>add9 = 1 – 3 – 5 – 9</strong> (e.g., <strong>Cadd9 = C – E – G – D</strong>, with D sitting an octave up).<br>• <strong>6th = 1 – 3 – 5 – 6</strong> (e.g., <strong>C6 = C – E – G – A</strong>): warm, vintage, sunlit nostalgia.',
+        piano: { startMidi: 60, octaves: 2, highlights: [60, 64, 67, 74], rootMidi: 60 },
+        audio: [
+          { label: '♪ Cadd9 (C–E–G–D)', play: { kind: 'chord', midis: [60, 64, 67, 74] } },
+          { label: '♪ C6 (C–E–G–A)', play: { kind: 'chord', midis: [60, 64, 67, 69] } }
+        ]
+      },
+      {
+        title: 'A/B Ear Contrast: add9 vs. sus2 vs. Maj7',
+        body: 'Students mix these three up all the time — hear them side by side on C:<br>• <strong>Csus2</strong> (no 3rd): ambiguous, open wind.<br>• <strong>Cadd9</strong> (keeps the 3rd!): clear emotional warmth plus glossy shimmer on top.<br>• <strong>Cmaj7</strong> (adds natural 7): dreamy, melancholic dusk.',
+        audio: [
+          { label: '♪ Csus2 (1–2–5: open, no 3rd)', play: { kind: 'chord', midis: [60, 62, 67] } },
+          { label: '♪ Cadd9 (1–3–5–9: bright shimmer)', play: { kind: 'chord', midis: [60, 64, 67, 74] } },
+          { label: '♪ Cmaj7 (1–3–5–7: dreamy dusk)', play: { kind: 'chord', midis: [60, 64, 67, 71] } }
+        ]
+      },
+      {
+        title: 'Modern writing: Arpeggiate the top note',
+        body: 'Alt-rock, Midwest emo, and acoustic indie guitarists thrive on <strong>add9</strong> shapes because you can leave one high string ringing across every chord change. That floating 9th binds the entire progression together.<br><br><strong>Practice drill:</strong> Play a <strong>Cadd9 → G → Am7 → Fadd9</strong> arpeggio slowly, letting the high notes sparkle cleanly. Notice how much brighter and more alive it sounds than block triads.',
+        audio: [
+          { label: '♪ Cadd9 → Fadd9 (sparkling duo)', play: { kind: 'progression', chords: [[60, 64, 67, 74], [53, 57, 60, 67]] } }
+        ],
+        tip: '<strong>Quick difference:</strong> If a chord says <strong>Cadd9</strong>, skip the 7th completely. If it says plain <strong>C9</strong>, it sneaks in a bluesy <strong>♭7 (B♭)</strong>!'
+      },
+      {
+        title: 'Check 1: Build Cadd9 on the keys',
+        pianoQuiz: {
+          prompt: 'Tap the 4 keys of <strong>Cadd9 (C – E – G – high D)</strong>.',
+          target: [60, 64, 67, 74],
+          explain: 'Cadd9 pairs a full C major triad (C–E–G) with the 9th (D an octave above) for glossy alt-rock shimmer.'
+        }
+      },
+      {
+        title: 'Check 2: Tell add9 apart from sus2',
+        quiz: {
+          prompt: 'What is the exact difference between <strong>Cadd9</strong> and <strong>Csus2</strong>?',
+          options: [
+            'Cadd9 keeps the 3rd (E); Csus2 drops the 3rd completely',
+            'Cadd9 flattens the 5th; Csus2 raises the 5th',
+            'Csus2 adds a minor 7th (B♭); Cadd9 does not',
+            'They are identical spellings for the same three notes'
+          ],
+          answer: 0,
+          explain: 'Cadd9 (1–3–5–9) keeps the major 3rd alongside the shimmering 9th, whereas Csus2 (1–2–5) removes the 3rd for open neutrality.'
+        }
+      }
+    ]
+  },
+
+  'rm-dom7': {
+    duration: '5 min',
+    slides: [
+      {
+        title: 'The chord with built-in gravity (and a plot twist)',
+        body: 'Play <strong>G7</strong> and pause: it leans forward like a sprinter on the blocks, demanding to fall onto <strong>C</strong>. That pull comes from a secret tense interval hidden inside the chord. But here’s the songwriter’s best trick: once your ear expects home (<strong>I</strong>), you can dodge sideways to <strong>vi</strong> or <strong>♭VI</strong> for an unforgettable emotional twist.',
+        audio: [
+          { label: '♪ G7 (hangs in suspense)', play: { kind: 'chord', midis: [55, 59, 62, 65] } },
+          { label: '♪ G7 → C (expected relief: V7 → I)', play: { kind: 'progression', chords: [[55, 59, 62, 65], [60, 64, 67]] } },
+          { label: '♪ G7 → Am (plot twist: V7 → vi)', play: { kind: 'progression', chords: [[55, 59, 62, 65], [57, 60, 64]] } }
+        ]
+      },
+      {
+        title: 'The secret tritone magnet: 1 – 3 – 5 – ♭7',
+        body: 'A dominant 7th chord combines a <strong>major triad</strong> with a <strong>minor 7th</strong> (<strong>G7 = G – B – D – F</strong>). Look inside at the 3rd (<strong>B</strong>) and the ♭7th (<strong>F</strong>): they sit <strong>6 semitones apart</strong> — a restless <strong>tritone</strong>.<br><br>When <strong>G7</strong> resolves to <strong>C</strong>, those two magnet notes move in opposite half-steps:<br>• <strong>B</strong> pulls <em>up</em> to <strong>C</strong>.<br>• <strong>F</strong> relaxes <em>down</em> to <strong>E</strong>.',
+        piano: { startMidi: 55, octaves: 2, highlights: [55, 59, 62, 65], rootMidi: 55 },
+        audio: [
+          { label: '♪ Just the tritone (B–F)', play: { kind: 'interval', midis: [59, 65], melodic: false } },
+          { label: '♪ Tritone snaps inward to C–E', play: { kind: 'progression', chords: [[59, 65], [60, 64]] } }
+        ]
+      },
+      {
+        title: 'A/B Ear Contrast: Expected vs. Deceptive twist',
+        body: 'Listen to how radically the ending changes when you hold the exact same <strong>G7</strong> chord and redirect the landing:<br>• <strong>V7 → I (G7 → C):</strong> full resolution, curtain drops.<br>• <strong>V7 → vi (G7 → Am):</strong> classic <em>deceptive cadence</em> — bittersweet surprise.<br>• <strong>V7 → ♭VI (G7 → A♭):</strong> widescreen, cinematic shockwave!',
+        audio: [
+          { label: '♪ V7 → I (G7 → C: resolved)', play: { kind: 'progression', chords: [[55, 59, 62, 65], [60, 64, 67]] } },
+          { label: '♪ V7 → vi (G7 → Am: bittersweet)', play: { kind: 'progression', chords: [[55, 59, 62, 65], [57, 60, 64]] } },
+          { label: '♪ V7 → ♭VI (G7 → A♭: huge twist)', play: { kind: 'progression', chords: [[55, 59, 62, 65], [56, 60, 63]] } }
+        ]
+      },
+      {
+        title: 'Modern writing: Keep the tension rolling',
+        body: 'Use a deceptive twist (<strong>V7 → vi</strong>) right at the end of a verse to stop the song from feeling finished too early — it gives you an extra bar to launch higher into the chorus. Blues, garage rock, and punk also use dominant 7ths everywhere (<strong>C7, F7, G7</strong>) for raw, gritty attitude.<br><br><strong>Practice drill:</strong> Play just <strong>B and F</strong> in your right hand, then resolve them to <strong>C and E</strong> over a <strong>G → C</strong> bass — and next time keep the C and E while stepping the bass up to <strong>A</strong> for <strong>Am</strong>!',
+        audio: [
+          { label: '♪ C → F → G7 → Am (keep the song breathing)', play: { kind: 'progression', chords: [[60, 64, 67], [53, 57, 60], [55, 59, 62, 65], [57, 60, 64]] } }
+        ],
+        tip: '<strong>Spelling reminder:</strong> Build a dominant 7th by lowering the major 7th by one half-step — so <strong>C7</strong> is <strong>C–E–G–B♭</strong> and <strong>F7</strong> is <strong>F–A–C–E♭</strong>.'
+      },
+      {
+        title: 'Check 1: Build G7 on the keys',
+        pianoQuiz: {
+          prompt: 'Tap the 4 keys of <strong>G7 (G – B – D – F)</strong>.',
+          target: [55, 59, 62, 65],
+          explain: 'G major triad (G–B–D) plus the minor 7th (F). Inside sits the magnetic B–F tritone.'
+        }
+      },
+      {
+        title: 'Check 2: Hear the deceptive dodge',
+        quiz: {
+          prompt: 'In the key of C major, you play <strong>G7 (V7)</strong> to build massive expectation for C — but you dodge to <strong>Am (vi)</strong> instead. What is this move called?',
+          options: [
+            'Plagal cadence',
+            'Deceptive cadence',
+            'Pedal bass drone',
+            'Open power chord'
+          ],
+          answer: 1,
+          explain: 'Resolving V7 → vi (or V7 → ♭VI) instead of home (I) is a deceptive cadence — a classic tool for emotional plot twists.'
+        }
+      }
+    ]
+  },
+
+  'rm-dim-pass': {
+    duration: '5 min',
+    slides: [
+      {
+        title: 'Creeping chromatic glue between chords',
+        body: 'Picture a staircase step tucked directly in the crack between <strong>C</strong> and <strong>Dm</strong>. Play a plain C chord, slip a gritty <strong>C♯°7</strong> chord into that half-step crack, and slide effortlessly into <strong>Dm7</strong>. That creepy, suspenseful bridge is a <strong>diminished passing chord</strong> — pure velvet tension.',
+        audio: [
+          { label: '♪ Plain step: C → Dm7', play: { kind: 'progression', chords: [[60, 64, 67], [62, 65, 69, 72]] } },
+          { label: '♪ With chromatic bridge: C → C♯°7 → Dm7', play: { kind: 'progression', chords: [[60, 64, 67], [61, 64, 67, 70], [62, 65, 69, 72]] } }
+        ]
+      },
+      {
+        title: 'The formula: 1 – ♭3 – ♭5 (symmetric stacks)',
+        body: 'A diminished triad squeezes <em>both</em> the 3rd and the 5th down into back-to-back minor 3rds (3 + 3 semitones):<br>• <strong>Diminished triad (°): 1 – ♭3 – ♭5</strong> (e.g., <strong>B° = B – D – F</strong>).<br>• <strong>Diminished 7th (°7): 1 – ♭3 – ♭5 – 𝄫7</strong> (all minor 3rds: <strong>3 + 3 + 3</strong>!).<br>For <strong>C♯°7</strong>, that gives <strong>C♯ – E – G – B♭</strong> — notice every note climbs cleanly toward Dm7.',
+        piano: { startMidi: 60, octaves: 1, highlights: [61, 64, 67, 70], rootMidi: 61, preferFlats: true },
+        audio: [
+          { label: '♪ C♯°7 stacked (C♯–E–G–B♭)', play: { kind: 'chord', midis: [61, 64, 67, 70] } }
+        ]
+      },
+      {
+        title: 'A/B Ear Contrast: Triad vs. Full °7 crunch',
+        body: 'Because a °7 chord is made entirely of equal minor 3rds (3+3+3+3 splits the 12-note octave symmetrically), it has no clear home of its own — which is why it sounds eerie, shadowy, and magnetically unstable right before resolving up a half-step.',
+        audio: [
+          { label: '♪ B° triad (B–D–F: tight)', play: { kind: 'chord', midis: [59, 62, 65] } },
+          { label: '♪ C♯°7 (C♯–E–G–B♭: full noir suspense)', play: { kind: 'chord', midis: [61, 64, 67, 70] } },
+          { label: '♪ Classic turnaround: C → C♯°7 → Dm7 → G7 → C', play: { kind: 'progression', chords: [[60, 64, 67], [61, 64, 67, 70], [62, 65, 69, 72], [55, 59, 62, 65], [60, 64, 67]] } }
+        ]
+      },
+      {
+        title: 'Modern writing: Fill any whole-step gap',
+        body: 'Whenever your progression steps a whole step between two chords — like <strong>C → Dm</strong>, <strong>Dm → Em</strong>, or <strong>F → G</strong> — you can slide a <strong>°7 passing chord</strong> on the black key directly in between. It adds instant dark-indie, jazz-rock, or post-punk drama without rewriting your melody.<br><br><strong>Practice drill:</strong> Play <strong>C → C♯°7 → Dm7</strong> slowly and watch your bass finger creep straight up: <strong>C → C♯ → D</strong>.',
+        audio: [
+          { label: '♪ Rising spine: C → C♯°7 → Dm7 → D♯°7 → Em7', play: { kind: 'progression', chords: [[60, 64, 67], [61, 64, 67, 70], [62, 65, 69, 72], [63, 66, 69, 72], [64, 67, 71, 74]] } }
+        ],
+        tip: '<strong>Tiny shortcut:</strong> A °7 chord is just stacked minor 3rds (skip 2 keys, play 1). It repeats its exact shape every 3 semitones up the keyboard!'
+      },
+      {
+        title: 'Check 1: Spot the diminished formula',
+        quiz: {
+          prompt: 'Which interval formula builds a <strong>diminished triad (°)</strong>?',
+          options: [
+            '1 – 3 – 5 (4 + 3 semitones)',
+            '1 – ♭3 – 5 (3 + 4 semitones)',
+            '1 – ♭3 – ♭5 (3 + 3 semitones)',
+            '1 – 2 – 5 (sus2)'
+          ],
+          answer: 2,
+          explain: 'A diminished triad stacks two minor 3rds (3 + 3 semitones), creating tight, dark instability that wants to resolve.'
+        }
+      },
+      {
+        title: 'Check 2: Build C♯°7 on the keys',
+        pianoQuiz: {
+          prompt: 'Tap the 4 keys of the passing chord <strong>C♯°7 (C♯ – E – G – B♭)</strong>.',
+          target: [61, 64, 67, 70],
+          preferFlats: true,
+          explain: 'Every note of C♯°7 sits 3 semitones apart — creeping straight into Dm7 (D–F–A–C) like velvet smoke.'
+        }
+      }
+    ]
+  },
+
+  'rm-vocal-tones': {
+    duration: '5 min',
+    slides: [
+      {
+        title: 'Why certain vocal notes make you ache',
+        body: 'Two singers hold a single note over the exact same <strong>C major chord</strong>. One note sounds calm and grounded; the other practically cries out for mercy before melting back to safety. The secret isn’t vibrato or volume — it’s whether your voice is landing on a <strong>chord tone</strong> or leaning onto a <strong>tension tone</strong>.',
+        audio: [
+          { label: '♪ Grounded chord tone (G over C)', play: { kind: 'chord', midis: [48, 60, 64, 67] } },
+          { label: '♪ Aching tension (D / 9th over C)', play: { kind: 'chord', midis: [48, 60, 64, 67, 74] } },
+          { label: '♪ Cry & release: 4 → 3 (F → E over C)', play: { kind: 'progression', chords: [[48, 60, 64, 67, 77], [48, 60, 64, 67, 76]] } }
+        ]
+      },
+      {
+        title: 'Stable (1–3–5) vs. Aching (9, 4, ♭6)',
+        body: 'Think of every chord as a cushioned room with three sturdy pillars — <strong>1, 3, and 5</strong>. Non-chord tones lean dramatically against the walls:<br>• <strong>9 (D over C):</strong> sparkling, yearning, open longing.<br>• <strong>4 (F over C):</strong> pressing right against the 3rd (E) — wants to sigh downward.<br>• <strong>♭6 (A♭ over C):</strong> haunting, dark minor ache borrowed from C minor!',
+        piano: { startMidi: 60, octaves: 2, highlights: [60, 64, 67, 74, 77, 80], rootMidi: 60, preferFlats: true },
+        audio: [
+          { label: '♪ 9th (D) shimmering over C', play: { kind: 'chord', midis: [60, 64, 67, 74] } },
+          { label: '♪ ♭6 (A♭) aching over C', play: { kind: 'chord', midis: [60, 64, 67, 80] } }
+        ]
+      },
+      {
+        title: 'A/B Ear Contrast: Landing vs. Leaning',
+        body: 'Hear how powerful a vocal line becomes when you <strong>lean on a tension tone</strong> on the downbeat, then step smoothly into a stable chord tone right behind it. All tension, no release gets exhausting; all chord tones gets boring. The magic lives in the exhale.',
+        audio: [
+          { label: '♪ Tension → Release: D (9) → C (1)', play: { kind: 'progression', chords: [[60, 64, 67, 74], [60, 64, 67, 72]] } },
+          { label: '♪ Tension → Release: F (4) → E (3)', play: { kind: 'progression', chords: [[60, 64, 67, 77], [60, 64, 67, 76]] } },
+          { label: '♪ Dark cry: A♭ (♭6) → G (5)', play: { kind: 'progression', chords: [[60, 64, 67, 80], [60, 64, 67, 79]] } }
+        ]
+      },
+      {
+        title: 'Modern writing: Hold one note while chords shift',
+        body: 'Indie and alt-rock vocalists create instant emotional hooks by singing the <strong>exact same pitch</strong> while the chords change underneath — a note that felt stable (<strong>5</strong>) on chord 1 suddenly turns into an aching <strong>9</strong> or <strong>4</strong> on chord 2 without moving a muscle.<br><br><strong>Practice drill:</strong> Play a <strong>C major chord</strong> in your left hand. Sing <strong>G</strong> (steady), lift up to <strong>A♭</strong> (dark cry), and sigh back down to <strong>G</strong>. Feel the tension in your chest dissolve the instant you land back on the 5th.',
+        audio: [
+          { label: '♪ Held G note across C → F → Am → G', play: { kind: 'progression', chords: [[48, 52, 55, 67], [53, 57, 60, 67], [57, 60, 64, 67], [55, 59, 62, 67]] } }
+        ],
+        tip: '<strong>Quick melody check:</strong> If a chorus line feels stiff or nursery-rhyme simple, try landing its strongest word on the <strong>9th</strong> or <strong>4th</strong> before relaxing down to the 1st or 3rd.'
+      },
+      {
+        title: 'Check 1: Spot the stable pillars',
+        quiz: {
+          prompt: 'Which three notes are the <strong>stable chord tones</strong> inside a major triad that feel immediately settled under a vocal?',
+          options: [
+            '1, 3, and 5',
+            '2, 4, and ♭6',
+            '4, ♭6, and 7',
+            '♭2, 4, and ♯4'
+          ],
+          answer: 0,
+          explain: 'The root (1), 3rd (3), and 5th (5) anchor the chord cleanly. Leaning on 9, 4, or ♭6 creates aching tension that begs to resolve.'
+        }
+      },
+      {
+        title: 'Check 2: Hear the ♭6 ache over C',
+        pianoQuiz: {
+          prompt: 'Over a C major chord (C–E–G), tap the haunting <strong>♭6 tension note (A♭)</strong> that cries downward to G.',
+          target: [68],
+          preferFlats: true,
+          explain: 'A♭ sits just one half-step above G (the 5th), borrowing a dark minor-key ache that melts straight down to G.'
         }
       }
     ]
   },
 
   'rm-form': {
-    duration: '6 min',
+    duration: '5 min',
     slides: [
       {
-        title: 'How music tells a story over time',
-        body: 'Great melodies are never random streams of notes. Like great stories, they balance <strong>repetition</strong> (so you remember the characters) with <strong>contrast</strong> (so you stay curious). Small rhythmic sparks called <strong>motifs</strong> grow into 4-bar <strong>phrases</strong> — and phrases link together into larger architecture called <strong>musical form</strong>.',
+        title: 'Why hooks feel like a conversation',
+        body: 'Great vocal melodies don’t ramble — they ask a <strong>question</strong> and deliver an <strong>answer</strong>. Hear how the first short phrase climbs and pauses on an unfinished note, leaving you hanging; then the second phrase mirrors its rhythm and lands smoothly back on home.',
         audio: [
-          { label: '♪ Short motif (3 notes)', play: { kind: 'scale', midis: [60, 64, 67] } },
-          { label: '♪ Question phrase (ends on D / V)', play: { kind: 'scale', midis: [60, 64, 67, 65, 64, 62] } },
-          { label: '♪ Answer phrase (resolves to C / I)', play: { kind: 'scale', midis: [60, 64, 67, 65, 62, 60] } }
+          { label: '♪ Question phrase (ends hanging on D / V)', play: { kind: 'scale', midis: [60, 64, 67, 65, 64, 62] } },
+          { label: '♪ Answer phrase (lands home on C / I)', play: { kind: 'scale', midis: [60, 64, 67, 65, 64, 60] } }
         ]
       },
       {
-        title: 'The musical period: Question and Answer',
-        body: 'The most natural building block in melody writing is a pair of balanced phrases called a <strong>period</strong>:<br>• <strong>Antecedent (“Question” phrase):</strong> rises and pauses on tension — usually a <strong>half cadence ending on V</strong> (here ending on <strong>D</strong>, part of G).<br>• <strong>Consequent (“Answer” phrase):</strong> echoes the opening idea, then resolves cleanly to home — an <strong>authentic cadence ending on I</strong> (here landing on <strong>C</strong>).',
+        title: 'Motifs, Contour & The Question/Answer Period',
+        body: 'Three simple tools turn random notes into a memorable hook:<br>• <strong>Motif:</strong> a short 3–5 note seed you repeat and tweak (familiarity hooks the brain).<br>• <strong>Contour:</strong> the physical shape — arch up to peak on your emotional lyric, then fall gracefully home.<br>• <strong>Period (Question → Answer):</strong> Phrase 1 pauses open on <strong>D (V)</strong>; Phrase 2 answers and resolves cleanly on <strong>C (I)</strong>.',
+        piano: { startMidi: 60, octaves: 1, highlights: [60, 62, 64, 65, 67], rootMidi: 60 },
         audio: [
-          { label: '♪ Question phrase (ends on D / V)', play: { kind: 'scale', midis: [60, 64, 67, 65, 64, 62] } },
-          { label: '♪ Answer phrase (resolves to C / I)', play: { kind: 'scale', midis: [60, 64, 67, 65, 62, 60] } }
+          { label: '♪ Complete Question → Answer period', play: { kind: 'scale', midis: [60, 64, 67, 65, 64, 62, 60, 64, 67, 65, 64, 60] } }
+        ]
+      },
+      {
+        title: 'A/B Ear Contrast: Verse restraint vs. Chorus lift',
+        body: 'Notice how hit songs make a chorus feel gigantic before a single extra instrument enters: <strong>lift the vocal register!</strong> Keep the verse sitting low and conversational around C4–E4; then launch the chorus straight up to G4–C5.',
+        audio: [
+          { label: '♪ Low conversational verse contour', play: { kind: 'scale', midis: [60, 62, 64, 62, 60] } },
+          { label: '♪ Soaring chorus register lift!', play: { kind: 'scale', midis: [67, 69, 72, 71, 67] } }
+        ]
+      },
+      {
+        title: 'Modern writing: Change the ending, not the whole line',
+        body: 'You rarely need 16 different melodies in one song. Keep the first three bars of your vocal motif almost identical, and change just the <strong>final resting note</strong> — leave it hanging on <strong>2/D (over V)</strong> the first time, then close it on <strong>1/C (over I)</strong> the second.<br><br><strong>Practice drill:</strong> Hum the Question phrase (ending on <strong>D</strong>) and deliberately stop. Feel how your brain aches to sing the Answer (landing on <strong>C</strong>).',
+        audio: [
+          { label: '♪ Motif repeated, raised a step (sequence)', play: { kind: 'scale', midis: [60, 64, 67, 62, 65, 69, 64, 67, 71, 72] } }
         ],
-        staff: { midis: [60, 64, 67, 65, 64, 62], stacked: false }
+        tip: '<strong>Chorus rule of thumb:</strong> If your verse melody already sits at the top of your range, your chorus has nowhere higher to soar. Save your peak notes for the hook.'
       },
       {
-        title: 'Two classic big-picture blueprints',
-        body: 'Once you know how phrases pair into 8-bar sections, entire songs snap into focus:<br>• <strong>AABA (32-bar song form):</strong> The backbone of jazz standards and timeless ballads (<em>Over the Rainbow</em>, <em>Yesterday</em>). Three memorable <strong>A</strong> sections frame a fresh contrasting <strong>B</strong> section (the <strong>bridge</strong>).<br>• <strong>Verse – Chorus – Bridge:</strong> Modern pop and rock. The <strong>verse</strong> unfolds the story, the <strong>chorus</strong> delivers the peak emotional hook, and the <strong>bridge</strong> opens a window onto a new harmonic angle.',
-        audio: [
-          { label: '♪ Feel a 4-beat bar pulse', play: { kind: 'rhythm', pattern: [3, 1, 2, 1], bpm: 100 } }
-        ]
-      },
-      {
-        title: 'Active listening & architecture drill',
-        body: 'You don’t need a score to read a song’s blueprint. Next time you listen to a favorite track, tap your fingers and count bars in groups of <strong>4 and 8</strong>. Write a single letter (A, B, C) whenever a new section begins — you will start hearing verses, pre-choruses, bridges, and key lifts like an arranger.',
-        tip: '<strong>Golden rule of songwriting:</strong> If a chorus feels flat, don’t just make it louder — add <em>contrast</em>! If your verse stays low and narrow, let the chorus leap higher with longer, wider notes.'
-      },
-      {
-        title: 'Check 1: Ending the “question” phrase',
+        title: 'Check 1: Complete the Question → Answer',
         quiz: {
-          prompt: 'In a classic question-and-answer musical period, which harmony does the <strong>question (antecedent) phrase</strong> typically pause on?',
+          prompt: 'In a classic <strong>Question → Answer</strong> vocal period in the key of C major, Phrase 1 pauses open on <strong>D (over V)</strong>. Which ending best completes Phrase 2?',
           options: [
-            'I (tonic authentic cadence)',
-            'V (dominant half cadence)',
-            'vi (deceptive cadence)',
-            'IV (plagal cadence)'
+            'Ending on the same unresolved D',
+            'Resolving clearly home onto C (over I)',
+            'Stopping randomly on F♯',
+            'Dropping out mid-syllable without resolving'
           ],
           answer: 1,
-          explain: 'Pausing on V (such as ending the melody on D over G) leaves musical tension hanging open until the answer phrase resolves to I.'
+          explain: 'Pausing on D (part of V) leaves an open question; closing on C (root of I) satisfies the ear with a complete musical sentence.'
         }
       },
       {
-        title: 'Check 2: Purpose of the B section (bridge)',
+        title: 'Check 2: How to lift a chorus',
         quiz: {
-          prompt: 'In <strong>AABA</strong> or <strong>Verse–Chorus–Bridge</strong> song form, what is the main job of the <strong>B section (bridge)</strong>?',
+          prompt: 'Which melody adjustment immediately creates <strong>contrast and lift</strong> when moving from a verse into a chorus?',
           options: [
-            'To repeat the exact same melody word for word',
-            'To provide melodic and harmonic contrast so returning to A or the Chorus feels fresh',
-            'To end the song with a quiet fade-out',
-            'To change the tempo to silence'
+            'Keep the exact same low notes and rhythm',
+            'Raise the vocal register higher so the chorus soars above the verse',
+            'Remove the motif completely so nothing feels connected',
+            'End every single line on the leading tone without resting'
           ],
           answer: 1,
-          explain: 'Contrast resets the listener’s ear, making the final return of the main theme or chorus hit with renewed impact.'
+          explain: 'Stepping up in pitch register gives the chorus instant emotional height and urgency relative to a restrained verse.'
         }
       }
     ]
   },
 
-  'rm-blues-12': {
+  'rm-circle5': {
     duration: '6 min',
     slides: [
       {
-        title: 'The 12-bar blueprint that changed music forever',
-        body: 'Before rock ’n’ roll, jazz improvisation, R&amp;B, and hip-hop, there was the <strong>12-Bar Blues</strong>. With just <em>three</em> dominant 7th chords (<strong>I7, IV7, V7</strong>), this symmetrical 12-measure story became the shared language of musicians worldwide — simple enough to jam on the very first night, deep enough to explore for a lifetime.',
+        title: 'The ultimate cheat code for your vocal range',
+        body: 'Found a song you love, but the chorus shreds your throat — or sits too low to project? The <strong>Circle of Fifths</strong> is your GPS for transposing any progression cleanly into the <em>exact</em> key where your voice shines, without ever losing the song’s emotional shape.',
         audio: [
-          { label: '♪ C7 → F7 → G7 → C7 (blues colors)', play: { kind: 'progression', chords: [[60, 64, 67, 70], [53, 57, 60, 63], [55, 59, 62, 65], [60, 64, 67, 70]] } },
-          { label: '♪ Laid-back blues groove feel', play: { kind: 'rhythm', pattern: [3, 0, 1, 2, 0, 1, 3, 0, 1, 2, 0, 1], bpm: 92, subdivision: 3 } }
+          { label: '♪ Climbing clockwise by 5ths: C → G → D → A', play: { kind: 'progression', chords: [[60, 64, 67], [67, 71, 74], [62, 66, 69], [69, 73, 76]] } }
         ]
       },
       {
-        title: 'Mapping all 12 bars (key of C)',
-        body: 'Every 12-bar blues breaks cleanly into <strong>three 4-bar phrases</strong> (notice the A–A–B storytelling pattern!):<br>• <strong>Bars 1–4 (Call):</strong> <strong>I7 – I7 – I7 – I7</strong> (4 bars of C7)<br>• <strong>Bars 5–8 (Repeat/Shift):</strong> <strong>IV7 – IV7 – I7 – I7</strong> (2 bars of F7, 2 bars of C7)<br>• <strong>Bars 9–12 (Turnaround):</strong> <strong>V7 – IV7 – I7 – V7</strong> (G7 → F7 → C7 → G7)',
-        piano: { startMidi: 53, octaves: 2, highlights: [60, 64, 67, 70], rootMidi: 60, preferFlats: true }
-      },
-      {
-        title: 'Harmonic rhythm: the secret acceleration',
-        body: '<strong>Harmonic rhythm</strong> means how fast chords change from measure to measure. Look at the genius pacing of the 12-bar blues:<br>• Bars 1–4 hold <strong>C7</strong> for a relaxed <strong>4 whole bars</strong> — building space and anticipation.<br>• Bars 5–8 shift every <strong>2 bars</strong> (F7, then C7).<br>• Bars 9–12 accelerate to <strong>1 chord per bar</strong> (G7 → F7 → C7 → G7) — creating unstoppable momentum that slingshots right back into Bar 1!',
+        title: 'How the wheel turns: 5ths clockwise, 4ths counter',
+        body: 'Every clock-hour step around the Circle moves by a <strong>perfect 5th (+7 semitones)</strong> clockwise, adding one sharp each step:<br><strong>C (0♯) → G (1♯: F♯) → D (2♯) → A (3♯) → E (4♯) → B (5♯)</strong><br>Move counter-clockwise by <strong>perfect 4ths (+5 semitones)</strong> and each step adds one flat:<br><strong>C (0♭) → F (1♭: B♭) → B♭ (2♭) → E♭ (3♭) → A♭ (4♭)</strong>',
+        piano: { startMidi: 60, octaves: 2, highlights: [60, 67, 74, 69], rootMidi: 60 },
         audio: [
-          { label: '♪ Turnaround: G7 → F7 → C7 → G7', play: { kind: 'progression', chords: [[55, 59, 62, 65], [53, 57, 60, 63], [60, 64, 67, 70], [55, 59, 62, 65]] } }
+          { label: '♪ Adding flats counter-clockwise: C → F → B♭', play: { kind: 'progression', chords: [[60, 64, 67], [65, 69, 72], [58, 62, 65]] } }
         ]
       },
       {
-        title: 'The magic blues rub: ♭3 over ♮3',
-        body: 'Here is the secret ingredient that gives the blues its soul: play a <strong>C minor pentatonic</strong> melody (<strong>C – E♭ – F – G – B♭</strong>) directly on top of a <strong>C7 chord</strong> (<strong>C – E♮ – G – B♭</strong>). That tangy friction between the melody’s <strong>E♭ (♭3)</strong> and the chord’s <strong>E♮ (♮3)</strong> — often bent gently upward by guitarists and singers — <em>is</em> the blues sound.',
+        title: 'A/B Ear Contrast: Same I–V–vi–IV, two keys',
+        body: 'Here is the exact same progression in <strong>C major</strong> and transposed up a whole step to <strong>D major</strong> (just two notches clockwise on the wheel). Notice the emotional story is <em>100% identical</em> — only the pitch ceiling shifts to fit your voice.',
         audio: [
-          { label: '♪ C7 chord (contains E♮)', play: { kind: 'chord', midis: [60, 64, 67, 70] } },
-          { label: '♪ C Minor Pentatonic (contains E♭)', play: { kind: 'scale', midis: [60, 63, 65, 67, 70, 72] } }
+          { label: '♪ Key of C: C → G → Am → F', play: { kind: 'progression', chords: [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]] } },
+          { label: '♪ Key of D (+2 semitones): D → A → Bm → G', play: { kind: 'progression', chords: [[62, 66, 69], [57, 61, 64], [59, 62, 66], [55, 59, 62]] } }
+        ]
+      },
+      {
+        title: 'Modern writing: Neighbor chords live next door',
+        body: 'Best bonus on the wheel: for <em>any</em> major key, its <strong>IV</strong> chord sits one step to the left, and its <strong>V</strong> chord sits one step to the right! Around <strong>C</strong> sit <strong>F (IV)</strong> and <strong>G (V)</strong>. Around <strong>G</strong> sit <strong>C (IV)</strong> and <strong>D (V)</strong>.<br><br><strong>Practice drill:</strong> Take your favorite 4-chord progression in Roman numerals (like <strong>I–V–vi–IV</strong>) and transpose it one step clockwise (<strong>C → G</strong>) and one step counter-clockwise (<strong>C → F</strong>). Sing the chorus in all three keys to hear where your tone feels richest.',
+        audio: [
+          { label: '♪ Key of G: G → D → Em → C (I–V–vi–IV)', play: { kind: 'progression', chords: [[55, 59, 62], [62, 66, 69], [64, 67, 71], [60, 64, 67]] } }
         ],
-        tip: '<strong>Quick-change blues:</strong> Many blues bands substitute <strong>IV7 (F7)</strong> into <strong>bar 2</strong> (C7 → F7 → C7 → C7) to add an extra wink of movement right at the start.'
+        tip: '<strong>Quick sharps order:</strong> Sharps always arrive in the exact order <strong>F♯ – C♯ – G♯ – D♯ – A♯ – E♯ – B♯</strong>. Flats arrive strictly backward: <strong>B♭ – E♭ – A♭ – D♭ – G♭</strong>.'
       },
       {
-        title: 'Check 1: What is harmonic rhythm?',
+        title: 'Check 1: Transpose to fit a singer',
         quiz: {
-          prompt: 'In music theory, what does the term <strong>“harmonic rhythm”</strong> describe?',
+          prompt: 'A song in <strong>C major (I–V–vi–IV = C–G–Am–F)</strong> feels a little too high to sing comfortably. You shift it down to <strong>G major</strong>. What are the new chords?',
           options: [
-            'The song’s tempo measured in BPM',
-            'How fast chords change per measure or beat',
-            'How loudly the bass guitar plays',
-            'Whether the drums swing or play straight'
+            'G – D – Em – C',
+            'G – C – Dm – F',
+            'G – A – Bm – D',
+            'G – F – Em – C'
           ],
-          answer: 1,
-          explain: 'Harmonic rhythm is the pace of chord changes — moving from 4 bars per chord to 1 bar per chord in the blues turnaround.'
+          answer: 0,
+          explain: 'Keeping the Roman numerals I–V–vi–IV in G major (1♯: F♯) immediately gives G – D – Em – C.'
         }
       },
       {
-        title: 'Check 2: Anatomy of the 12-Bar Blues',
-        quiz: {
-          prompt: 'In a standard <strong>12-Bar Blues</strong>, which bar sequence forms the classic <strong>bars 9–12 turnaround</strong>?',
-          options: [
-            'I7 – I7 – I7 – I7',
-            'IV7 – IV7 – I7 – I7',
-            'V7 – IV7 – I7 – V7',
-            'I7 – V7 – vi – IV'
-          ],
-          answer: 2,
-          explain: 'Bars 9–12 speed up to one chord per bar (V7 → IV7 → I7 → V7), launching energy cleanly back into bar 1.'
+        title: 'Check 2: Build G major’s V chord',
+        pianoQuiz: {
+          prompt: 'One step clockwise from G on the Circle of Fifths is D (its <strong>V</strong> chord). Tap the 3 keys of <strong>D major (D – F♯ – A)</strong>.',
+          target: [62, 66, 69],
+          explain: 'G major has one sharp (F♯), turning its V chord into D – F♯ – A (D major).'
         }
       }
     ]

@@ -692,7 +692,7 @@ input:focus, textarea:focus, select:focus {
 .track-card.is-harmony i, .track-card.is-harmony .xp-fill { background: var(--sage); }
 .track-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-3); margin-top: 6px; font-variant-numeric: tabular-nums; }
 
-.rm-levels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.rm-levels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
 .rm-lv-card { padding: 12px 13px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); text-align: left; cursor: pointer; }
 .rm-lv-card > div:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
 .rm-lv-card strong { font-size: 13.5px; }

@@ -123,17 +123,25 @@ test('Theory Lab graph integrity & all dependencies resolve', () => {
   }
 });
 
-test('Roadmap & 100% handcrafted lessons with active-recall quiz & real dynamics', () => {
-  assert.ok(ROADMAP_CHAPTERS.length >= 11, `Expected >= 11 chapters, got ${ROADMAP_CHAPTERS.length}`);
+test('Roadmap & 100% handcrafted lessons (42 main + 6 Reading side-track) with zero-leak L1', () => {
+  assert.equal(ROADMAP_CHAPTERS.length, 6, `Expected 6 chapters (5 phases + Reading), got ${ROADMAP_CHAPTERS.length}`);
   assert.equal(new Set(ALL_ROADMAP_ITEMS.map(i => i.id)).size, ALL_ROADMAP_ITEMS.length);
   assert.equal(ALL_ROADMAP_ITEMS.length, 48);
+
+  const mainItems = ALL_ROADMAP_ITEMS.filter(i => i.level !== 'LR');
+  const readingItems = ALL_ROADMAP_ITEMS.filter(i => i.level === 'LR');
+  assert.equal(mainItems.length, 42);
+  assert.equal(readingItems.length, 6);
 
   for (const item of ALL_ROADMAP_ITEMS) {
     assert.ok(LESSON_CONTENT[item.id], `Missing handcrafted lesson for ${item.id}`);
     const lesson = getLessonForTopic(item);
-    assert.ok(Array.isArray(lesson.slides) && lesson.slides.length >= 2, `Need >= 2 slides for ${item.id}`);
-    const hasCheck = lesson.slides.some(s => Boolean(s.quiz || s.pianoQuiz));
-    assert.ok(hasCheck, `Missing active-recall quiz/pianoQuiz for ${item.id}`);
+    assert.ok(Array.isArray(lesson.slides) && lesson.slides.length >= 6, `Need >= 6 slides for ${item.id}`);
+    const checks = lesson.slides.filter(s => Boolean(s.quiz || s.pianoQuiz));
+    assert.ok(checks.length >= 2, `Need >= 2 checks for ${item.id}`);
+    if (item.level === 'L1') {
+      assert.ok(lesson.slides.every(s => !s.staff), `L1 lesson ${item.id} must not leak staff visuals`);
+    }
   }
 
   // Verify rm-dynamics uses distinct velocity / crescendo payloads
@@ -148,7 +156,8 @@ test('canonical key names, transposed enharmonic flat detection & lesson downbea
   assert.equal(canonicalNoteName(66), 'F♯');
   assert.equal(spelledPrefersFlats(buildSpelledChord(69, '7')), false); // A7 uses C♯
   assert.equal(spelledPrefersFlats(buildSpelledChord(60, '7')), true);  // C7 uses B♭
-  assert.equal(LESSON_CONTENT['rm-meters'].slides[1].audio[0].play.pattern[0], 3);
+  assert.equal(LESSON_CONTENT['rm-groove-feels'].slides[0].audio[0].play.pattern[0], 3);
   assert.equal(LESSON_CONTENT['rm-odd-meters'].slides[0].audio[0].play.pattern[0], 3);
-  assert.equal(LESSON_CONTENT['rm-maj-min-triad'].slides[2].pianoQuiz.preferFlats, true);
+  const triadPianoQuiz = LESSON_CONTENT['rm-maj-min-triad'].slides.find(s => s.pianoQuiz)?.pianoQuiz;
+  assert.ok(triadPianoQuiz && triadPianoQuiz.preferFlats === true);
 });

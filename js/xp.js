@@ -68,8 +68,9 @@ export function calculateXP(state = getState()) {
   }
 
   let harmonyXp = 0;
-  const counts = { total: ALL_ROADMAP_ITEMS.length, done: 0, L1: { done: 0, total: 0 }, L2: { done: 0, total: 0 }, L3: { done: 0, total: 0 } };
+  const counts = { total: ALL_ROADMAP_ITEMS.length, done: 0, L1: { done: 0, total: 0 }, L2: { done: 0, total: 0 }, L3: { done: 0, total: 0 }, LR: { done: 0, total: 0 } };
   for (const item of ALL_ROADMAP_ITEMS) {
+    if (!counts[item.level]) counts[item.level] = { done: 0, total: 0 };
     counts[item.level].total++;
     if (state.roadmapDone?.[item.id]) {
       counts[item.level].done++;

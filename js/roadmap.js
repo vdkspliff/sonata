@@ -23,7 +23,7 @@ let quizPickedBySlide = new Map();
 let pianoSelected = new Set();
 let pianoResultBySlide = new Map();
 
-const LEVEL_NAMES = { L1: 'Foundations', L2: 'Intermediate', L3: 'Advanced', ALL: 'All' };
+const LEVEL_NAMES = { L1: 'Foundations', L2: 'Intermediate', L3: 'Advanced', LR: 'Reading', ALL: 'All' };
 
 export function resetRoadmapView() {
   activeTopic = null;
@@ -387,7 +387,7 @@ export function renderRoadmap() {
     </div>
 
     <div class="rm-levels" role="tablist">
-      ${['L1', 'L2', 'L3', 'ALL'].map(lv => {
+      ${['L1', 'L2', 'L3', 'LR', 'ALL'].map(lv => {
         const d = lv === 'ALL' ? tracks.harmony.done : tracks.harmony[lv].done;
         const t = lv === 'ALL' ? tracks.harmony.total : tracks.harmony[lv].total;
         const p = Math.round((d / Math.max(1, t)) * 100);
