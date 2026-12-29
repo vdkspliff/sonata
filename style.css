@@ -1118,7 +1118,7 @@ body.has-piano-dock .content { padding-bottom: 220px; }
   background: var(--surface);
   border-top: 1px solid var(--border-strong);
   box-shadow: 0 -8px 28px rgba(25, 25, 24, 0.12);
-  padding: 10px 20px max(12px, env(safe-area-inset-bottom));
+  padding: 10px 20px max(22px, calc(12px + env(safe-area-inset-bottom)));
 }
 body.is-in-lesson .piano-dock { left: 0; }
 .piano-dock-head {
@@ -1230,10 +1230,69 @@ html[data-theme="dark"] .pr-row.is-black-row { background: rgba(255, 255, 255, 0
 }
 
 /* Today learn-first accent icon & active next lesson highlight */
-.hero-num.is-learn { color: var(--accent); }
+.hero-num.is-learn { color: var(--accent); line-height: 1; }
+.hero-metric.is-learn-metric { flex-direction: column; gap: 4px; align-items: center; }
 .rm-row.is-next {
   box-shadow: inset 3px 0 0 var(--accent);
   background: linear-gradient(90deg, var(--accent-soft) 0%, transparent 20%);
+}
+
+/* Piano Dock Octave Controls */
+.dock-oct-group {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.dock-oct-btn {
+  width: 26px;
+  height: 26px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dock-oct-btn:hover:not(:disabled) { background: var(--surface-3); }
+.dock-oct-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.dock-oct-val {
+  min-width: 28px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Live Rhythm Beat Visualizer */
+.beat-viz {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  min-height: 52px;
+  padding: 14px 16px;
+  margin: 0 0 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.beat-step {
+  flex: 1;
+  border-radius: 6px;
+  transition: transform 0.08s ease, background 0.08s ease, box-shadow 0.08s ease;
+}
+.beat-step.level-3 { height: 32px; background: rgba(47, 84, 235, 0.28); }
+.beat-step.level-2 { height: 22px; background: rgba(47, 84, 235, 0.20); }
+.beat-step.level-1 { height: 14px; background: rgba(47, 84, 235, 0.14); }
+.beat-step.level-0 { height: 10px; background: transparent; border: 1.5px dashed var(--border-strong); }
+.beat-step.is-active {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  transform: scaleY(1.12);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 /* Ear Training speed & keyboard UX */

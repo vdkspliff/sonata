@@ -115,9 +115,14 @@
     <div class="piano-dock-head">
       <div class="piano-dock-left">
         <strong>Free-Play Piano</strong>
-        <span class="piano-dock-hint">C4–B5 · A–K keys</span>
+        <span class="piano-dock-hint" id="dock-range-label">C4–B5 · A–K keys · Z/X octave</span>
       </div>
       <div class="piano-dock-controls">
+        <div class="dock-oct-group" role="group" aria-label="Octave shift">
+          <button type="button" class="dock-oct-btn" id="btn-dock-oct-down" title="Octave down (Z)" aria-label="Octave down">−</button>
+          <span class="dock-oct-val" id="dock-oct-val">C4</span>
+          <button type="button" class="dock-oct-btn" id="btn-dock-oct-up" title="Octave up (X)" aria-label="Octave up">+</button>
+        </div>
         <select id="sel-timbre-dock" class="dock-select" aria-label="Timbre">
           <option value="piano">Felt Piano</option>
           <option value="epiano">Electric Piano</option>

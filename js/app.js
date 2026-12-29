@@ -16,6 +16,29 @@ const VIEWS = ['view-today', 'view-roadmap', 'view-lab', 'view-ear', 'view-libra
 let currentView = 'view-today';
 let dockOpen = false;
 let dockMounted = false;
+let dockOctave = 4; // C4–B5 by default; shifts C2–B6 with Z/X
+
+function renderDockPiano() {
+  const startMidi = (dockOctave + 1) * 12;
+  const endOct = dockOctave + 1;
+  renderPiano(document.getElementById('dock-piano-mount'), { startMidi, octaves: 2 });
+  const lbl = document.getElementById('dock-range-label');
+  if (lbl) lbl.textContent = `C${dockOctave}–B${endOct} · A–K keys · Z/X octave`;
+  const val = document.getElementById('dock-oct-val');
+  if (val) val.textContent = `C${dockOctave}`;
+  const down = document.getElementById('btn-dock-oct-down');
+  const up = document.getElementById('btn-dock-oct-up');
+  if (down) down.disabled = dockOctave <= 2;
+  if (up) up.disabled = dockOctave >= 5;
+  dockMounted = true;
+}
+
+function shiftDockOctave(delta) {
+  const next = Math.min(5, Math.max(2, dockOctave + delta));
+  if (next === dockOctave) return;
+  dockOctave = next;
+  if (dockOpen) renderDockPiano();
+}
 
 function applyTheme(theme) {
   const resolved = theme === 'system'
@@ -56,8 +79,7 @@ function togglePianoDock(force = null) {
   dock.classList.toggle('hidden', !dockOpen);
   document.body.classList.toggle('has-piano-dock', dockOpen);
   if (dockOpen && !dockMounted) {
-    renderPiano(document.getElementById('dock-piano-mount'), { startMidi: 60, octaves: 2 });
-    dockMounted = true;
+    renderDockPiano();
   }
 }
 
@@ -143,6 +165,10 @@ function boot() {
       togglePianoDock();
       return;
     }
+    if (dockOpen && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.key === 'z' || e.key === 'Z') { e.preventDefault(); shiftDockOctave(-1); return; }
+      if (e.key === 'x' || e.key === 'X') { e.preventDefault(); shiftDockOctave(1); return; }
+    }
     if (currentView === 'view-today' && isStudying()) handleStudyKeydown(e);
     else if (currentView === 'view-ear') handleEarKeydown(e);
     else if (currentView === 'view-roadmap' && isInLesson()) handleLessonKeydown(e);
@@ -163,6 +189,8 @@ function boot() {
   document.getElementById('btn-dock-toggle')?.addEventListener('click', () => togglePianoDock());
   document.getElementById('btn-mobile-piano')?.addEventListener('click', () => togglePianoDock());
   document.getElementById('btn-dock-close')?.addEventListener('click', () => togglePianoDock(false));
+  document.getElementById('btn-dock-oct-down')?.addEventListener('click', () => shiftDockOctave(-1));
+  document.getElementById('btn-dock-oct-up')?.addEventListener('click', () => shiftDockOctave(1));
 
   document.getElementById('btn-nav-sync')?.addEventListener('click', () => { closeSettingsPopover(); openSyncModal(); });
   document.getElementById('btn-mobile-sync')?.addEventListener('click', openSyncModal);

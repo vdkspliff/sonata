@@ -80,7 +80,7 @@ export function renderLibrary() {
     <div class="view-head">
       <div>
         <h2>Cards</h2>
-        <p>${lockedCount > 0 ? `${cards.length} unlocked · ${lockedCount} unlock as you finish lessons.` : 'Browse your unlocked flashcards or add your own.'}</p>
+        <p>${lockedCount > 0 ? `${cards.length} unlocked · ${lockedCount} unlock as you finish lessons &amp; drills.` : 'Browse your unlocked flashcards or add your own.'}</p>
       </div>
       <div class="lib-head-actions">
         <button type="button" class="btn btn-primary btn-sm" id="btn-lib-add">+ Add card</button>

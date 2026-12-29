@@ -212,7 +212,7 @@ export function renderToday() {
             </div>
           ` : ''}
 
-          <div class="hero-metric">
+          <div class="hero-metric ${allUnlocked.length === 0 ? 'is-learn-metric' : ''}">
             <span class="hero-num ${allUnlocked.length === 0 ? 'is-learn' : (due.length === 0 ? 'is-done' : '')}">${allUnlocked.length === 0 ? '♪' : (due.length === 0 ? '✓' : due.length)}</span>
             <span class="hero-label">${allUnlocked.length === 0 ? 'Learn first' : (due.length === 0 ? 'All caught up' : (due.length === 1 ? 'card ready' : 'cards ready'))}</span>
           </div>

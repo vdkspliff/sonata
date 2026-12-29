@@ -178,7 +178,7 @@ export function renderEar() {
 
   const stats = getState().earStats || { correct: 0, total: 0, streak: 0, bestStreak: 0, byMode: {} };
   const modeStats = stats.byMode?.[category] || { correct: 0, total: 0 };
-  const modeAcc = modeStats.total ? Math.round((modeStats.correct / modeStats.total) * 100) : 0;
+  const modeAcc = modeStats.total ? `${Math.round((modeStats.correct / modeStats.total) * 100)}%` : '—';
   const playWord = category === 'degrees' ? 'degree + drone'
     : (category === 'rhythm' ? 'groove'
       : (category === 'progressions' ? 'progression' : category.slice(0, -1)));
@@ -194,7 +194,7 @@ export function renderEar() {
     </div>
 
     <div class="ear-stats-strip">
-      <div class="stat-pill"><strong>${modeAcc}%</strong> ${CAT_LABELS.find(([k]) => k === category)?.[1]} acc</div>
+      <div class="stat-pill"><strong>${modeAcc}</strong> ${CAT_LABELS.find(([k]) => k === category)?.[1]} acc</div>
       <div class="stat-pill"><strong>${stats.streak}</strong> Streak</div>
       <div class="stat-pill"><strong>${stats.correct}</strong> Total Right</div>
     </div>

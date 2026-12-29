@@ -24,6 +24,30 @@ let visualMode = 'piano'; // 'piano' | 'roll'
 let quizPickedBySlide = new Map();
 let pianoSelected = new Set();
 let pianoResultBySlide = new Map();
+let beatTimers = [];
+
+function clearBeatTimers() {
+  for (const t of beatTimers) clearTimeout(t);
+  beatTimers = [];
+}
+
+function runBeatVisualizer(root, play) {
+  clearBeatTimers();
+  const wrap = root.querySelector('#lp-beat-viz');
+  if (!wrap || play?.kind !== 'rhythm' || !Array.isArray(play.pattern)) return;
+  wrap.innerHTML = play.pattern.map((v, i) => `<span class="beat-step level-${v}" data-beat-idx="${i}" aria-hidden="true"></span>`).join('');
+  const stepMs = ((60 / Math.max(40, play.bpm || 108)) / Math.max(1, play.subdivision || 1)) * 1000;
+  play.pattern.forEach((_, i) => {
+    const t = setTimeout(() => {
+      wrap.querySelectorAll('.beat-step.is-active').forEach(el => el.classList.remove('is-active'));
+      wrap.querySelector(`[data-beat-idx="${i}"]`)?.classList.add('is-active');
+    }, Math.round(i * stepMs));
+    beatTimers.push(t);
+  });
+  beatTimers.push(setTimeout(() => {
+    wrap.querySelectorAll('.beat-step.is-active').forEach(el => el.classList.remove('is-active'));
+  }, Math.round(play.pattern.length * stepMs + 80)));
+}
 
 const LEVEL_NAMES = { L1: 'Foundations', L2: 'Intermediate', L3: 'Advanced', LR: 'Reading', ALL: 'All' };
 
@@ -39,10 +63,13 @@ export function handleLessonKeydown(e) {
   if (e.code === 'Space' && slide.audio?.length) {
     e.preventDefault();
     playItemAudio(slide.audio[0].play);
+    const root = document.getElementById('view-roadmap');
+    if (root && slide.audio[0].play?.kind === 'rhythm') runBeatVisualizer(root, slide.audio[0].play);
   }
 }
 
 export function resetRoadmapView() {
+  clearBeatTimers();
   activeTopic = null;
   slideIdx = 0;
   quizPickedBySlide = new Map();
@@ -158,6 +185,11 @@ function renderLessonPlayer(root) {
           <div class="lp-audio-row">
             ${slide.audio.map((a, i) => `<button type="button" class="btn ${i === 0 ? 'btn-audio-hero' : 'btn-secondary btn-sm'}" data-lp-audio="${i}">${esc(a.label)}</button>`).join('')}
           </div>
+          ${!slide.piano && !slide.staff && slide.audio.some(a => a.play?.kind === 'rhythm') ? `
+            <div class="beat-viz" id="lp-beat-viz" role="presentation">
+              ${(slide.audio.find(a => a.play?.kind === 'rhythm')?.play?.pattern || []).map((v, i) => `<span class="beat-step level-${v}" data-beat-idx="${i}" aria-hidden="true"></span>`).join('')}
+            </div>
+          ` : ''}
         ` : ''}
 
         ${slide.staff ? `<div class="lab-staff">${renderStaffSVG(slide.staff.midis, { stacked: slide.staff.stacked, width: 280, height: slide.staff.clef === 'grand' ? 156 : 112, clef: slide.staff.clef || 'treble', preferFlats: Boolean(slide.staff.preferFlats) })}</div>` : ''}
@@ -184,6 +216,7 @@ function renderLessonPlayer(root) {
   `;
 
   root.querySelector('#btn-lp-exit')?.addEventListener('click', () => {
+    clearBeatTimers();
     stopAllAudio();
     activeTopic = null;
     document.body?.classList?.remove('is-in-lesson');
@@ -191,6 +224,7 @@ function renderLessonPlayer(root) {
   });
   root.querySelector('#btn-lp-prev')?.addEventListener('click', () => {
     if (slideIdx > 0) {
+      clearBeatTimers();
       stopAllAudio();
       slideIdx--;
       pianoSelected.clear();
@@ -199,6 +233,7 @@ function renderLessonPlayer(root) {
   });
   root.querySelector('#btn-lp-next')?.addEventListener('click', () => {
     if (needsCheck) return;
+    clearBeatTimers();
     stopAllAudio();
     if (isLast) completeTopic(activeTopic);
     else {
@@ -222,7 +257,11 @@ function renderLessonPlayer(root) {
   root.querySelectorAll('[data-lp-audio]').forEach(btn => {
     btn.addEventListener('click', () => {
       const a = slide.audio[Number(btn.getAttribute('data-lp-audio'))];
-      if (a?.play) playItemAudio(a.play);
+      if (a?.play) {
+        playItemAudio(a.play);
+        if (a.play.kind === 'rhythm') runBeatVisualizer(root, a.play);
+        else clearBeatTimers();
+      }
     });
   });
 
