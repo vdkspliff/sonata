@@ -203,6 +203,7 @@ export const LESSONS_L1 = {
         pianoQuiz: {
           prompt: 'Use the black-key groups as your compass: tap <strong>C</strong> (left of 2 black keys) and <strong>F</strong> (left of 3 black keys).',
           target: [60, 65],
+          showLabels: false,
           explain: 'C sits directly left of the group of 2 black keys, and F sits directly left of the group of 3 black keys.'
         }
       }

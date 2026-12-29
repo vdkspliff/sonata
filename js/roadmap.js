@@ -262,6 +262,7 @@ function renderLessonPlayer(root) {
       interactive: true,
       selected: pianoSelected,
       rootMidi: target.includes(qStart) ? qStart : null,
+      showLabels: slide.pianoQuiz.showLabels ?? true,
       preferFlats,
       onKeyPress: () => {
         const el = root.querySelector('#lp-selected-text');

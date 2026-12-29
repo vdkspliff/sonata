@@ -115,7 +115,7 @@ export function renderLab() {
     root.innerHTML = `
       <div class="lab-session">
         <div class="study-top">
-          <button type="button" class="btn-text" id="btn-lab-back">← Theory Lab</button>
+          <button type="button" class="btn-text" id="btn-lab-back">← Drills</button>
           <span class="pill-tag is-soft">Level ${item.level}</span>
         </div>
 
@@ -221,7 +221,7 @@ export function renderLab() {
           ${progPicked !== null ? `
             <div class="lab-quiz-actions">
               <button type="button" class="btn btn-primary" id="btn-lab-prog-done">
-                ${quizResult === 'correct' ? 'Back to Lab →' : 'Try again'}
+                ${quizResult === 'correct' ? 'Back to Drills →' : 'Try again'}
               </button>
             </div>
           ` : ''}
@@ -298,7 +298,7 @@ export function renderLab() {
           <div class="lab-quiz-actions">
             <button type="button" class="btn btn-secondary" id="btn-lab-hear">♪ Hear target</button>
             <button type="button" class="btn btn-primary" id="btn-lab-check">
-              ${quizResult === 'correct' ? 'Back to Lab →' : 'Check notes'}
+              ${quizResult === 'correct' ? 'Back to Drills →' : 'Check notes'}
             </button>
           </div>
         </div>
@@ -349,8 +349,8 @@ export function renderLab() {
   const groups = [
     { type: 'interval',    title: 'Intervals',      sub: 'Learn these first — building blocks of all chords' },
     { type: 'chord',       title: 'Triads',         sub: 'Unlocked by combining learned intervals' },
-    { type: 'seventh',     title: 'Seventh Chords', sub: 'Rich 4-note colors unlocked by triads & 7ths' },
-    { type: 'progression', title: 'Progressions',   sub: 'Iconic harmonic journeys' }
+    { type: 'seventh',     title: '7ths & Color',   sub: 'Rich 4-note textures unlocked by triads & intervals' },
+    { type: 'progression', title: 'Progressions',   sub: 'Modern harmonic journeys anchored on C' }
   ];
 
   const learnedCount = LAB_CURRICULUM.filter(i => getStage(i, prog) >= 2).length;
@@ -362,7 +362,7 @@ export function renderLab() {
     <div class="view-head">
       <div>
         <h2>Drills</h2>
-        <p>Master core intervals (m3, M3, P5) to unlock triads, 7ths, and progressions. Stage 2+ reviews transpose to new roots.</p>
+        <p>Master intervals to unlock chords, color voicings, and modern progressions. Stage 2+ reviews transpose to new roots.</p>
       </div>
       <div class="lab-head-pills">
         ${dueItems.length ? `<span class="pill-tag is-warm">${dueItems.length} due</span>` : ''}
@@ -394,7 +394,7 @@ export function renderLab() {
                   ? `<span class="lab-tile-badge is-lock-icon">${LOCK_SVG}</span>`
                   : (st >= 2 ? `<span class="lab-tile-badge">${esc(LAB_STAGES[st].short)}</span>` : ''));
               return `
-                <button type="button" class="lab-tile type-${item.type} ${locked ? 'is-locked' : (st >= 2 ? 'is-learned' : 'is-ready')} ${due ? 'is-due' : ''}" data-lab-id="${esc(item.id)}" ${locked ? `title="Complete ${esc(missingDeps)} to unlock"` : ''}>
+                <button type="button" class="lab-tile type-${item.type} ${locked ? 'is-locked' : (st >= 2 ? 'is-learned' : 'is-ready')} ${due ? 'is-due' : ''}" data-lab-id="${esc(item.id)}" ${locked ? `title="Master ${esc(missingDeps)} to unlock"` : ''}>
                   ${badgeHtml}
                   <span class="lab-tile-sym">${esc(item.symbol)}</span>
                   <span class="lab-tile-name">${esc(item.name)}</span>
