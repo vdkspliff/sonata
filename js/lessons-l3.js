@@ -106,7 +106,7 @@ export const LESSONS_L3 = {
       {
         title: 'Name what you built',
         body: 'That sound is <strong>Dorian</strong> — a regular minor scale with just <strong>one raised note</strong>: the 6th (<code>B♭ → B</code>).',
-        piano: { startMidi: 62, endMidi: 74, highlights: [62, 64, 65, 67, 69, 71, 72, 74], accentMidis: [71], rootMidi: 62 },
+        piano: { startMidi: 60, endMidi: 76, highlights: [62, 64, 65, 67, 69, 71, 72, 74], accentMidis: [71], rootMidi: 62 },
         audio: [
           { label: '♪ D Dorian scale (bright B♮)', play: { kind: 'scale', midis: [62, 64, 65, 67, 69, 71, 72, 74], accentMidis: [71] } }
         ]
@@ -170,7 +170,7 @@ export const LESSONS_L3 = {
       {
         title: 'Major + lowered ♭7',
         body: 'Degrees: <strong>1 – 2 – 3 – 4 – 5 – 6 – ♭7</strong>. Dropping the leading tone unlocks the gritty <strong>♭VII major chord</strong>.',
-        piano: { startMidi: 62, endMidi: 74, highlights: [62, 64, 66, 67, 69, 71, 72, 74], accentMidis: [72], rootMidi: 62 }
+        piano: { startMidi: 60, endMidi: 76, highlights: [62, 64, 66, 67, 69, 71, 72, 74], accentMidis: [72], rootMidi: 62 }
       },
       {
         title: 'D Major vs. D Mixolydian',
@@ -391,7 +391,7 @@ export const LESSONS_L3 = {
       {
         title: 'One raise, two fireworks',
         body: 'Raising <strong>G → G♯</strong> creates both the magnetic <strong>V7 (E7)</strong> and the wide 3-semitone leap (<strong>F → G♯</strong>).',
-        piano: { startMidi: 57, endMidi: 69, highlights: [57, 59, 60, 62, 64, 65, 68, 69], accentMidis: [68], rootMidi: 57 }
+        piano: { startMidi: 57, endMidi: 71, highlights: [57, 59, 60, 62, 64, 65, 68, 69], accentMidis: [68], rootMidi: 57 }
       },
       {
         title: 'Natural v7 vs. Harmonic V7',
@@ -533,7 +533,7 @@ export const LESSONS_L3 = {
       {
         title: 'Why the surprise hits hard',
         body: 'A♭ and B♭ brace your ear for dark <strong>Cm</strong>. Landing on bright <strong>E♮</strong> in C major bursts open like sunlight.',
-        piano: { startMidi: 48, endMidi: 67, highlights: [60, 64, 67], accentMidis: [64], rootMidi: 60 }
+        piano: { startMidi: 48, endMidi: 71, highlights: [60, 64, 67], accentMidis: [64], rootMidi: 60 }
       },
       {
         title: 'Dark Cm vs. heroic C',
@@ -603,7 +603,7 @@ export const LESSONS_L3 = {
       {
         title: 'One frozen common tone',
         body: '<strong>C (C–E–G) → E♭ (E♭–G–B♭)</strong> keeps <strong>G</strong> glued in place while the other notes bend sideways.',
-        piano: { startMidi: 48, endMidi: 67, highlights: [51, 58, 63, 67], accentMidis: [67], rootMidi: 55, preferFlats: true }
+        piano: { startMidi: 48, endMidi: 71, highlights: [51, 58, 63, 67], accentMidis: [67], rootMidi: 51, preferFlats: true }
       },
       {
         title: 'Diatonic 3rd vs. chromatic mediant',
@@ -822,7 +822,7 @@ export const LESSONS_L3 = {
       {
         title: 'Why 3rds & 7ths rule',
         body: 'The <strong>3rd</strong> defines Major vs. Minor. The <strong>7th</strong> defines dreamy vs. pulling. Across 5ths, <strong>7 drops ½ step to the next 3rd</strong>.',
-        piano: { startMidi: 55, endMidi: 67, highlights: [55, 59, 65], accentMidis: [59, 65], rootMidi: 55 }
+        piano: { startMidi: 53, endMidi: 71, highlights: [55, 59, 65], accentMidis: [59, 65], rootMidi: 55 }
       },
       {
         title: 'Jumpy blocks vs. minimalist shells',
@@ -891,7 +891,7 @@ export const LESSONS_L3 = {
       {
         title: 'Same tritone, swapped jobs',
         body: '<strong>G7</strong> (B–F) and <strong>D♭7</strong> (F–C♭) sit 6 semitones apart — sharing the exact same guide-tone tritone.',
-        piano: { startMidi: 49, endMidi: 68, highlights: [49, 59, 65, 68], accentMidis: [49], rootMidi: 49, preferFlats: true, noteLabels: { 49: 'D♭', 59: 'C♭' } }
+        piano: { startMidi: 48, endMidi: 71, highlights: [49, 59, 65, 68], accentMidis: [49], rootMidi: 49, preferFlats: true, noteLabels: { 49: 'D♭', 59: 'C♭' } }
       },
       {
         title: '5th leap vs. half-step glide',
@@ -899,7 +899,7 @@ export const LESSONS_L3 = {
         compareMode: true,
         audio: [
           { label: 'A: Classic Dm7 → G7 → Cmaj7', play: { kind: 'progression', chords: [[50, 60, 65, 69], [55, 59, 62, 65], [48, 59, 64, 67]] } },
-          { label: 'B: Sub Dm7 → D♭7 → Cmaj7', play: { kind: 'progression', chords: [[50, 60, 65, 69], [49, 59, 65, 68], [48, 59, 64, 67]], accentMidis: [49], preferFlats: true } }
+          { label: 'B: Sub Dm7 → D♭7 → Cmaj7', play: { kind: 'progression', chords: [[50, 60, 65, 69], [49, 59, 65, 68], [48, 59, 64, 67]], accentMidis: [49], preferFlats: true, noteLabels: { 49: 'D♭', 59: 'C♭' } } }
         ]
       },
       {
@@ -929,7 +929,7 @@ export const LESSONS_L3 = {
       {
         title: 'Check 1: Blind ear check',
         audio: [
-          { label: '♪ Listen carefully', play: { kind: 'progression', chords: [[43, 53, 58, 62], [42, 52, 58, 61], [41, 52, 57, 60]], preferFlats: true } }
+          { label: '♪ Listen carefully', play: { kind: 'progression', chords: [[43, 53, 58, 62], [42, 52, 58, 61], [41, 52, 57, 60]], preferFlats: true, noteLabels: { 52: 'F♭' } } }
         ],
         quiz: {
           prompt: 'How did the bass move into Fmaj7?',

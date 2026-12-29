@@ -78,44 +78,54 @@ function getSlideVisualConfig(slide, demoIdx = 0) {
     if (demo && slide.compareMode && demo.kind !== 'rhythm') {
       const ev = deriveEventsFromPlay(demo);
       const all = ev.flat();
-      const minM = all.length ? Math.min(...all) : slide.piano.startMidi;
-      const maxM = all.length ? Math.max(...all) : slide.piano.startMidi + 12;
-      const startMidi = Math.floor(minM / 12) * 12;
-      const span = maxM - startMidi;
-      const octaves = span <= 12 ? 1 : Math.ceil((span + 1) / 12);
+      const frame = all.length
+        ? computeWhiteKeyFrame(all)
+        : computeWhiteKeyFrame([slide.piano.startMidi, slide.piano.endMidi ?? (slide.piano.startMidi + (slide.piano.octaves || 1) * 12)]);
+      const octaves = Math.max(1, Math.round((frame.endMidi - frame.startMidi) / 12));
       return {
         ...slide.piano,
-        startMidi,
+        startMidi: frame.startMidi,
+        endMidi: frame.endMidi,
         octaves,
         highlights: [...new Set(all)],
         events: ev,
         accentMidis: demo.accentMidis || slide.piano.accentMidis || [],
         preferFlats: demo.preferFlats ?? slide.piano.preferFlats ?? false,
+        noteLabels: demo.noteLabels || slide.piano.noteLabels || null,
         rootMidi: all[0] ?? slide.piano.rootMidi ?? null
       };
     }
+    const rawEnd = slide.piano.endMidi ?? (slide.piano.startMidi + (slide.piano.octaves || 1) * 12);
+    const frame = computeWhiteKeyFrame([
+      slide.piano.startMidi,
+      rawEnd,
+      ...(slide.piano.highlights || []),
+      ...(slide.piano.accentMidis || [])
+    ]);
     return {
       ...slide.piano,
+      startMidi: frame.startMidi,
+      endMidi: frame.endMidi,
+      octaves: Math.max(1, Math.round((frame.endMidi - frame.startMidi) / 12)),
       events: demo ? deriveEventsFromPlay(demo) : null,
-      accentMidis: demo?.accentMidis || slide.piano.accentMidis || []
+      accentMidis: demo?.accentMidis || slide.piano.accentMidis || [],
+      noteLabels: demo?.noteLabels || slide.piano.noteLabels || null
     };
   }
   if (demo && demo.kind !== 'rhythm') {
     const ev = deriveEventsFromPlay(demo);
     const all = ev.flat();
     if (!all.length) return null;
-    const minM = Math.min(...all);
-    const maxM = Math.max(...all);
-    const startMidi = Math.floor(minM / 12) * 12;
-    const span = maxM - startMidi;
-    const octaves = span <= 12 ? 1 : Math.ceil((span + 1) / 12);
+    const frame = computeWhiteKeyFrame(all);
     return {
-      startMidi,
-      octaves,
+      startMidi: frame.startMidi,
+      endMidi: frame.endMidi,
+      octaves: Math.max(1, Math.round((frame.endMidi - frame.startMidi) / 12)),
       highlights: [...new Set(all)],
       events: ev,
       accentMidis: demo.accentMidis || [],
       preferFlats: Boolean(demo.preferFlats),
+      noteLabels: demo.noteLabels || null,
       rootMidi: all[0]
     };
   }
@@ -149,9 +159,11 @@ function renderBeatLane(pattern, groups, laneClass = '') {
 function renderBeatVizHtml(play) {
   const pattern = play?.pattern || [];
   if (play?.layers && (play.layers.high?.length || play.layers.low?.length)) {
-    const len = Math.max(play.layers.high?.length || 0, play.layers.low?.length || 0);
+    const high = play.layers.high || [];
+    const low = play.layers.low || [];
+    const len = Math.max(high.length, low.length);
     const groups = Array.isArray(play.groups) && play.groups.length ? play.groups : [len];
-    return `${renderBeatLane(play.layers.high || [], groups, 'is-high')}${renderBeatLane(play.layers.low || [], groups, 'is-low')}`;
+    return `${high.length ? renderBeatLane(high, groups, 'is-high') : ''}${low.length ? renderBeatLane(low, groups, 'is-low') : ''}`;
   }
   if (!pattern.length) return '';
   const groups = buildBeatGroups(play);
@@ -162,8 +174,11 @@ function runBeatVisualizer(root, play) {
   clearBeatTimers();
   const wrap = root.querySelector('#lp-beat-viz');
   if (!wrap || play?.kind !== 'rhythm') return;
-  const isDual = Boolean(play.layers && (play.layers.high?.length || play.layers.low?.length));
-  const len = isDual ? Math.max(play.layers.high?.length || 0, play.layers.low?.length || 0) : (play.pattern?.length || 0);
+  const high = play.layers?.high || [];
+  const low = play.layers?.low || [];
+  const isDual = Boolean(high.length && low.length);
+  const hasLayers = Boolean(high.length || low.length);
+  const len = hasLayers ? Math.max(high.length, low.length) : (play.pattern?.length || 0);
   if (!len) return;
   wrap.classList.toggle('is-dual', isDual);
   wrap.innerHTML = renderBeatVizHtml(play);
@@ -376,11 +391,11 @@ function renderLessonPlayer(root) {
             </div>
           `
         ) : ''}
-        ${!slide.piano && !slide.staff && !visualCfg && slide.audio?.some(a => a.play?.kind === 'rhythm') ? `
-          <div class="beat-viz ${slide.audio.find(a => a.play?.kind === 'rhythm')?.play?.layers ? 'is-dual' : ''}" id="lp-beat-viz" role="presentation">
-            ${renderBeatVizHtml(slide.audio.find(a => a.play?.kind === 'rhythm')?.play)}
-          </div>
-        ` : ''}
+        ${!slide.piano && !slide.staff && !visualCfg && slide.audio?.some(a => a.play?.kind === 'rhythm') ? (() => {
+          const rPlay = slide.audio.find(a => a.play?.kind === 'rhythm')?.play;
+          const isDual = Boolean(rPlay?.layers?.high?.length && rPlay?.layers?.low?.length);
+          return `<div class="beat-viz ${isDual ? 'is-dual' : ''}" id="lp-beat-viz" role="presentation">${renderBeatVizHtml(rPlay)}</div>`;
+        })() : ''}
 
         ${slide.staff ? `<div class="lab-staff">${renderStaffSVG(slide.staff.midis, { stacked: slide.staff.stacked, width: 280, height: slide.staff.clef === 'grand' ? 156 : 112, clef: slide.staff.clef || 'treble', preferFlats: Boolean(slide.staff.preferFlats) })}</div>` : ''}
         ${visualCfg ? `
@@ -538,7 +553,7 @@ function renderLessonPlayer(root) {
       octaves: Math.max(1, Math.round((frame.endMidi - frame.startMidi) / 12)),
       interactive: true,
       selected: pianoSelected,
-      rootMidi: target.includes(frame.startMidi) ? frame.startMidi : null,
+      rootMidi: (!slide.pianoQuiz.hideLabels && target.includes(frame.startMidi)) ? frame.startMidi : null,
       showLabels: slide.pianoQuiz.hideLabels ? false : (slide.pianoQuiz.showLabels ?? true),
       noteLabels,
       preferFlats,
@@ -674,19 +689,6 @@ export function renderRoadmap() {
   const state = getState();
   const { overall, tracks } = calculateXP(state);
   const nextTopic = getNextUnfinishedTopic();
-
-  let guidedHtml = '';
-  if (slide.guidedTouch) {
-    guidedHtml = `
-      <p class="lp-quiz-prompt">${slide.guidedTouch.instruction}</p>
-      <div class="lp-piano-wrap" id="lp-guided-piano"></div>
-      ${guidedDone
-        ? `<div class="feedback-bar is-correct lp-guided-success">${esc(slide.guidedTouch.successText)}</div>`
-        : (guidedWrong >= 2
-          ? `<p class="lp-guided-hint">Look for the pulsing key and tap it to hear the change.</p>`
-          : `<p class="lp-guided-hint">Tap the keyboard to explore — zero penalty.</p>`)}
-    `;
-  }
 
   root.innerHTML = `
     <div class="view-head">

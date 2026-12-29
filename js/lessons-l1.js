@@ -822,7 +822,7 @@ export const LESSONS_L1 = {
       {
         title: 'W – H – W – W – H – W – W',
         body: 'Degrees: <strong>1 – 2 – ♭3 – 4 – 5 – ♭6 – ♭7</strong>. That early half step (B → C) builds the dark minor 3rd immediately.',
-        piano: { startMidi: 57, endMidi: 69, highlights: [57, 59, 60, 62, 64, 65, 67, 69], accentMidis: [60], rootMidi: 57 }
+        piano: { startMidi: 57, endMidi: 71, highlights: [57, 59, 60, 62, 64, 65, 67, 69], accentMidis: [60], rootMidi: 57 }
       },
       {
         title: 'A minor vs. E minor',
@@ -964,7 +964,7 @@ export const LESSONS_L1 = {
       {
         title: 'Drop the half-step friction',
         body: '<strong>Minor Pentatonic:</strong> 1 – ♭3 – 4 – 5 – ♭7. <strong>Major Pentatonic:</strong> 1 – 2 – 3 – 5 – 6. Clean open space in every direction.',
-        piano: { startMidi: 57, endMidi: 69, highlights: [57, 60, 62, 64, 67, 69], rootMidi: 57 }
+        piano: { startMidi: 57, endMidi: 71, highlights: [57, 60, 62, 64, 67, 69], rootMidi: 57 }
       },
       {
         title: 'Moody vs. bright pentatonic',

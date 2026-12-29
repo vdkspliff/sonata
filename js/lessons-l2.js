@@ -329,7 +329,7 @@ export const LESSONS_L2 = {
       {
         title: 'Three harmonic teams',
         body: '<strong>Tonic (Home):</strong> I, vi, iii. <strong>Subdominant (Lift):</strong> IV, ii. <strong>Dominant (Pull):</strong> V, vii° — carrying the leading tone B.',
-        piano: { startMidi: 60, endMidi: 74, highlights: [60, 65, 67], rootMidi: 60 }
+        piano: { startMidi: 60, endMidi: 76, highlights: [60, 65, 67], rootMidi: 60 }
       },
       {
         title: 'Resting home vs. dominant pull',
@@ -1029,7 +1029,7 @@ export const LESSONS_L2 = {
       {
         title: 'Formula: 1 – 3 – 5 – ♭7',
         body: 'Inside G7 (G–B–D–F), <strong>B</strong> and <strong>F</strong> form a restless <strong>tritone</strong>: B climbs to C while F drops to E.',
-        piano: { startMidi: 55, endMidi: 67, highlights: [55, 59, 62, 65], accentMidis: [59, 65], rootMidi: 55 }
+        piano: { startMidi: 53, endMidi: 71, highlights: [55, 59, 62, 65], accentMidis: [59, 65], rootMidi: 55 }
       },
       {
         title: 'Three 7th colors from G',
@@ -1098,7 +1098,7 @@ export const LESSONS_L2 = {
       {
         title: 'Why Am fools your ear',
         body: 'Am shares <strong>C and E</strong> with C major — so the tritone still resolves smoothly while the bass steps up to A.',
-        piano: { startMidi: 55, endMidi: 67, highlights: [57, 60, 64], accentMidis: [57], rootMidi: 57 }
+        piano: { startMidi: 53, endMidi: 71, highlights: [57, 60, 64], accentMidis: [57], rootMidi: 57 }
       },
       {
         title: 'Three ways to land from G7',
@@ -1175,7 +1175,7 @@ export const LESSONS_L2 = {
         audio: [
           { label: '♪ Cm (minor)', play: { kind: 'chord', midis: [60, 63, 67], preferFlats: true } },
           { label: '♪ C° (diminished triad)', play: { kind: 'chord', midis: [60, 63, 66], preferFlats: true } },
-          { label: '♪ C°7 (full noir)', play: { kind: 'chord', midis: [60, 63, 66, 69], preferFlats: true } }
+          { label: '♪ C°7 (full noir)', play: { kind: 'chord', midis: [60, 63, 66, 69], preferFlats: true, noteLabels: { 69: 'B𝄫' } } }
         ]
       },
       {
@@ -1245,7 +1245,7 @@ export const LESSONS_L2 = {
         compareMode: true,
         audio: [
           { label: 'A: Plain C → Dm7 → Em7', play: { kind: 'progression', chords: [[48, 60, 64, 67], [50, 60, 65, 69], [52, 62, 67, 71]] } },
-          { label: 'B: With C♯°7 & D♯°7 bridges', play: { kind: 'progression', chords: [[48, 60, 64, 67], [49, 61, 64, 67, 70], [50, 60, 65, 69], [51, 63, 66, 69, 72], [52, 62, 67, 71]] } }
+          { label: 'B: With C♯°7 & D♯°7 bridges', play: { kind: 'progression', chords: [[48, 60, 64, 67], [49, 61, 64, 67, 70], [50, 60, 65, 69], [51, 63, 66, 69, 72], [52, 62, 67, 71]], noteLabels: { 61: 'C♯', 70: 'B♭' } } }
         ]
       },
       {
@@ -1310,7 +1310,7 @@ export const LESSONS_L2 = {
       {
         title: 'Stable (1–3–5) vs. aching (9, 4, ♭6)',
         body: 'Pillars <strong>1, 3, 5</strong> rest safely. Tensions <strong>9, 4, ♭6</strong> press against chords and resolve stepwise (Mitski, Jeff Buckley, Chino Moreno).',
-        piano: { startMidi: 60, endMidi: 81, highlights: [60, 64, 67, 74, 77, 80], rootMidi: 60, preferFlats: true }
+        piano: { startMidi: 60, endMidi: 83, highlights: [60, 64, 67, 74, 77, 80], rootMidi: 60, preferFlats: true }
       },
       {
         title: 'Three aching resolutions over C',

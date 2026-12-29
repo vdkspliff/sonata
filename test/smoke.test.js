@@ -163,10 +163,85 @@ test('v2.0 technical fixes: noteLabels, dual-voice 3:2, Am9, bass clef & Emaj7 L
   assert.equal(spelledPrefersFlats(buildSpelledChord(60, '7')), true);
 
   assert.deepEqual(LESSON_CONTENT['rm-passing-dim'].slides[7].pianoQuiz.noteLabels, { 61: 'C♯', 70: 'B♭' });
+  assert.deepEqual(LESSON_CONTENT['rm-tritone-sub'].slides[1].piano.startMidi, 48);
+  assert.deepEqual(LESSON_CONTENT['rm-tritone-sub'].slides[1].piano.endMidi, 71);
+  assert.deepEqual(LESSON_CONTENT['rm-tritone-sub'].slides[6].audio[0].play.noteLabels, { 52: 'F♭' });
   assert.deepEqual(LESSON_CONTENT['rm-tritone-sub'].slides[7].pianoQuiz.noteLabels, { 61: 'D♭', 68: 'A♭', 71: 'C♭' });
   assert.deepEqual(LESSON_CONTENT['rm-dim-chords'].slides[1].piano.noteLabels, { 69: 'B𝄫' });
+  assert.deepEqual(LESSON_CONTENT['rm-chrom-mediant'].slides[1].piano.rootMidi, 51);
   assert.deepEqual(LESSON_CONTENT['rm-bass-grand'].slides[7].pianoQuiz.target, [43, 47, 50]);
   assert.deepEqual(LESSON_CONTENT['rm-sw-loop-to-song'].slides[0].audio[0].play.chords[0], [45, 55, 60, 64, 71]);
   assert.deepEqual(LESSON_CONTENT['rm-chrom-mediant'].slides[4].audio[0].play.chords[0], [40, 47, 56, 59, 63]);
   assert.ok(LESSON_CONTENT['rm-polyrhythms'].slides[0].audio[0].play.layers?.low?.length === 12);
+  const fcMin7 = STARTER_CARDS.find(c => c.id === 'fc-min7');
+  assert.deepEqual(fcMin7.unlockedBy.lab, ['ch-min7', 'int-m7']);
+});
+
+test('v2.0 automated curriculum validator: word cap, glyphs, groups, white-key bounds & LIL', () => {
+  const WHITE_PCS = new Set([0, 2, 4, 5, 7, 9, 11]);
+  const LIL = { 1: 52, 2: 51, 3: 48, 4: 46, 5: 46, 6: 47, 7: 34, 8: 43, 9: 41, 10: 41, 11: 41 };
+  const MUD_ALLOWLIST = new Set([
+    'rm-extensions:S1:[36,40,43,47,50]',
+    'rm-extensions:S8:[36,40,43,47,50]',
+    'rm-sw-three-lanes:S3:[36,40,43,47,48]',
+    'rm-sw-three-lanes:S6:[36,40,43,47,48]',
+    'rm-sw-three-lanes:S7:[36,40,43,47,48]'
+  ]);
+  const glyphRe = /[\u{1D15D}\u{1D15E}\u{1D13B}\u{1D13C}\u{1D13D}\u{1D13E}]/u;
+
+  let totalScreens = 0;
+  let guidedCount = 0;
+  let pianoQuizCount = 0;
+  const coveredLessons = new Set(STARTER_CARDS.flatMap(c => c.unlockedBy?.roadmap || []));
+
+  for (const item of ALL_ROADMAP_ITEMS) {
+    assert.ok(coveredLessons.has(item.id), `No STARTER_CARD maps to ${item.id}`);
+    const slides = LESSON_CONTENT[item.id].slides;
+    totalScreens += slides.length;
+    if (slides.some(s => s.guidedTouch)) guidedCount++;
+    if (slides.some(s => s.pianoQuiz)) pianoQuizCount++;
+
+    slides.forEach((s, i) => {
+      const sn = i + 1;
+      const bodyWords = (s.body || '').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
+      assert.ok(bodyWords <= 40, `${item.id} S${sn} body has ${bodyWords} words (> 40)`);
+      assert.ok(!glyphRe.test(JSON.stringify(s)), `${item.id} S${sn} contains fragile Unicode rhythm glyph`);
+
+      if (s.piano) {
+        const end = s.piano.endMidi ?? (s.piano.startMidi + (s.piano.octaves || 1) * 12);
+        const sPc = ((s.piano.startMidi % 12) + 12) % 12;
+        const ePc = ((end % 12) + 12) % 12;
+        assert.ok(WHITE_PCS.has(sPc) && WHITE_PCS.has(ePc), `${item.id} S${sn} piano has black-key edge [${s.piano.startMidi}, ${end}]`);
+        assert.ok(sPc !== 2 && sPc !== 7, `${item.id} S${sn} piano left edge bisects black-key cluster (${s.piano.startMidi})`);
+        assert.ok(ePc !== 2 && ePc !== 7 && ePc !== 9, `${item.id} S${sn} piano right edge bisects black-key cluster (${end})`);
+        for (const n of [...(s.piano.highlights || []), ...(s.piano.accentMidis || [])]) {
+          assert.ok(n >= s.piano.startMidi && n <= end, `${item.id} S${sn} piano note ${n} outside [${s.piano.startMidi}, ${end}]`);
+        }
+      }
+
+      for (const a of s.audio || []) {
+        const p = a.play;
+        if (p?.kind === 'rhythm') {
+          const len = p.layers ? Math.max(p.layers.low?.length || 0, p.layers.high?.length || 0) : (p.pattern?.length || 0);
+          assert.ok(Array.isArray(p.groups) && p.groups.reduce((x, y) => x + y, 0) === len, `${item.id} S${sn} rhythm groups must sum to ${len}`);
+        }
+        const stacks = p?.kind === 'chord' ? [p.midis] : (p?.kind === 'progression' ? p.chords : []);
+        for (const st of stacks || []) {
+          const sorted = [...new Set(st)].sort((x, y) => x - y);
+          const key = `${item.id}:S${sn}:[${sorted.join(',')}]`;
+          if (MUD_ALLOWLIST.has(key)) continue;
+          for (let k = 0; k < sorted.length - 1; k++) {
+            const iv = sorted[k + 1] - sorted[k];
+            if (LIL[iv]) {
+              assert.ok(sorted[k] >= LIL[iv], `LIL violation in ${key}: [${sorted[k]}, ${sorted[k + 1]}] (iv=${iv}, min=${LIL[iv]})`);
+            }
+          }
+        }
+      }
+    });
+  }
+
+  assert.equal(totalScreens, 540);
+  assert.equal(guidedCount, 57);
+  assert.equal(pianoQuizCount, 52);
 });
