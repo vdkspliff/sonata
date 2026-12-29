@@ -7,7 +7,7 @@ import { getLessonForTopic, LESSON_CONTENT } from './lessons.js';
 import { samePitchClassSet, sameExactMidiSet, pitchClass, formatMidiList } from './theory.js';
 import { calculateXP } from './xp.js';
 import { getState, saveState, showToast, isCardUnlocked } from './store.js';
-import { playItemAudio, stopAllAudio } from './audio.js';
+import { playItemAudio, playClick, stopAllAudio } from './audio.js';
 import { renderPiano, highlightPianoPlaying, computeWhiteKeyFrame } from './piano.js';
 import { renderPianoRoll, highlightPianoRollStep } from './pianoroll.js';
 import { renderStaffSVG } from './staff.js';
@@ -26,6 +26,9 @@ let pianoSelected = new Set();
 let pianoResultBySlide = new Map();
 let guidedDoneBySlide = new Map();
 let guidedWrongBySlide = new Map();
+let rhythmTapSelected = new Set();
+let rhythmTapResultBySlide = new Map();
+let rhythmTapWrongBySlide = new Map();
 let activeAudioIdx = 0;
 let beatTimers = [];
 let visualTimers = [];
@@ -232,6 +235,62 @@ export function handleLessonKeydown(e) {
   }
 }
 
+const NOTATION_ROWS = {
+  'note-values': {
+    ariaLabel: 'Note value symbols',
+    items: [
+      { label: 'Whole (4)', svg: '<svg width="26" height="32" viewBox="0 0 26 32"><ellipse cx="13" cy="20" rx="7.5" ry="5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>' },
+      { label: 'Half (2)', svg: '<svg width="26" height="32" viewBox="0 0 26 32"><ellipse cx="11" cy="24" rx="6.5" ry="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="17" y1="23" x2="17" y2="5" stroke="currentColor" stroke-width="2.1"/></svg>' },
+      { label: 'Quarter (1)', svg: '<svg width="26" height="32" viewBox="0 0 26 32"><ellipse cx="11" cy="24" rx="6.5" ry="4.5" fill="currentColor"/><line x1="17" y1="23" x2="17" y2="5" stroke="currentColor" stroke-width="2.1"/></svg>' },
+      { label: 'Eighth (½)', svg: '<svg width="26" height="32" viewBox="0 0 26 32"><ellipse cx="10" cy="24" rx="6" ry="4.2" fill="currentColor"/><line x1="15.5" y1="23" x2="15.5" y2="5" stroke="currentColor" stroke-width="2.1"/><path d="M15.5 6 C21 9 22 14 19 18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>' }
+    ]
+  },
+  'rest-values': {
+    ariaLabel: 'Rest symbols',
+    items: [
+      { label: 'Whole (4)', svg: '<svg width="32" height="26" viewBox="0 0 32 26"><line x1="4" y1="8" x2="28" y2="8" stroke="currentColor" stroke-width="1.4" opacity="0.5"/><rect x="10" y="8" width="12" height="6" fill="currentColor"/></svg>' },
+      { label: 'Half (2)', svg: '<svg width="32" height="26" viewBox="0 0 32 26"><line x1="4" y1="18" x2="28" y2="18" stroke="currentColor" stroke-width="1.4" opacity="0.5"/><rect x="10" y="12" width="12" height="6" fill="currentColor"/></svg>' },
+      { label: 'Quarter (1)', svg: '<svg width="24" height="26" viewBox="0 0 24 26"><path d="M9 4 L15 10 L10 15 L15 20 C12 19 9 20 10 23" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+      { label: 'Eighth (½)', svg: '<svg width="24" height="26" viewBox="0 0 24 26"><circle cx="9" cy="9" r="2.6" fill="currentColor"/><path d="M11 10 C13 11 15 9 16 7 L11 22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>' }
+    ]
+  }
+};
+
+function renderNotationRow(kind) {
+  const row = NOTATION_ROWS[kind];
+  if (!row) return '';
+  return `<div class="svg-notation-row" aria-label="${esc(row.ariaLabel)}">${row.items.map(it => `<span class="svg-glyph-item">${it.svg}<span>${esc(it.label)}</span></span>`).join('')}</div>`;
+}
+
+function renderRhythmTapHtml(rt, selected, result, wrongCount) {
+  const labels = rt.labels || Array.from({ length: rt.slots }, (_, i) => String(i + 1));
+  const groups = Array.isArray(rt.groups) && rt.groups.length ? rt.groups : [rt.slots];
+  const targetSet = new Set(rt.targetIndices || []);
+  const showHint = result !== 'correct' && wrongCount >= 2;
+  let cursor = 0;
+  const grid = groups.map(size => {
+    const pads = [];
+    for (let k = 0; k < size; k++) {
+      const idx = cursor++;
+      if (idx >= rt.slots) break;
+      const isSel = selected.has(idx);
+      const isHint = showHint && targetSet.has(idx) && !isSel;
+      pads.push(`<button type="button" class="rhythm-tap-pad ${isSel ? 'is-selected' : ''} ${isHint ? 'is-hint-pulse' : ''}" data-rt-idx="${idx}" aria-pressed="${isSel}">${esc(labels[idx] ?? String(idx + 1))}</button>`);
+    }
+    return `<div class="rhythm-tap-group">${pads.join('')}</div>`;
+  }).join('');
+  return `
+    <p class="lp-quiz-prompt">${rt.prompt}</p>
+    <div class="rhythm-tap-grid" role="group" aria-label="Rhythm tap pattern">${grid}</div>
+    <div class="lab-selected-row">
+      <span>Tapped: <strong>${selected.size ? [...selected].sort((a, b) => a - b).map(i => labels[i] ?? (i + 1)).join(', ') : 'none yet'}</strong></span>
+      <button type="button" class="btn-text" id="btn-rt-clear">Clear</button>
+    </div>
+    ${result ? `<div class="feedback-bar is-${result}">${esc(result === 'correct' ? rt.explain : (showHint ? 'Look for the pulsing counts and try again.' : 'Not quite — listen again and tap the accented counts.'))}</div>` : ''}
+    <button type="button" class="btn btn-secondary btn-sm" id="btn-rt-check">Check pattern</button>
+  `;
+}
+
 export function resetRoadmapView() {
   clearBeatTimers();
   clearVisualTimers();
@@ -243,6 +302,9 @@ export function resetRoadmapView() {
   pianoResultBySlide = new Map();
   guidedDoneBySlide = new Map();
   guidedWrongBySlide = new Map();
+  rhythmTapSelected.clear();
+  rhythmTapResultBySlide = new Map();
+  rhythmTapWrongBySlide = new Map();
   document.body?.classList?.remove('is-in-lesson');
 }
 
@@ -260,6 +322,9 @@ export function openTopicLesson(topicId) {
   pianoResultBySlide = new Map();
   guidedDoneBySlide = new Map();
   guidedWrongBySlide = new Map();
+  rhythmTapSelected = new Set();
+  rhythmTapResultBySlide = new Map();
+  rhythmTapWrongBySlide = new Map();
   const firstSlide = getLessonForTopic(item)?.slides?.[0];
   visualMode = firstSlide?.defaultVisualMode || 'piano';
   document.body?.classList?.add('is-in-lesson');
@@ -306,9 +371,12 @@ function renderLessonPlayer(root) {
   const pianoResult = pianoResultBySlide.get(slideIdx) || null;
   const guidedDone = Boolean(guidedDoneBySlide.get(slideIdx));
   const guidedWrong = guidedWrongBySlide.get(slideIdx) || 0;
+  const rtResult = rhythmTapResultBySlide.get(slideIdx) || null;
+  const rtWrong = rhythmTapWrongBySlide.get(slideIdx) || 0;
   const needsCheck = (slide.quiz && quizPicked === null)
     || (slide.pianoQuiz && pianoResult !== 'correct')
-    || (slide.guidedTouch && !guidedDone);
+    || (slide.guidedTouch && !guidedDone)
+    || (slide.rhythmTap && rtResult !== 'correct');
   const isBlindAudioQuiz = Boolean(slide.quiz && slide.audio?.length);
   const revealQuizVisual = isBlindAudioQuiz && quizPicked !== null;
   const showBeatViz = (!isBlindAudioQuiz || revealQuizVisual)
@@ -337,6 +405,37 @@ function renderLessonPlayer(root) {
   }
 
   let pianoQuizHtml = '';
+  if (slide.rhythmTap) {
+    const rt = slide.rhythmTap;
+    root.querySelectorAll('[data-rt-idx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-rt-idx'));
+        if (rhythmTapSelected.has(idx)) rhythmTapSelected.delete(idx);
+        else {
+          rhythmTapSelected.add(idx);
+          playClick({ accent: idx === 0 ? 3 : 2, volume: 0.65 });
+        }
+        renderRoadmap();
+      });
+    });
+    root.querySelector('#btn-rt-clear')?.addEventListener('click', () => {
+      rhythmTapSelected.clear();
+      rhythmTapResultBySlide.delete(slideIdx);
+      renderRoadmap();
+    });
+    root.querySelector('#btn-rt-check')?.addEventListener('click', () => {
+      const targetSet = new Set(rt.targetIndices || []);
+      const ok = rhythmTapSelected.size === targetSet.size
+        && [...targetSet].every(i => rhythmTapSelected.has(i));
+      rhythmTapResultBySlide.set(slideIdx, ok ? 'correct' : 'wrong');
+      if (!ok) rhythmTapWrongBySlide.set(slideIdx, (rhythmTapWrongBySlide.get(slideIdx) || 0) + 1);
+      else if (slide.audio?.[0]?.play) {
+        playItemAudio(slide.audio[0].play);
+      }
+      renderRoadmap();
+    });
+  }
+
   if (slide.pianoQuiz) {
     const preferFlats = Boolean(slide.pianoQuiz.preferFlats);
     const noteLabels = slide.pianoQuiz.noteLabels || null;
@@ -383,6 +482,7 @@ function renderLessonPlayer(root) {
       <article class="lp-card">
         <h2 class="lp-title">${esc(slide.title)}</h2>
         ${slide.body ? `<p class="lp-body">${slide.body}</p>` : ''}
+        ${slide.notationRow ? renderNotationRow(slide.notationRow) : ''}
 
         ${slide.audio?.length ? (
           slide.compareMode ? `
@@ -413,6 +513,7 @@ function renderLessonPlayer(root) {
         ` : ''}
         ${slide.tip ? `<div class="lp-tip">${slide.tip}</div>` : ''}
         ${guidedHtml}
+        ${slide.rhythmTap ? renderRhythmTapHtml(slide.rhythmTap, rhythmTapSelected, rtResult, rtWrong) : ''}
         ${quizHtml}
         ${pianoQuizHtml}
 
@@ -442,6 +543,7 @@ function renderLessonPlayer(root) {
       activeAudioIdx = 0;
       visualMode = lesson.slides[slideIdx]?.defaultVisualMode || 'piano';
       pianoSelected.clear();
+      rhythmTapSelected.clear();
       renderRoadmap();
     }
   });
@@ -456,6 +558,7 @@ function renderLessonPlayer(root) {
       activeAudioIdx = 0;
       visualMode = lesson.slides[slideIdx]?.defaultVisualMode || 'piano';
       pianoSelected.clear();
+      rhythmTapSelected.clear();
       renderRoadmap();
     }
   });
@@ -467,6 +570,7 @@ function renderLessonPlayer(root) {
       stopAllAudio();
       slideIdx = targetIdx;
       pianoSelected.clear();
+      rhythmTapSelected.clear();
       renderRoadmap();
     });
   });
@@ -542,6 +646,37 @@ function renderLessonPlayer(root) {
           if (guidedWrongBySlide.get(slideIdx) === 2) renderRoadmap();
         }
       }
+    });
+  }
+
+  if (slide.rhythmTap) {
+    const rt = slide.rhythmTap;
+    root.querySelectorAll('[data-rt-idx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-rt-idx'));
+        if (rhythmTapSelected.has(idx)) rhythmTapSelected.delete(idx);
+        else {
+          rhythmTapSelected.add(idx);
+          playClick({ accent: idx === 0 ? 3 : 2, volume: 0.65 });
+        }
+        renderRoadmap();
+      });
+    });
+    root.querySelector('#btn-rt-clear')?.addEventListener('click', () => {
+      rhythmTapSelected.clear();
+      rhythmTapResultBySlide.delete(slideIdx);
+      renderRoadmap();
+    });
+    root.querySelector('#btn-rt-check')?.addEventListener('click', () => {
+      const targetSet = new Set(rt.targetIndices || []);
+      const ok = rhythmTapSelected.size === targetSet.size
+        && [...targetSet].every(i => rhythmTapSelected.has(i));
+      rhythmTapResultBySlide.set(slideIdx, ok ? 'correct' : 'wrong');
+      if (!ok) rhythmTapWrongBySlide.set(slideIdx, (rhythmTapWrongBySlide.get(slideIdx) || 0) + 1);
+      else if (slide.audio?.[0]?.play) {
+        playItemAudio(slide.audio[0].play);
+      }
+      renderRoadmap();
     });
   }
 

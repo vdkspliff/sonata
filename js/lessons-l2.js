@@ -900,7 +900,8 @@ export const LESSONS_L2 = {
       {
         title: 'Formula: 1 – 3 – 5 – 9',
         body: 'Keep the 3rd, skip the 7th completely, and float the 2nd up one octave as the <strong>9th</strong>.',
-        piano: { startMidi: 60, endMidi: 76, highlights: [60, 64, 67, 74], accentMidis: [74], rootMidi: 60 }
+        piano: { startMidi: 60, endMidi: 76, highlights: [60, 64, 67, 74], accentMidis: [74], rootMidi: 60 },
+        tip: 'DAW / Piano roll: Float the 9th at +14 semitones above the root to stay wide and clean.'
       },
       {
         title: 'Csus2 vs. Cadd9 vs. Cmaj7',

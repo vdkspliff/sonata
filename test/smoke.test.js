@@ -274,6 +274,23 @@ test('v2.1 upgrades: exactMidi vs pitchClass, 2 bridge screens, clean flats & rh
   assert.ok(/6-unit cycle/i.test(LESSON_CONTENT['rm-polyrhythms'].slides[3].title));
 });
 
+test('v2.2 polish: zero raw <svg> in lessons, allowlisted notationRow & rhythmTap checks', () => {
+  for (const item of ALL_ROADMAP_ITEMS) {
+    LESSON_CONTENT[item.id].slides.forEach((s, i) => {
+      assert.ok(!/<svg/i.test(JSON.stringify(s)), `${item.id} S${i + 1} still embeds raw <svg>`);
+    });
+  }
+  assert.equal(LESSON_CONTENT['rm-note-values'].slides[0].notationRow, 'note-values');
+  assert.equal(LESSON_CONTENT['rm-note-values'].slides[3].notationRow, 'rest-values');
+
+  for (const id of ['rm-triple-compound', 'rm-half-time', 'rm-odd-meters', 'rm-polyrhythms']) {
+    const rt = LESSON_CONTENT[id].slides.find(s => s.rhythmTap)?.rhythmTap;
+    assert.ok(rt, `${id} missing rhythmTap check`);
+    assert.equal(rt.groups.reduce((a, b) => a + b, 0), rt.slots, `${id} rhythmTap groups mismatch`);
+    assert.ok(rt.targetIndices.every(idx => idx >= 0 && idx < rt.slots), `${id} rhythmTap target out of bounds`);
+  }
+});
+
 test('v2.0.1 lock-in: metadata, no <code>, 3+ quiz options, <=24st guidedTouch & voicing fixes', () => {
   const expectedCounts = { L1: 16, L2: 21, L3: 18, LR: 7, LS: 6 };
   const expectedXp = { L1: 25, L2: 35, L3: 50, LR: 25, LS: 35 };

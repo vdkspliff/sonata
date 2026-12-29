@@ -315,6 +315,7 @@ export const LESSONS_L3 = {
       {
         title: 'One note makes it menacing',
         body: 'Normal E minor steps up a whole step (<strong>E → F♯</strong>). Crush that 2nd note down to <strong>F</strong> and you get <strong>Phrygian</strong>.',
+        tip: 'DAW / Guitar: ♭2 sits just +1 semitone / 1 fret above your root — instant heavy drop.',
         compareMode: true,
         audio: [
           { label: 'A: E Natural Minor (F♯)', play: { kind: 'scale', midis: [52, 54, 55, 57, 59, 60, 62, 64], accentMidis: [54] } },
@@ -1205,6 +1206,14 @@ export const LESSONS_L3 = {
       {
         title: 'Watch the grouped accents',
         body: 'Follow the highlighted blocks along the bar — lock your kick and bass straight onto each group’s first hit.',
+        rhythmTap: {
+          prompt: 'Tap the 3 group accents for 7/8 (2 + 2 + 3):',
+          slots: 7,
+          groups: [2, 2, 3],
+          labels: ['1', '2', '3', '4', '5', '6', '7'],
+          targetIndices: [0, 2, 4],
+          explain: 'Accents on 1, 3 & 5 lock in the buoyant 2 + 2 + 3 groove.'
+        },
         audio: [
           { label: '♪ Practice 7/8 (2 + 2 + 3) @124', play: { kind: 'rhythm', pattern: [3, 1, 2, 1, 2, 1, 1, 3, 1, 2, 1, 2, 1, 1], bpm: 124, subdivision: 2, groups: [2, 2, 3, 2, 2, 3] } }
         ]
@@ -1283,6 +1292,14 @@ export const LESSONS_L3 = {
       {
         title: 'Tap both hands on the 6-unit cycle',
         body: 'Left hand taps the low 2-pulse (1, 4). Right hand taps the high 3-pulse (1, 3, 5) — keep the cycle even.',
+        rhythmTap: {
+          prompt: 'Tap all 4 composite hits of 3:2 in the 6-unit cycle:',
+          slots: 6,
+          groups: [6],
+          labels: ['1', '2', '3', '4', '5', '6'],
+          targetIndices: [0, 2, 3, 4],
+          explain: 'Composite hits on 1, 3, 4 & 5 spell “Nice cup of tea” (both – right – left – right).'
+        },
         audio: [
           {
             label: '♪ Slow dual-voice practice @88',

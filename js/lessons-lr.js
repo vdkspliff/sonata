@@ -1,21 +1,7 @@
 /**
  * Sonata v2.0 — Reading & Notation Side-Track (LR) Micro-Step Lessons (7 lessons: L56–L62)
- * Unlockable immediately after Phase 1. Inline SVG rhythm/rest glyphs (zero broken Unicode).
+ * Unlockable immediately after Phase 1. Declarative notationRow keys rendered via allowlisted component.
  */
-
-const NOTE_TREE_SVG = `<div class="svg-notation-row" aria-label="Note value symbols">
-  <span class="svg-glyph-item"><svg width="26" height="32" viewBox="0 0 26 32"><ellipse cx="13" cy="20" rx="7.5" ry="5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span>Whole (4)</span></span>
-  <span class="svg-glyph-item"><svg width="26" height="32" viewBox="0 0 26 32"><ellipse cx="11" cy="24" rx="6.5" ry="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="17" y1="23" x2="17" y2="5" stroke="currentColor" stroke-width="2.1"/></svg><span>Half (2)</span></span>
-  <span class="svg-glyph-item"><svg width="26" height="32" viewBox="0 0 26 32"><ellipse cx="11" cy="24" rx="6.5" ry="4.5" fill="currentColor"/><line x1="17" y1="23" x2="17" y2="5" stroke="currentColor" stroke-width="2.1"/></svg><span>Quarter (1)</span></span>
-  <span class="svg-glyph-item"><svg width="26" height="32" viewBox="0 0 26 32"><ellipse cx="10" cy="24" rx="6" ry="4.2" fill="currentColor"/><line x1="15.5" y1="23" x2="15.5" y2="5" stroke="currentColor" stroke-width="2.1"/><path d="M15.5 6 C21 9 22 14 19 18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg><span>Eighth (½)</span></span>
-</div>`;
-
-const REST_ROW_SVG = `<div class="svg-notation-row" aria-label="Rest symbols">
-  <span class="svg-glyph-item"><svg width="32" height="26" viewBox="0 0 32 26"><line x1="4" y1="8" x2="28" y2="8" stroke="currentColor" stroke-width="1.4" opacity="0.5"/><rect x="10" y="8" width="12" height="6" fill="currentColor"/></svg><span>Whole (4)</span></span>
-  <span class="svg-glyph-item"><svg width="32" height="26" viewBox="0 0 32 26"><line x1="4" y1="18" x2="28" y2="18" stroke="currentColor" stroke-width="1.4" opacity="0.5"/><rect x="10" y="12" width="12" height="6" fill="currentColor"/></svg><span>Half (2)</span></span>
-  <span class="svg-glyph-item"><svg width="24" height="26" viewBox="0 0 24 26"><path d="M9 4 L15 10 L10 15 L15 20 C12 19 9 20 10 23" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Quarter (1)</span></span>
-  <span class="svg-glyph-item"><svg width="24" height="26" viewBox="0 0 24 26"><circle cx="9" cy="9" r="2.6" fill="currentColor"/><path d="M11 10 C13 11 15 9 16 7 L11 22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg><span>Eighth (½)</span></span>
-</div>`;
 
 export const LESSONS_LR = {
   'rm-treble': {
@@ -165,7 +151,8 @@ export const LESSONS_LR = {
     slides: [
       {
         title: 'The note-value tree',
-        body: `Each symbol cuts the previous duration cleanly in half inside 4/4 time.${NOTE_TREE_SVG}`,
+        body: 'Each symbol cuts the previous duration cleanly in half inside 4/4 time.',
+        notationRow: 'note-values',
         audio: [
           { label: '♪ Whole (4 beats)', play: { kind: 'rhythm', pattern: [3, 0, 0, 0], bpm: 96, subdivision: 1, groups: [4] } },
           { label: '♪ Halves (2 + 2)', play: { kind: 'rhythm', pattern: [3, 0, 2, 0], bpm: 96, subdivision: 1, groups: [4] } },
@@ -190,7 +177,8 @@ export const LESSONS_LR = {
       },
       {
         title: 'Match every note to its rest',
-        body: `Whole hangs down like a hole; half sits on top like a hat.${REST_ROW_SVG}`,
+        body: 'Whole hangs down like a hole; half sits on top like a hat.',
+        notationRow: 'rest-values',
         tip: 'Count silent rests aloud in your head — never skip them.'
       },
       {

@@ -252,7 +252,8 @@ export const LESSONS_L1 = {
       {
         title: 'Half steps (H) & whole steps (W)',
         body: '<strong>Half step (H)</strong> = next adjacent key (1 stair / 1 fret). <strong>Whole step (W)</strong> = skip one key (2 stairs / 2 frets).',
-        piano: { startMidi: 60, endMidi: 72, highlights: [60, 61, 62], rootMidi: 60 }
+        piano: { startMidi: 60, endMidi: 72, highlights: [60, 61, 62], rootMidi: 60 },
+        tip: 'DAW / Guitar: 1 half step = 1 semitone / 1 fret; 1 whole step = 2 semitones / 2 frets.'
       },
       {
         title: 'The white-key trap: E → F',
@@ -530,7 +531,8 @@ export const LESSONS_L1 = {
       {
         title: 'Minor 2nd (m2) vs. Major 2nd (M2)',
         body: '<strong>m2 = 1 half step</strong>: urgent, scraping heavy-riff pull. <strong>M2 = 2 half steps</strong>: smooth, natural storytelling step.',
-        piano: { startMidi: 60, endMidi: 72, highlights: [60, 61, 62], rootMidi: 60 }
+        piano: { startMidi: 60, endMidi: 72, highlights: [60, 61, 62], rootMidi: 60 },
+        tip: 'DAW / Guitar: m2 = +1 semitone (1 fret); M2 = +2 semitones (2 frets).'
       },
       {
         title: 'Crushed m2 vs. warm M2',
@@ -601,7 +603,8 @@ export const LESSONS_L1 = {
       {
         title: '7 half steps up = Perfect 5th',
         body: 'From any root, count <strong>7 half steps</strong> to its Perfect 5th (<strong>1–5</strong>). Add the octave on top (<strong>1–5–8</strong>) for extra weight.',
-        piano: { startMidi: 48, endMidi: 65, highlights: [48, 55, 60], rootMidi: 48 }
+        piano: { startMidi: 48, endMidi: 65, highlights: [48, 55, 60], rootMidi: 48 },
+        tip: 'DAW / Guitar: Perfect 5th = +7 semitones (or 1 string up & 2 frets higher in standard tuning).'
       },
       {
         title: 'Clash vs. locked power',
@@ -674,7 +677,8 @@ export const LESSONS_L1 = {
       {
         title: 'Minor 3rd (3) vs. Major 3rd (4)',
         body: '<strong>m3 = 3 half steps</strong> (dark, wistful: C → E♭). <strong>M3 = 4 half steps</strong> (bright, settled: C → E). Just one key apart.',
-        piano: { startMidi: 60, endMidi: 72, highlights: [60, 63, 64], rootMidi: 60, preferFlats: true }
+        piano: { startMidi: 60, endMidi: 72, highlights: [60, 63, 64], rootMidi: 60, preferFlats: true },
+        tip: 'DAW / Guitar: Minor 3rd = +3 semitones (3 frets); Major 3rd = +4 semitones (4 frets).'
       },
       {
         title: 'Same root, opposite light',
@@ -1052,6 +1056,14 @@ export const LESSONS_L1 = {
       {
         title: 'Feel Beat 4 as the second wave',
         body: 'Count <em>“ONE-two-three, FOUR-five-six”</em> along with the grouped visualizer bars.',
+        rhythmTap: {
+          prompt: 'Tap the two rolling wave accents in 6/8:',
+          slots: 6,
+          groups: [3, 3],
+          labels: ['1', '2', '3', '4', '5', '6'],
+          targetIndices: [0, 3],
+          explain: 'Accents on 1 & 4 create the two-wave 6/8 sway.'
+        },
         audio: [
           { label: '♪ Grouped 6/8 practice @92', play: { kind: 'rhythm', pattern: [3, 1, 1, 2, 1, 1], bpm: 92, subdivision: 2, groups: [3, 3] } }
         ]
@@ -1127,6 +1139,14 @@ export const LESSONS_L1 = {
       {
         title: 'Hear the live breakdown switch',
         body: 'Two bars of standard drive slam straight into two bars of half-time weight on Bar 3.',
+        rhythmTap: {
+          prompt: 'Tap the single beat where the half-time snare drops:',
+          slots: 4,
+          groups: [4],
+          labels: ['1', '2', '3', '4'],
+          targetIndices: [2],
+          explain: 'Dropping the snare to beat 3 cuts the perceived backbeat speed in half.'
+        },
         audio: [
           { label: '♪ 4-bar transition @120', play: { kind: 'rhythm', pattern: [3, 2, 1, 2, 3, 2, 1, 2, 3, 0, 2, 0, 3, 0, 2, 0], bpm: 120, subdivision: 1, groups: [4, 4, 4, 4] } }
         ]
