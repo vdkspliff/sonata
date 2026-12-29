@@ -69,7 +69,15 @@ export const STARTER_CARDS = [
   { id: 'fc-note-values', deck: 'Reading', front: 'Augmentation dot rule', back: 'Adds 50% of the note’s own value', unlockedBy: { roadmap: ['rm-note-values'] }, desc: 'Dotted half = 3 beats · Dotted quarter = 1½ beats.', play: { kind: 'rhythm', pattern: [3, 0, 0, 1, 2, 0, 0, 0], bpm: 98, subdivision: 2 } },
   { id: 'fc-key-sigs', deck: 'Reading', front: 'Order of sharps & flats', back: '♯: F C G D A E B · ♭: B E A D G C F', unlockedBy: { roadmap: ['rm-key-sigs'] }, desc: 'Last sharp + ½ step = Major key · 2nd-to-last flat = Major key.', play: { kind: 'scale', midis: [62, 64, 66, 67, 69, 71, 73, 74] } },
   { id: 'fc-lead-sheets', deck: 'Reading', front: 'What does N.C. mean on a lead sheet?', back: 'No Chord — stop comping, leave air', unlockedBy: { roadmap: ['rm-lead-sheets'] }, desc: 'Read chord symbols left-to-right: Root → Quality → Color / Bass.', play: { kind: 'chord', midis: [60, 64, 67, 71] } },
-  { id: 'fc-score-dynamics', deck: 'Reading', front: 'Staccato dot vs. rhythm dot', back: 'Above/below = short · Right side = +50% length', unlockedBy: { roadmap: ['rm-score-dynamics'] }, desc: 'pp → p → mp → mf → f → ff orders volume softest to loudest.', play: { kind: 'scale', midis: [60, 62, 64, 67, 69], crescendo: true } }
+  { id: 'fc-score-dynamics', deck: 'Reading', front: 'Staccato dot vs. rhythm dot', back: 'Above/below = short · Right side = +50% length', unlockedBy: { roadmap: ['rm-score-dynamics'] }, desc: 'pp → p → mp → mf → f → ff orders volume softest to loudest.', play: { kind: 'scale', midis: [60, 62, 64, 67, 69], crescendo: true } },
+
+  // Side-Track — Songwriting & Arrangement (6 cards)
+  { id: 'fc-sw-loop-to-song', deck: 'Songwriting', front: 'Subtractive arrangement workflow', back: 'Build full peak loop → mute layers for intro/verse', unlockedBy: { roadmap: ['rm-sw-loop-to-song'] }, desc: 'Carve contrast from one strong idea before inventing extra sections.', play: { kind: 'progression', chords: [[45, 52], [41, 48], [48, 60, 64, 67, 74], [43, 55, 59, 62, 69]] } },
+  { id: 'fc-sw-contrast', deck: 'Songwriting', front: '4 Verse vs. Chorus contrast dials', back: 'Harmonic rhythm · Rotation · Register · Density', unlockedBy: { roadmap: ['rm-sw-contrast'] }, desc: 'Flip at least two dials so the chorus hits like a new chapter.', play: { kind: 'progression', chords: [[45, 57, 60, 64], [45, 57, 60, 64], [48, 60, 64, 67, 72], [43, 59, 62, 67, 71]] } },
+  { id: 'fc-sw-vocal-hooks', deck: 'Songwriting', front: '3 rules for sticky vocal hooks', back: 'Phrase + air · Off-beat entry · 9th/4th → chord tone', unlockedBy: { roadmap: ['rm-sw-vocal-hooks'] }, desc: 'Try entering on the “& of 4” and leaning on the 9th for ache.', play: { kind: 'progression', chords: [[48, 60, 64, 67, 74], [48, 60, 64, 67, 72]] } },
+  { id: 'fc-sw-riffs-pocket', deck: 'Songwriting', front: 'What is the A–A–A–B riff formula?', back: '3 identical anchor bars + 1 Bar-4 turnaround twist', unlockedBy: { roadmap: ['rm-sw-riffs-pocket'] }, desc: 'Locks the listener in while slingshotting cleanly back to Beat 1.', play: { kind: 'scale', midis: [52, 55, 57, 52, 52, 55, 57, 52, 52, 55, 57, 52, 57, 55, 53, 52] } },
+  { id: 'fc-sw-bridges', deck: 'Songwriting', front: 'Why avoid tonic (I) during a bridge?', back: 'Starves the ear of home so the final chorus explodes', unlockedBy: { roadmap: ['rm-sw-bridges'] }, desc: 'Pair with a half-time drop or deceptive shift for maximum payoff.', play: { kind: 'progression', chords: [[55, 59, 62, 65], [44, 56, 60, 63], [46, 58, 62, 65], [48, 60, 64, 67]], preferFlats: true } },
+  { id: 'fc-sw-three-lanes', deck: 'Songwriting', front: 'The 3 Vertical Register Lanes', back: 'Low roots (<C3) · Mid bed (C3–C5) · Top hook (C4–C6)', unlockedBy: { roadmap: ['rm-sw-three-lanes'] }, desc: 'Separate parts vertically to clear mud before touching any mixer.', play: { kind: 'chord', midis: [36, 52, 55, 59, 74] } }
 ];
 
 // =========================================================================
@@ -127,7 +135,7 @@ export const LAB_STAGES = [
 // =========================================================================
 // 3. Music Theory Roadmap (Foundations -> Intermediate -> Advanced)
 // =========================================================================
-export const ROADMAP_LEVEL_XP = { L1: 25, L2: 35, L3: 50, LR: 25 };
+export const ROADMAP_LEVEL_XP = { L1: 25, L2: 35, L3: 50, LR: 25, LS: 35 };
 
 export const ROADMAP_CHAPTERS = [
   {
@@ -208,6 +216,18 @@ export const ROADMAP_CHAPTERS = [
       { id: 'rm-key-sigs', title: 'Key Signatures & Accidentals', form: '♯ order: F C G D A E B · ♭: B E A D G C F', desc: 'Decode the sharps/flats stamped at the start of any chart in seconds.', play: { kind: 'scale', midis: [62, 64, 66, 67, 69, 71, 73, 74] } },
       { id: 'rm-lead-sheets', title: 'Reading Chords & Lead Sheets', form: 'Cmaj7 · Am7/G · Fadd9 · ||: repeat :||', desc: 'Read real-world chord charts and gig sheets effortlessly.', play: { kind: 'progression', chords: [[60, 64, 67, 71], [55, 57, 60, 64], [53, 57, 60, 67]] } },
       { id: 'rm-score-dynamics', title: 'Score Dynamics & Articulation Symbols', form: 'p / mf / f · crescendo · staccato · slur', desc: 'Spot expressive performance markings on written scores.', play: { kind: 'scale', midis: [60, 62, 64, 67, 69], crescendo: true } }
+    ]
+  },
+  {
+    id: 'ls-songwriting', level: 'LS', title: 'Side-Track · Songwriting & Arrangement (Optional)',
+    subtitle: 'Optional applied track — turn chords, riffs, and grooves into full songs. Best after Phase 3.',
+    items: [
+      { id: 'rm-sw-loop-to-song', title: 'Loop to Song (Subtractive Arrangement)', form: 'Build peak → Mute layers → Intro · Verse · Chorus', desc: 'Turn one strong 4-bar loop into a full song by removing layers.', play: { kind: 'progression', chords: [[45, 57, 60, 64, 71], [41, 53, 57, 60, 67], [48, 60, 64, 67, 74], [43, 55, 59, 62, 69]] } },
+      { id: 'rm-sw-contrast', title: 'Verse vs. Chorus Contrast', form: 'Harmonic Rhythm · Register · Rotation · Density', desc: 'Stack four simple contrast dials so your chorus hits like a new chapter.', play: { kind: 'progression', chords: [[48, 60, 64, 67, 72], [43, 59, 62, 67, 71], [45, 60, 64, 69, 72], [41, 57, 60, 65, 69]] } },
+      { id: 'rm-sw-vocal-hooks', title: 'Writing Vocal Hooks Over Chords', form: 'Breath space · Anticipation · 9th/4th → 1/3/5', desc: 'Craft catchy, emotionally aching vocal lines that breathe with the groove.', play: { kind: 'progression', chords: [[48, 60, 64, 67, 74], [48, 60, 64, 67, 72]] } },
+      { id: 'rm-sw-riffs-pocket', title: 'Riffs, Motifs & The Bar-4 Break', form: 'A – A – A – B (3× Lock + 1× Twist)', desc: 'Make 1-bar riffs hypnotic instead of repetitive by breaking bar 4.', play: { kind: 'scale', midis: [52, 55, 57, 52, 52, 55, 57, 52, 52, 55, 57, 52, 57, 55, 53, 52] } },
+      { id: 'rm-sw-bridges', title: 'Bridges, Breakdowns & Payoffs', form: 'Pre-Chorus Delay · Half-Time Drop · Modal Shift', desc: 'Reset the listener’s ear in the final third so the last chorus hits twice as hard.', play: { kind: 'progression', chords: [[55, 59, 62, 65], [44, 56, 60, 63], [46, 58, 62, 65], [48, 60, 64, 67]] } },
+      { id: 'rm-sw-three-lanes', title: 'The 3-Lane Arrangement Rule', form: 'Low Foundation · Mid Chord Bed · Top Hook/Shimmer', desc: 'Separate bass, chords, and melody by register so songs sound massive.', play: { kind: 'chord', midis: [36, 52, 55, 59, 74] } }
     ]
   }
 ];

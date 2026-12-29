@@ -75,7 +75,7 @@ function runBeatVisualizer(root, play) {
   }, Math.round(play.pattern.length * stepMs + 80)));
 }
 
-const LEVEL_NAMES = { L1: 'Foundations', L2: 'Intermediate', L3: 'Advanced', LR: 'Reading', ALL: 'All' };
+const LEVEL_NAMES = { L1: 'Foundations', L2: 'Intermediate', L3: 'Advanced', LR: 'Reading', LS: 'Songwriting', ALL: 'All' };
 
 export function isInLesson() {
   return Boolean(activeTopic);
@@ -389,6 +389,7 @@ function renderTimeline(root) {
             <div><span class="lv-pill lv-${ch.level.toLowerCase()}">${LEVEL_NAMES[ch.level]}</span><h3>${esc(ch.title)}</h3></div>
             <span class="rm-count">${chDone}/${ch.items.length}</span>
           </div>
+          ${ch.subtitle ? `<p class="rm-chapter-sub">${esc(ch.subtitle)}</p>` : ''}
           <div class="rm-list">
             ${items.map(item => {
               const done = Boolean(doneMap[item.id]);
@@ -512,7 +513,7 @@ export function renderRoadmap() {
     </div>
 
     <div class="rm-levels" role="tablist">
-      ${['L1', 'L2', 'L3', 'LR', 'ALL'].map(lv => {
+      ${['L1', 'L2', 'L3', 'LR', 'LS', 'ALL'].map(lv => {
         const d = lv === 'ALL' ? tracks.harmony.done : tracks.harmony[lv].done;
         const t = lv === 'ALL' ? tracks.harmony.total : tracks.harmony[lv].total;
         const p = Math.round((d / Math.max(1, t)) * 100);

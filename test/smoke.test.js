@@ -123,15 +123,17 @@ test('Theory Lab graph integrity & all dependencies resolve', () => {
   }
 });
 
-test('Roadmap & 100% handcrafted lessons (44 main + 6 Reading side-track) with zero-leak L1', () => {
-  assert.equal(ROADMAP_CHAPTERS.length, 6, `Expected 6 chapters (5 phases + Reading), got ${ROADMAP_CHAPTERS.length}`);
+test('Roadmap & 100% handcrafted lessons (44 main + 6 Reading + 6 Songwriting) with zero-leak L1', () => {
+  assert.equal(ROADMAP_CHAPTERS.length, 7, `Expected 7 chapters (5 phases + Reading + Songwriting), got ${ROADMAP_CHAPTERS.length}`);
   assert.equal(new Set(ALL_ROADMAP_ITEMS.map(i => i.id)).size, ALL_ROADMAP_ITEMS.length);
-  assert.equal(ALL_ROADMAP_ITEMS.length, 50);
+  assert.equal(ALL_ROADMAP_ITEMS.length, 56);
 
-  const mainItems = ALL_ROADMAP_ITEMS.filter(i => i.level !== 'LR');
+  const mainItems = ALL_ROADMAP_ITEMS.filter(i => i.level !== 'LR' && i.level !== 'LS');
   const readingItems = ALL_ROADMAP_ITEMS.filter(i => i.level === 'LR');
+  const songwritingItems = ALL_ROADMAP_ITEMS.filter(i => i.level === 'LS');
   assert.equal(mainItems.length, 44);
   assert.equal(readingItems.length, 6);
+  assert.equal(songwritingItems.length, 6);
 
   for (const item of ALL_ROADMAP_ITEMS) {
     assert.ok(LESSON_CONTENT[item.id], `Missing handcrafted lesson for ${item.id}`);
