@@ -185,7 +185,7 @@ test('v2.0 automated curriculum validator: word cap, glyphs, groups, white-key b
     'rm-extensions:S8:[36,40,43,47,50]',
     'rm-sw-three-lanes:S3:[36,40,43,47,48]',
     'rm-sw-three-lanes:S6:[36,40,43,47,48]',
-    'rm-sw-three-lanes:S7:[36,40,43,47,48]'
+    'rm-sw-three-lanes:S7:[41,45,48,52,53]'
   ]);
   const glyphRe = /[\u{1D15D}\u{1D15E}\u{1D13B}\u{1D13C}\u{1D13D}\u{1D13E}]/u;
 
@@ -244,4 +244,53 @@ test('v2.0 automated curriculum validator: word cap, glyphs, groups, white-key b
   assert.equal(totalScreens, 540);
   assert.equal(guidedCount, 57);
   assert.equal(pianoQuizCount, 52);
+});
+
+test('v2.0.1 lock-in: metadata, no <code>, 3+ quiz options, <=24st guidedTouch & voicing fixes', () => {
+  const expectedCounts = { L1: 16, L2: 21, L3: 18, LR: 7, LS: 6 };
+  const expectedXp = { L1: 25, L2: 35, L3: 50, LR: 25, LS: 35 };
+  const counts = { L1: 0, L2: 0, L3: 0, LR: 0, LS: 0 };
+
+  for (const item of ALL_ROADMAP_ITEMS) {
+    const lesson = LESSON_CONTENT[item.id];
+    assert.equal(lesson.level, item.level, `${item.id} level mismatch`);
+    assert.equal(lesson.xp, expectedXp[item.level], `${item.id} xp mismatch`);
+    counts[item.level]++;
+
+    lesson.slides.forEach((s, i) => {
+      const sn = i + 1;
+      assert.ok(!/<code>/i.test(JSON.stringify(s)), `${item.id} S${sn} leaks raw <code> tag`);
+      if (s.quiz) {
+        assert.ok(s.quiz.options.length >= 3, `${item.id} S${sn} quiz has only ${s.quiz.options.length} options`);
+        assert.ok(s.quiz.answer >= 0 && s.quiz.answer < s.quiz.options.length, `${item.id} S${sn} quiz answer out of bounds`);
+      }
+      if (s.guidedTouch) {
+        const notes = [...(s.guidedTouch.heldMidis || []), s.guidedTouch.targetMidi];
+        const frame = computeWhiteKeyFrame(notes);
+        assert.ok(Math.max(...notes) - Math.min(...notes) <= 24, `${item.id} S${sn} guidedTouch raw span > 24`);
+        assert.ok(frame.endMidi - frame.startMidi <= 24, `${item.id} S${sn} guidedTouch frame span > 24`);
+        const osa = s.guidedTouch.onSuccessAudio;
+        const isSimultaneous = osa?.kind === 'chord' || (osa?.kind === 'interval' && osa.melodic === false);
+        if (isSimultaneous && Array.isArray(osa?.midis) && osa.midis.length >= 2) {
+          assert.equal(new Set(osa.midis).size, osa.midis.length, `${item.id} S${sn} doubled unison onSuccessAudio`);
+        }
+      }
+    });
+  }
+
+  assert.deepEqual(counts, expectedCounts);
+  assert.deepEqual(LESSON_CONTENT['rm-guide-tones'].slides[2].audio[1].play.chords[2], [43, 53, 59]);
+  assert.deepEqual(LESSON_CONTENT['rm-cadences'].slides[6].audio[0].play.chords, [[55, 59, 62], [60, 64, 67], [55, 59, 62]]);
+  assert.deepEqual(LESSON_CONTENT['rm-deceptive'].slides[6].audio[0].play.chords, [[43, 55, 59, 62], [50, 57, 60, 66], [52, 59, 64, 67]]);
+  assert.deepEqual(LESSON_CONTENT['rm-sw-bridges'].slides[5].audio[0].play.chords, [[45, 57, 60, 64], [41, 53, 57, 60], [43, 55, 59, 62, 65], [48, 60, 64, 67]]);
+  assert.deepEqual(LESSON_CONTENT['rm-sw-three-lanes'].slides[6].audio[0].play.chords, [[41, 45, 48, 52, 53], [41, 57, 60, 64, 79]]);
+
+  // Verify solo polyrhythm layers resolve step count via max length
+  const polyA = LESSON_CONTENT['rm-polyrhythms'].slides[2].audio;
+  assert.equal(Math.max(polyA[0].play.layers.low.length, polyA[0].play.layers.high.length), 12);
+  assert.equal(Math.max(polyA[1].play.layers.low.length, polyA[1].play.layers.high.length), 12);
+
+  // Verify MIDI-integer-set grading ignores enharmonic spelling labels
+  assert.equal(samePitchClassSet([71, 68, 65, 61], LESSON_CONTENT['rm-tritone-sub'].slides[7].pianoQuiz.target), true);
+  assert.equal(samePitchClassSet([70, 67, 64, 61], LESSON_CONTENT['rm-passing-dim'].slides[7].pianoQuiz.target), true);
 });

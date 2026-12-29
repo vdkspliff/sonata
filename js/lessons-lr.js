@@ -52,7 +52,7 @@ export const LESSONS_LR = {
           instruction: 'Tap <strong>G4</strong> — the anchor note circled by the treble clef spiral.',
           heldMidis: [],
           targetMidi: 67,
-          onSuccessAudio: { kind: 'interval', midis: [67, 67], melodic: false },
+          onSuccessAudio: { kind: 'scale', midis: [67] },
           successText: 'G4 on line 2 unlocks every neighboring note instantly.'
         }
       },
@@ -73,7 +73,7 @@ export const LESSONS_LR = {
         ],
         quiz: {
           prompt: 'Was this line moving by steps or skipping in 3rds?',
-          options: ['Stepwise (line-to-space)', 'Skipping in 3rds (line-to-line)'],
+          options: ['Stepwise (line-to-space)', 'Skipping in 3rds (line-to-line)', 'Repeating the exact same pitch', 'Half-step chromatic creep'],
           answer: 1,
           explain: 'E4 → G4 → B4 skips across three consecutive treble lines.'
         }
@@ -120,7 +120,7 @@ export const LESSONS_LR = {
           instruction: 'Tap <strong>F3</strong> — the anchor line framed by the two bass-clef dots.',
           heldMidis: [],
           targetMidi: 53,
-          onSuccessAudio: { kind: 'interval', midis: [53, 53], melodic: false },
+          onSuccessAudio: { kind: 'scale', midis: [53] },
           successText: 'F3 sits a perfect 5th below Middle C.'
         }
       },
@@ -141,7 +141,7 @@ export const LESSONS_LR = {
         ],
         quiz: {
           prompt: 'Which clef register did you just hear?',
-          options: ['Low Bass Clef lines', 'High Treble Clef lines'],
+          options: ['Low Bass Clef lines', 'High Treble Clef lines', 'High glassy black keys', 'Middle C unison repeat'],
           answer: 0,
           explain: 'G2–B2–D3 sits deep in the bass clef register.'
         }
@@ -273,7 +273,7 @@ export const LESSONS_LR = {
         ],
         quiz: {
           prompt: 'What happened on beat 3?',
-          options: ['Held across beat 3 (Tied)', 'Re-attacked on beat 3 (Untied)'],
+          options: ['Held across beat 3 (Tied)', 'Re-attacked on beat 3 (Untied)', '3/4 waltz pulse', '6/8 rolling sway'],
           answer: 0,
           explain: 'Silence on the attack slot of beat 3 holds the prior note smoothly through.'
         }
@@ -342,7 +342,7 @@ export const LESSONS_LR = {
         ],
         quiz: {
           prompt: 'Which scale did you just hear?',
-          options: ['Correct D major (with F♯ & C♯)', 'Missing key signature (D Dorian)'],
+          options: ['Correct D major (with F♯ & C♯)', 'Missing key signature (D Dorian)', 'Chromatic 12-note climb', 'Flat pentatonic box'],
           answer: 0,
           explain: 'Bright F♯ and the C♯ → D leading tone confirm D major.'
         }
@@ -412,7 +412,7 @@ export const LESSONS_LR = {
         ],
         quiz: {
           prompt: 'Which bass motion did you hear?',
-          options: ['Descending slash bass (A → G → F)', 'Locked pedal note'],
+          options: ['Descending slash bass (A → G → F)', 'Locked pedal note', 'Ascending octave leap', 'Static repeated triad'],
           answer: 0,
           explain: 'Am7 → Am7/G → Fadd9 walks smoothly down the bass.'
         }
@@ -482,7 +482,7 @@ export const LESSONS_LR = {
         ],
         quiz: {
           prompt: 'Which articulation did you hear?',
-          options: ['Staccato (short, detached)', 'Legato (smooth)'],
+          options: ['Staccato (short, detached)', 'Legato (smooth)', 'Gradual crescendo swell', 'Sustained held chord'],
           answer: 0,
           explain: 'Crisp silence between every attack defines staccato.'
         }

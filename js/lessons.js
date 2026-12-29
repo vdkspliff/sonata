@@ -8,16 +8,25 @@ import { LESSONS_L2 } from './lessons-l2.js';
 import { LESSONS_L3 } from './lessons-l3.js';
 import { LESSONS_LR } from './lessons-lr.js';
 import { LESSONS_LS } from './lessons-ls.js';
-import { ALL_ROADMAP_ITEMS } from './data.js';
+import { ALL_ROADMAP_ITEMS, ROADMAP_BY_ID, ROADMAP_LEVEL_XP } from './data.js';
 import { esc } from './utils.js';
 
-export const LESSON_CONTENT = {
+const RAW_LESSONS = {
   ...LESSONS_L1,
   ...LESSONS_L2,
   ...LESSONS_L3,
   ...LESSONS_LR,
   ...LESSONS_LS
 };
+
+export const LESSON_CONTENT = Object.fromEntries(
+  Object.entries(RAW_LESSONS).map(([id, lesson]) => {
+    const item = ROADMAP_BY_ID.get(id);
+    const level = item?.level;
+    const xp = ROADMAP_LEVEL_XP[level] ?? 25;
+    return [id, { ...lesson, level, xp }];
+  })
+);
 
 function hashSeed(str) {
   let h = 2166136261;

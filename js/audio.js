@@ -341,9 +341,10 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
 }
 
 export function playChord(midis = [], { duration = 1.25, delay = 0, strum = 0.022, velocity = 0.72 } = {}) {
-  if (!midis.length) return;
-  const scaledVel = velocity / Math.max(1, Math.sqrt(midis.length / 2.2));
-  midis.forEach((m, i) => playNote(m, { duration, delay: delay + i * strum, velocity: scaledVel }));
+  const unique = [...new Set(midis)];
+  if (!unique.length) return;
+  const scaledVel = velocity / Math.max(1, Math.sqrt(unique.length / 2.2));
+  unique.forEach((m, i) => playNote(m, { duration, delay: delay + i * strum, velocity: scaledVel }));
 }
 
 export function playInterval(midis = [], { melodic = true, descending = false, gap = 0.55, velocity = 0.85 } = {}) {

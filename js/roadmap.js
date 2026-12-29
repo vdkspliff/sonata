@@ -309,7 +309,11 @@ function renderLessonPlayer(root) {
   const needsCheck = (slide.quiz && quizPicked === null)
     || (slide.pianoQuiz && pianoResult !== 'correct')
     || (slide.guidedTouch && !guidedDone);
-  const visualCfg = (!slide.quiz && !slide.pianoQuiz && !slide.guidedTouch)
+  const isBlindAudioQuiz = Boolean(slide.quiz && slide.audio?.length);
+  const revealQuizVisual = isBlindAudioQuiz && quizPicked !== null;
+  const showBeatViz = (!isBlindAudioQuiz || revealQuizVisual)
+    && !slide.piano && !slide.staff && slide.audio?.some(a => a.play?.kind === 'rhythm');
+  const visualCfg = ((!slide.quiz || revealQuizVisual) && !slide.pianoQuiz && !slide.guidedTouch)
     ? getSlideVisualConfig(slide, activeAudioIdx)
     : null;
 
@@ -391,13 +395,13 @@ function renderLessonPlayer(root) {
             </div>
           `
         ) : ''}
-        ${!slide.piano && !slide.staff && !visualCfg && slide.audio?.some(a => a.play?.kind === 'rhythm') ? (() => {
+        ${showBeatViz && !visualCfg ? (() => {
           const rPlay = slide.audio.find(a => a.play?.kind === 'rhythm')?.play;
           const isDual = Boolean(rPlay?.layers?.high?.length && rPlay?.layers?.low?.length);
           return `<div class="beat-viz ${isDual ? 'is-dual' : ''}" id="lp-beat-viz" role="presentation">${renderBeatVizHtml(rPlay)}</div>`;
         })() : ''}
 
-        ${slide.staff ? `<div class="lab-staff">${renderStaffSVG(slide.staff.midis, { stacked: slide.staff.stacked, width: 280, height: slide.staff.clef === 'grand' ? 156 : 112, clef: slide.staff.clef || 'treble', preferFlats: Boolean(slide.staff.preferFlats) })}</div>` : ''}
+        ${slide.staff && (!isBlindAudioQuiz || revealQuizVisual) ? `<div class="lab-staff">${renderStaffSVG(slide.staff.midis, { stacked: slide.staff.stacked, width: 280, height: slide.staff.clef === 'grand' ? 156 : 112, clef: slide.staff.clef || 'treble', preferFlats: Boolean(slide.staff.preferFlats) })}</div>` : ''}
         ${visualCfg ? `
           <div class="lp-visual-head">
             <div class="segmented-bar is-mini-toggle" role="group" aria-label="Visual mode">

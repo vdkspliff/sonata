@@ -88,7 +88,7 @@ export const LESSONS_L2 = {
       {
         title: 'Check 2: Build in a new key',
         pianoQuiz: {
-          prompt: 'Build an <strong>F minor triad</strong> (<code>F – A♭ – C</code>) using the 3 + 4 spacing.',
+          prompt: 'Build an <strong>F minor triad</strong> (<strong>F – A♭ – C</strong>) using the 3 + 4 spacing.',
           target: [65, 68, 72],
           preferFlats: true,
           explain: 'F (root) + A♭ (3 semitones up) + C (7 semitones up) builds F minor.'
@@ -227,7 +227,7 @@ export const LESSONS_L2 = {
         ],
         quiz: {
           prompt: 'Which movement did you just hear?',
-          options: ['Major → Minor (I → ii)', 'Major → Major (I → IV)'],
+          options: ['Major → Minor (I → ii)', 'Major → Major (I → IV)', 'Major → Diminished (I → vii°)', 'Minor → Major (ii → I)'],
           answer: 0,
           explain: 'C major stepping up into D minor (ii) shifts from bright to wistful.'
         }
@@ -300,7 +300,7 @@ export const LESSONS_L2 = {
         ],
         quiz: {
           prompt: 'Which progression did you just hear?',
-          options: ['i – ♭VI – ♭VII – i (minor rock lift)', 'I – IV – V – I (major)'],
+          options: ['i – ♭VI – ♭VII – i (minor rock lift)', 'I – IV – V – I (major)', 'i – ii° – i (diminished loop)', 'I – V – I (major cadence)'],
           answer: 0,
           explain: 'Am → F → G → Am marches upward through major ♭VI and ♭VII back to minor home.'
         }
@@ -371,7 +371,7 @@ export const LESSONS_L2 = {
         ],
         quiz: {
           prompt: 'Where does the second chord leave you?',
-          options: ['Settled at Home', 'Leaning with Dominant Pull'],
+          options: ['Settled at Home', 'Leaning with Dominant Pull', 'Floating Subdominant Lift', 'Silent rest'],
           answer: 1,
           explain: 'Landing on V (G) leaves an active pull demanding to resolve back to C.'
         }
@@ -438,7 +438,7 @@ export const LESSONS_L2 = {
       {
         title: 'Check 1: Blind ear check',
         audio: [
-          { label: '♪ Listen carefully', play: { kind: 'progression', chords: [[60, 64, 67], [55, 59, 62]] } }
+          { label: '♪ Listen carefully', play: { kind: 'progression', chords: [[55, 59, 62], [60, 64, 67], [55, 59, 62]] } }
         ],
         quiz: {
           prompt: 'Which cadence did you hear in the key of G?',
@@ -515,7 +515,7 @@ export const LESSONS_L2 = {
         ],
         quiz: {
           prompt: 'Which rotation did you just hear?',
-          options: ['Bright I–V–vi–IV', 'Moody vi–IV–I–V'],
+          options: ['Bright I–V–vi–IV', 'Moody vi–IV–I–V', 'Floating IV–I–V–vi', 'Half Cadence (→ V)'],
           answer: 1,
           explain: 'Launching on Am (vi) keeps the entire four-chord loop melancholic.'
         }
@@ -585,7 +585,7 @@ export const LESSONS_L2 = {
         ],
         quiz: {
           prompt: 'What made those chord transitions glide so smoothly?',
-          options: ['Smooth inverted voice leading', 'Jumpy root blocks'],
+          options: ['Smooth inverted voice leading', 'Jumpy root blocks', 'Power-chord parallel 5ths', 'Unison octave jump'],
           answer: 0,
           explain: 'Inversions hold shared notes steady and move neighboring tones by small steps.'
         }
@@ -654,7 +654,7 @@ export const LESSONS_L2 = {
         ],
         quiz: {
           prompt: 'What is the bass line doing underneath these chords?',
-          options: ['Descending walking bass', 'Locked pedal drone'],
+          options: ['Descending walking bass', 'Locked pedal drone', 'Jumpy root-position leaps', 'Ascending chromatic scale'],
           answer: 1,
           explain: 'The low C holds steady throughout while triads change overhead.'
         }
@@ -720,7 +720,7 @@ export const LESSONS_L2 = {
         ],
         quiz: {
           prompt: 'Which feel did you just hear?',
-          options: ['Square on-beat landing', 'Anticipated & of 4 push'],
+          options: ['Square on-beat landing', 'Anticipated & of 4 push', '3/4 waltz sway', '6/8 compound roll'],
           answer: 1,
           explain: 'Beat 4 stays silent and the & of 4 launches early.'
         }
@@ -1134,7 +1134,7 @@ export const LESSONS_L2 = {
       {
         title: 'Check 1: Blind ear check',
         audio: [
-          { label: '♪ Listen carefully', play: { kind: 'progression', chords: [[50, 57, 60, 66], [52, 59, 64, 67]] } }
+          { label: '♪ Listen carefully', play: { kind: 'progression', chords: [[43, 55, 59, 62], [50, 57, 60, 66], [52, 59, 64, 67]] } }
         ],
         quiz: {
           prompt: 'How did D7 resolve in the key of G?',
@@ -1279,7 +1279,7 @@ export const LESSONS_L2 = {
         ],
         quiz: {
           prompt: 'What connected C and Dm7?',
-          options: ['Plain diatonic climb', 'Chromatic passing °7 bridge'],
+          options: ['Plain diatonic climb', 'Chromatic passing °7 bridge', 'Deceptive twist (V7 → vi)', 'Plagal sigh (IV → I)'],
           answer: 1,
           explain: 'C♯°7 slipped cleanly into the half-step crack between C and D.'
         }
@@ -1287,7 +1287,7 @@ export const LESSONS_L2 = {
       {
         title: 'Check 2: Build C♯°7',
         pianoQuiz: {
-          prompt: 'Tap <strong>C♯°7</strong> (<code>C♯ – E – G – B♭</code>).',
+          prompt: 'Tap <strong>C♯°7</strong> (<strong>C♯ – E – G – B♭</strong>).',
           target: [61, 64, 67, 70],
           preferFlats: true,
           noteLabels: { 61: 'C♯', 70: 'B♭' },
@@ -1325,7 +1325,7 @@ export const LESSONS_L2 = {
         title: 'Let the melody exhale',
         guidedTouch: {
           instruction: 'C, E, and G are held underneath aching F5. Tap <strong>E5</strong> to let the tension exhale cleanly.',
-          heldMidis: [48, 60, 64, 67],
+          heldMidis: [60, 64, 67],
           targetMidi: 76,
           onSuccessAudio: { kind: 'progression', chords: [[48, 60, 64, 67, 77], [48, 60, 64, 67, 76]] },
           successText: 'That gentle 4 → 3 exhale is pure emotional vocal phrasing.'
@@ -1352,7 +1352,7 @@ export const LESSONS_L2 = {
         ],
         quiz: {
           prompt: 'What melodic move did you hear over C?',
-          options: ['Tension → release (9 → 1)', 'Static chord tone'],
+          options: ['Tension → release (9 → 1)', 'Static chord tone', 'Half-step bass pedal', 'Diminished °7 climb'],
           answer: 0,
           explain: 'D5 (9th) leaned above C major before exhaling down to root C5.'
         }
@@ -1426,7 +1426,7 @@ export const LESSONS_L2 = {
         ],
         quiz: {
           prompt: 'How did this phrase end?',
-          options: ['Open Question (unfinished)', 'Closed Answer (home)'],
+          options: ['Open Question (unfinished)', 'Closed Answer (home)', 'Static single note', 'Diminished cliffhanger'],
           answer: 0,
           explain: 'Pausing on D leaves an unfinished question demanding a home answer on C.'
         }
@@ -1503,7 +1503,7 @@ export const LESSONS_L2 = {
         ],
         quiz: {
           prompt: 'What did you just hear?',
-          options: ['Transposed I–V–vi–IV in a new key', 'Unrelated minor progression'],
+          options: ['Transposed I–V–vi–IV in a new key', 'Unrelated minor progression', 'Chromatic passing °7 climb', 'Locked pedal bass drone'],
           answer: 0,
           explain: 'D → A → Bm → G keeps the exact I–V–vi–IV shape shifted up into D major.'
         }

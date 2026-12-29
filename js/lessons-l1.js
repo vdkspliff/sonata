@@ -192,7 +192,7 @@ export const LESSONS_L1 = {
           heldMidis: [],
           targetMidi: 60,
           hideLabels: true,
-          onSuccessAudio: { kind: 'interval', midis: [60, 60], melodic: false },
+          onSuccessAudio: { kind: 'scale', midis: [60] },
           successText: 'Locked in — C always sits just left of the 2-black-key pair.'
         }
       },
@@ -203,7 +203,7 @@ export const LESSONS_L1 = {
           heldMidis: [],
           targetMidi: 65,
           hideLabels: true,
-          onSuccessAudio: { kind: 'interval', midis: [65, 65], melodic: false },
+          onSuccessAudio: { kind: 'scale', midis: [65] },
           successText: 'Perfect — F always anchors the left side of the 3-black-key group.'
         }
       },
@@ -862,7 +862,7 @@ export const LESSONS_L1 = {
         ],
         quiz: {
           prompt: 'Which scale did you just hear?',
-          options: ['Natural Minor', 'Major Scale'],
+          options: ['Natural Minor', 'Major Scale', 'Major Pentatonic', 'Chromatic climb'],
           answer: 0,
           explain: 'C Natural Minor carries the lowered ♭3 (E♭), ♭6 (A♭), and ♭7 (B♭).'
         }
@@ -935,7 +935,7 @@ export const LESSONS_L1 = {
         ],
         quiz: {
           prompt: 'Which scale did you just hear?',
-          options: ['Major Scale', 'Natural Minor'],
+          options: ['Major Scale', 'Natural Minor', 'Chromatic climb', 'Octave leap'],
           answer: 0,
           explain: 'D Major carries the bright Major 3rd (F♯) and C♯ → D leading tone.'
         }
@@ -1005,7 +1005,7 @@ export const LESSONS_L1 = {
         ],
         quiz: {
           prompt: 'Which pentatonic flavor did you just hear?',
-          options: ['Minor Pentatonic', 'Major Pentatonic'],
+          options: ['Minor Pentatonic', 'Major Pentatonic', 'Natural Minor', 'Major Scale'],
           answer: 0,
           explain: 'Listen for the minor 3rd jump (D → F): D Minor Pentatonic (D–F–G–A–C–D).'
         }
@@ -1139,7 +1139,7 @@ export const LESSONS_L1 = {
         ],
         quiz: {
           prompt: 'Which feel did you just hear?',
-          options: ['Standard 4/4 backbeat', 'Half-time drop'],
+          options: ['Standard 4/4 backbeat', 'Half-time drop', '3/4 waltz', '6/8 sway'],
           answer: 1,
           explain: 'Snare hitting once on beat 3 cuts the perceived backbeat speed in half.'
         }

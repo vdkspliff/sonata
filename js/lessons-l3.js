@@ -59,7 +59,7 @@ export const LESSONS_L3 = {
         ],
         quiz: {
           prompt: 'Which rung did you just hear?',
-          options: ['Brightest rung (Lydian ♯4)', 'Darkest crush (Phrygian ♭2)'],
+          options: ['Brightest rung (Lydian ♯4)', 'Darkest crush (Phrygian ♭2)', 'Minor with flat 6th (Aeolian)', 'Major with flat 7th (Mixolydian)'],
           answer: 0,
           explain: 'C Lydian shines brightly with its raised F♯ (♯4).'
         }
@@ -87,7 +87,7 @@ export const LESSONS_L3 = {
       },
       {
         title: 'One key lifts the curtain',
-        body: 'Listen to the exact same loop with <strong>one single note</strong> moved up a half-step (<code>B♭ → B</code>).',
+        body: 'Listen to the exact same loop with <strong>one single note</strong> moved up a half-step (<strong>B♭ → B</strong>).',
         compareMode: true,
         audio: [
           { label: 'A: Normal Minor (Dm → Gm)', play: { kind: 'progression', chords: [[50, 53, 57], [55, 58, 62]], preferFlats: true, accentMidis: [58] } },
@@ -105,7 +105,7 @@ export const LESSONS_L3 = {
       },
       {
         title: 'Name what you built',
-        body: 'That sound is <strong>Dorian</strong> — a regular minor scale with just <strong>one raised note</strong>: the 6th (<code>B♭ → B</code>).',
+        body: 'That sound is <strong>Dorian</strong> — a regular minor scale with just <strong>one raised note</strong>: the 6th (<strong>B♭ → B</strong>).',
         piano: { startMidi: 60, endMidi: 76, highlights: [62, 64, 65, 67, 69, 71, 72, 74], accentMidis: [71], rootMidi: 62 },
         audio: [
           { label: '♪ D Dorian scale (bright B♮)', play: { kind: 'scale', midis: [62, 64, 65, 67, 69, 71, 72, 74], accentMidis: [71] } }
@@ -149,7 +149,7 @@ export const LESSONS_L3 = {
       },
       {
         title: 'Songwriter move',
-        body: 'Keep your verse in sad minor (<code>i → iv</code>), then flip that <code>iv</code> chord major (<code>IV</code>) in the chorus to let light in without changing keys.',
+        body: 'Keep your verse in sad minor (<strong>i → iv</strong>), then flip that <strong>iv</strong> chord major (<strong>IV</strong>) in the chorus to let light in without changing keys.',
         audio: [
           { label: '♪ Am → Dm → Am → D', play: { kind: 'progression', chords: [[45, 57, 60, 64], [50, 57, 62, 65], [45, 57, 60, 64], [50, 57, 62, 66]] } }
         ]
@@ -286,7 +286,7 @@ export const LESSONS_L3 = {
         ],
         quiz: {
           prompt: 'Which flavor did you hear over held bass F?',
-          options: ['Plain Major', 'Floating Lydian (♯4)'],
+          options: ['Plain Major (I → ii)', 'Floating Lydian (I → II/I, ♯4)', 'Mixolydian (I → ♭VII)', 'Natural Minor'],
           answer: 1,
           explain: 'G major over F bass introduces B♮ (♯4) — pure F Lydian wonder.'
         }
@@ -314,7 +314,7 @@ export const LESSONS_L3 = {
       },
       {
         title: 'One note makes it menacing',
-        body: 'Normal E minor steps up a whole step (<code>E → F♯</code>). Crush that 2nd note down to <strong>F</strong> and you get <strong>Phrygian</strong>.',
+        body: 'Normal E minor steps up a whole step (<strong>E → F♯</strong>). Crush that 2nd note down to <strong>F</strong> and you get <strong>Phrygian</strong>.',
         compareMode: true,
         audio: [
           { label: 'A: E Natural Minor (F♯)', play: { kind: 'scale', midis: [52, 54, 55, 57, 59, 60, 62, 64], accentMidis: [54] } },
@@ -362,7 +362,7 @@ export const LESSONS_L3 = {
       {
         title: 'Check 2: Apply in a new key',
         pianoQuiz: {
-          prompt: 'In <strong>A Phrygian</strong>, build the heavy <strong>♭II</strong> chord sitting one half-step above A (<strong>B♭ major</strong>: <code>B♭ – D – F</code>).',
+          prompt: 'In <strong>A Phrygian</strong>, build the heavy <strong>♭II</strong> chord sitting one half-step above A (<strong>B♭ major: B♭ – D – F</strong>).',
           target: [58, 62, 65],
           preferFlats: true,
           explain: 'B♭ major drops straight down a half-step back into A minor / A5.'
@@ -370,7 +370,7 @@ export const LESSONS_L3 = {
       },
       {
         title: 'Arrangement rule',
-        body: 'Keep low <code>1 ↔ ♭2</code> riffs lean (power chords or single notes) so distortion stays crushing — save lush <code>♭IImaj7</code> voicings for clean/reverb layers.',
+        body: 'Keep low <strong>1 ↔ ♭2</strong> riffs lean (power chords or single notes) so distortion stays crushing — save lush <strong>♭IImaj7</strong> voicings for clean/reverb layers.',
         audio: [
           { label: '♪ E5 → F5 → Fmaj7/E → E5', play: { kind: 'progression', chords: [[40, 47, 52], [41, 48, 53], [40, 53, 57, 60, 64], [40, 47, 52]] } }
         ]
@@ -433,7 +433,7 @@ export const LESSONS_L3 = {
         ],
         quiz: {
           prompt: 'Which turnaround did you hear in E minor?',
-          options: ['Natural Minor (v7 → i)', 'Harmonic Minor (V7 → i)'],
+          options: ['Natural Minor (v7 → i)', 'Harmonic Minor (V7 → i)', 'Dorian (i → IV)', 'Phrygian (♭II → i)'],
           answer: 1,
           explain: 'B7 brings in D♯ — the raised leading tone of E Harmonic Minor.'
         }
@@ -503,7 +503,7 @@ export const LESSONS_L3 = {
         ],
         quiz: {
           prompt: 'Which progression did you hear in G major?',
-          options: ['Pure diatonic major', 'Borrowed minor iv'],
+          options: ['Pure diatonic major', 'Borrowed minor iv', 'Phrygian ♭II crush', 'Lydian II lift'],
           answer: 1,
           explain: 'G → C → Cm → G steals Cm from parallel G minor.'
         }
@@ -646,7 +646,7 @@ export const LESSONS_L3 = {
         ],
         quiz: {
           prompt: 'Which chord shift did you just hear?',
-          options: ['Diatonic 3rd', 'Chromatic Mediant'],
+          options: ['Diatonic 3rd', 'Chromatic Mediant', 'Borrowed minor iv', 'Plagal cadence (IV → I)'],
           answer: 1,
           explain: 'E → G jumps between two major chords a minor 3rd apart, sharing only B.'
         }
@@ -717,7 +717,7 @@ export const LESSONS_L3 = {
         ],
         quiz: {
           prompt: 'Which chord led into D in the key of G?',
-          options: ['Diatonic ii (Am)', 'Secondary dominant V/V (A7)'],
+          options: ['Diatonic ii (Am)', 'Secondary dominant V/V (A7)', 'Borrowed minor iv (Cm)', 'Chromatic mediant (E♭)'],
           answer: 1,
           explain: 'A7 supplies C♯ right below D, firing straight into V.'
         }
@@ -759,7 +759,7 @@ export const LESSONS_L3 = {
         title: 'Float D5 onto Cmaj9',
         guidedTouch: {
           instruction: 'C3, B3, and E4 are spread cleanly. Tap <strong>D5</strong> on top to crown Cmaj9.',
-          heldMidis: [48, 59, 64],
+          heldMidis: [59, 64],
           targetMidi: 74,
           onSuccessAudio: { kind: 'chord', midis: [48, 59, 64, 74] },
           successText: 'Wide spacing lets the 9th shimmer cleanly above the chord bed.'
@@ -793,7 +793,7 @@ export const LESSONS_L3 = {
         ],
         quiz: {
           prompt: 'Which voicing eliminates low-end critical-band mud?',
-          options: ['First clustered voicing', 'Second spread voicing'],
+          options: ['First clustered voicing', 'Second spread voicing', 'Both equally muddy', 'Neither contains a chord'],
           answer: 1,
           explain: 'Spreading tones out of the low register keeps intervals crystal clear.'
         }
@@ -830,7 +830,7 @@ export const LESSONS_L3 = {
         compareMode: true,
         audio: [
           { label: 'A: Full root blocks', play: { kind: 'progression', chords: [[57, 60, 64, 67], [50, 53, 57, 60], [55, 59, 62, 65], [48, 52, 55, 59]] } },
-          { label: 'B: Smooth guide-tone shells', play: { kind: 'progression', chords: [[45, 55, 60], [50, 53, 60], [55, 53, 59], [48, 52, 59]] } }
+          { label: 'B: Smooth guide-tone shells', play: { kind: 'progression', chords: [[45, 55, 60], [50, 53, 60], [43, 53, 59], [48, 52, 59]] } }
         ]
       },
       {
@@ -862,7 +862,7 @@ export const LESSONS_L3 = {
         ],
         quiz: {
           prompt: 'Which approach did you hear?',
-          options: ['Jumpy root-position blocks', 'Minimalist guide-tone shells'],
+          options: ['Jumpy root-position blocks', 'Minimalist guide-tone shells', 'Locked parallel 5ths', 'Low mud cluster'],
           answer: 1,
           explain: 'Each chord keeps only its root, 3rd, and 7th gliding smoothly.'
         }
@@ -933,7 +933,7 @@ export const LESSONS_L3 = {
         ],
         quiz: {
           prompt: 'How did the bass move into Fmaj7?',
-          options: ['Root-5th drop (C7 → F)', 'Chromatic Tritone Sub (G♭7 → F)'],
+          options: ['Root-5th drop (C7 → F)', 'Chromatic Tritone Sub (G♭7 → F)', 'Plagal sigh (B♭ → F)', 'Locked pedal bass'],
           answer: 1,
           explain: 'G♭7 replaces C7 so the bass glides down half steps: G → G♭ → F.'
         }
@@ -1006,7 +1006,7 @@ export const LESSONS_L3 = {
         ],
         quiz: {
           prompt: 'Which key-change technique did you hear?',
-          options: ['Smooth Pivot Modulation', 'Direct Half-Step Jump'],
+          options: ['Smooth Pivot Modulation', 'Direct Half-Step Jump', 'Borrowed minor iv sigh', 'Plagal cadence (IV → I)'],
           answer: 0,
           explain: 'Am belongs to both C major (vi) and G major (ii), leading smoothly into D7 → G.'
         }
@@ -1148,7 +1148,7 @@ export const LESSONS_L3 = {
         ],
         quiz: {
           prompt: 'Which motion did you just hear?',
-          options: ['Locked parallel block', 'Wide contrary motion'],
+          options: ['Locked parallel block', 'Wide contrary motion', 'Oblique static pedal', 'Single unison line'],
           answer: 1,
           explain: 'Bass steps downward while the upper line climbs cleanly upward.'
         }

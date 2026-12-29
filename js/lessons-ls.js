@@ -57,7 +57,7 @@ export const LESSONS_LS = {
         ],
         quiz: {
           prompt: 'What created the sudden lift halfway through?',
-          options: ['Key change', 'Subtractive layer expansion'],
+          options: ['Key change', 'Subtractive layer expansion', 'Half-time snare drop', 'Direct +1 semitone lift'],
           answer: 1,
           explain: 'Same progression opening from thin 2-note shells into full spread chords.'
         }
@@ -127,7 +127,7 @@ export const LESSONS_LS = {
         ],
         quiz: {
           prompt: 'Which two dials flipped halfway through?',
-          options: ['Faster harmonic rhythm + lift to I', 'Slower rhythm + lower register'],
+          options: ['Faster harmonic rhythm + lift to I', 'Slower rhythm + lower register', '3/4 waltz shift + minor drop', 'Static loop with zero change'],
           answer: 0,
           explain: 'Am held two bars flips into faster bright C → G major.'
         }
@@ -149,7 +149,7 @@ export const LESSONS_LS = {
     slides: [
       {
         title: 'Leave space for hooks to echo',
-        body: 'Memorable vocal lines leave <strong>breath gaps</strong>, enter slightly early, and lean on aching <code>9</code> or <code>4</code> tensions.',
+        body: 'Memorable vocal lines leave <strong>breath gaps</strong>, enter slightly early, and lean on aching <strong>9</strong> or <strong>4</strong> tensions.',
         audio: [
           { label: '♪ Vocal pocket pulse', play: { kind: 'rhythm', pattern: [0, 0, 0, 0, 0, 0, 0, 2, 3, 0, 2, 0, 1, 0, 0, 0], bpm: 104, subdivision: 2, groups: [4, 4, 4, 4] } }
         ]
@@ -172,7 +172,7 @@ export const LESSONS_LS = {
         title: 'Exhale D5 down to C5',
         guidedTouch: {
           instruction: 'C major is held underneath aching D5. Tap <strong>C5</strong> to let the 9th exhale home.',
-          heldMidis: [48, 60, 64, 67],
+          heldMidis: [60, 64, 67],
           targetMidi: 72,
           onSuccessAudio: { kind: 'progression', chords: [[48, 60, 64, 67, 74], [48, 60, 64, 67, 72]] },
           successText: 'That 9 → 1 sigh gives vocal hooks instant emotional pull.'
@@ -197,7 +197,7 @@ export const LESSONS_LS = {
         ],
         quiz: {
           prompt: 'Which melodic move did you hear?',
-          options: ['Tension → release (9 → 1)', 'Octave leap'],
+          options: ['Tension → release (9 → 1)', 'Octave leap', 'Static repeated chord tone', 'Chromatic passing °7'],
           answer: 0,
           explain: 'D5 (9th) leaned above C major before exhaling cleanly to root C5.'
         }
@@ -266,7 +266,7 @@ export const LESSONS_LS = {
         ],
         quiz: {
           prompt: 'Which riff structure did you hear?',
-          options: ['A–A–A–B turnaround', 'Identical 4× loop'],
+          options: ['A–A–A–B turnaround', 'Identical 4× loop', 'Slow 3/4 waltz', 'Sustained ambient pad'],
           answer: 0,
           explain: 'Three locked bars followed by the A→G→F→E descent pull straight back home.'
         }
@@ -325,10 +325,10 @@ export const LESSONS_LS = {
         ]
       },
       {
-        title: 'Watch the groove halve live',
-        body: 'Feel the floor drop into slow motion on Bar 3 while tempo stays identical.',
+        title: 'Bar-8 launchpad into the final chorus',
+        body: 'After starving home for 7 bars, landing on <strong>V7</strong> snaps straight back into a massive final chorus.',
         audio: [
-          { label: '♪ Straight → half-time @120', play: { kind: 'rhythm', pattern: [3, 2, 1, 2, 3, 2, 1, 2, 3, 0, 2, 0, 3, 0, 2, 0], bpm: 120, subdivision: 1, groups: [4, 4, 4, 4] } }
+          { label: '♪ Am → F → G7 → C launchpad', play: { kind: 'progression', chords: [[45, 57, 60, 64], [41, 53, 57, 60], [43, 55, 59, 62, 65], [48, 60, 64, 67]] } }
         ]
       },
       {
@@ -338,7 +338,7 @@ export const LESSONS_LS = {
         ],
         quiz: {
           prompt: 'Which breakdown move kicked in halfway through?',
-          options: ['Half-time drop', '3/4 waltz switch'],
+          options: ['Half-time drop', '3/4 waltz switch', '6/8 compound sway', 'Direct key modulation'],
           answer: 0,
           explain: 'Moving the snare from 2 & 4 onto beat 3 only halves the perceived groove.'
         }
@@ -383,7 +383,7 @@ export const LESSONS_LS = {
         title: 'Crown Lane 3 with shimmer',
         guidedTouch: {
           instruction: 'Low bass and mid bed are clean. Tap <strong>D5</strong> in Lane 3 for airy top shimmer.',
-          heldMidis: [36, 52, 55, 59],
+          heldMidis: [52, 55, 59],
           targetMidi: 74,
           onSuccessAudio: { kind: 'chord', midis: [36, 52, 55, 59, 74] },
           successText: 'Three distinct vertical lanes keep every part crystal clear.'
@@ -404,11 +404,11 @@ export const LESSONS_LS = {
       {
         title: 'Check 1: Blind ear check',
         audio: [
-          { label: '♪ Listen carefully', play: { kind: 'progression', chords: [[36, 40, 43, 47, 48], [36, 52, 55, 59, 74]] } }
+          { label: '♪ Listen carefully', play: { kind: 'progression', chords: [[41, 45, 48, 52, 53], [41, 57, 60, 64, 79]] } }
         ],
         quiz: {
           prompt: 'Why did the second hit sound dramatically clearer?',
-          options: ['Different minor key', 'Vertical 3-lane separation'],
+          options: ['Different minor key', 'Vertical 3-lane separation', 'Half-time drum switch', 'Added distortion pedal'],
           answer: 1,
           explain: 'Moving 3rds and 7ths out of the low octave eliminates mud immediately.'
         }
