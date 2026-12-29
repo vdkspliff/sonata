@@ -449,7 +449,7 @@ export const LESSONS_L1 = {
         ],
         quiz: {
           prompt: 'Listen carefully — which step interval did you just hear?',
-          options: ['Major 2nd (M2)', 'Minor 2nd (m2)', 'Octave', 'Whole step'],
+          options: ['Major 2nd (M2)', 'Minor 2nd (m2)', 'Octave', 'Unison (same note)'],
           answer: 1,
           explain: 'That tight, tense 1-half-step pull is the minor 2nd (m2) — the closest step between two pitches.'
         }
@@ -562,7 +562,7 @@ export const LESSONS_L1 = {
         tip: '<strong>Ear cues:</strong> m3 = heavy opening riff of <em>Smoke on the Water</em> · M3 = first two notes of <em>When the Saints Go Marching In</em>.'
       },
       {
-        title: 'Check 1: Hearing the dark 3rd',
+        title: 'Check 1: Blind ear check — Name the interval',
         audio: [
           { label: '♪ Listen to this interval', play: { kind: 'interval', midis: [60, 63], melodic: false } }
         ],

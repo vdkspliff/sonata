@@ -769,7 +769,7 @@ export const LESSONS_L3 = {
       },
       {
         title: 'Arrangement & Mixing Rules That Actually Matter',
-        body: '• <strong>Rootless Keys With a Bassist:</strong> If a bass guitar or sub-synth is already playing <strong>C</strong>, don’t double it in your left hand! Play just <strong>E–G–B–D</strong> (which is actually an Em7 triad!) — your ear fuses the two into a spotless, stereo-wide <strong>Cmaj9</strong>.<br>• <strong>Watch the Avoid Note:</strong> A natural 11th (F) over a plain <em>major</em> chord rubs harshly against its major 3rd (E). Use <strong>11ths freely on minor chords</strong> (Dm11), or raise it to <strong>♯11</strong> on major chords (Cmaj7♯11).<br>• <strong>Upper Structures:</strong> Build a quick triad from the 5th of a chord on top of its root/7th (like G major over C–B) for instant film-score depth.',
+        body: '• <strong>Rootless Keys With a Bassist:</strong> If a bass guitar or sub-synth is already playing <strong>C</strong>, don’t double it in your left hand! Play just <strong>E–G–B–D</strong> (which is actually an Em7 chord!) — your ear fuses the two into a spotless, stereo-wide <strong>Cmaj9</strong>.<br>• <strong>Watch the Avoid Note:</strong> A natural 11th (F) over a plain <em>major</em> chord rubs harshly against its major 3rd (E). Use <strong>11ths freely on minor chords</strong> (Dm11), or raise it to <strong>♯11</strong> on major chords (Cmaj7♯11).<br>• <strong>Upper Structures:</strong> Build a quick triad from the 5th of a chord on top of its root/7th (like G major over C–B) for instant film-score depth.',
         audio: [
           {
             label: '♪ Dreamy spread loop: Fmaj9 → Am11 → G6/9',
