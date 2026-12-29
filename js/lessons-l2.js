@@ -595,6 +595,7 @@ export const LESSONS_L2 = {
         pianoQuiz: {
           prompt: 'Build <strong>C major in 1st inversion</strong> (E on the bottom): <strong>E4 – G4 – C5</strong>.',
           target: [64, 67, 72],
+          gradingMode: 'exactMidi',
           explain: 'E–G–C keeps C major intact with smoother voice leading.'
         }
       }
@@ -664,6 +665,7 @@ export const LESSONS_L2 = {
         pianoQuiz: {
           prompt: 'Tap <strong>G/C</strong> (low C pedal under G major): <strong>C – G – B – D</strong>.',
           target: [60, 67, 71, 74],
+          gradingMode: 'exactMidi',
           explain: 'Pinning C underneath G–B–D creates the shimmering pedal rub.'
         }
       }
@@ -915,6 +917,7 @@ export const LESSONS_L2 = {
           instruction: 'C, E, and G are held. Tap high <strong>D5</strong> to add glassy add9 sparkle.',
           heldMidis: [60, 64, 67],
           targetMidi: 74,
+          gradingMode: 'exactMidi',
           onSuccessAudio: { kind: 'chord', midis: [60, 64, 67, 74] },
           successText: 'Instant Midwest emo / alt-rock shimmer with zero 7th mud.'
         }
@@ -948,6 +951,7 @@ export const LESSONS_L2 = {
         pianoQuiz: {
           prompt: 'Tap the 4 keys of <strong>Cadd9 (C – E – G – D5)</strong>.',
           target: [60, 64, 67, 74],
+          gradingMode: 'exactMidi',
           explain: 'C–E–G with high D5 delivers sparkling add9 warmth.'
         }
       }
@@ -1165,6 +1169,11 @@ export const LESSONS_L2 = {
         ]
       },
       {
+        title: 'Why B𝄫 and C♭ exist',
+        body: 'Chords stack <strong>one letter per step</strong> (1–3–5–7). On C°7, the 7th letter must be B — so it is spelled <strong>B𝄫</strong> instead of A, keeping 1–♭3–♭5–𝄫7 readable.',
+        tip: 'C♭ works the same way — same physical key as B, cleaner chord spelling.'
+      },
+      {
         title: '° (1–♭3–♭5) and °7 (1–♭3–♭5–𝄫7)',
         body: 'Every gap is 3 semitones. Double-flat 7 (<strong>B𝄫</strong>) sits on the same physical key as A.',
         piano: { startMidi: 60, endMidi: 72, highlights: [60, 63, 66, 69], accentMidis: [69], rootMidi: 60, preferFlats: true, noteLabels: { 69: 'B𝄫' } }
@@ -1327,6 +1336,7 @@ export const LESSONS_L2 = {
           instruction: 'C, E, and G are held underneath aching F5. Tap <strong>E5</strong> to let the tension exhale cleanly.',
           heldMidis: [60, 64, 67],
           targetMidi: 76,
+          gradingMode: 'exactMidi',
           onSuccessAudio: { kind: 'progression', chords: [[48, 60, 64, 67, 77], [48, 60, 64, 67, 76]] },
           successText: 'That gentle 4 → 3 exhale is pure emotional vocal phrasing.'
         }
@@ -1362,6 +1372,7 @@ export const LESSONS_L2 = {
         pianoQuiz: {
           prompt: 'Over C major, tap the haunting <strong>♭6 tension note (A♭4)</strong>.',
           target: [68],
+          gradingMode: 'exactMidi',
           preferFlats: true,
           explain: 'A♭ sits one half step above G, creating a bittersweet minor cry.'
         }

@@ -405,6 +405,7 @@ export const LESSONS_L1 = {
           instruction: 'C3 is held. Tap <strong>C4 (12 keys higher)</strong> to fuse both notes into one wide voice.',
           heldMidis: [48],
           targetMidi: 60,
+          gradingMode: 'exactMidi',
           onSuccessAudio: { kind: 'interval', midis: [48, 60], melodic: false },
           successText: 'Hear how smoothly they lock together? Same note name, one octave up.'
         }
@@ -433,6 +434,7 @@ export const LESSONS_L1 = {
         pianoQuiz: {
           prompt: 'Tap both <strong>C keys</strong> one octave apart.',
           target: [60, 72],
+          gradingMode: 'exactMidi',
           explain: 'Both keys sit directly left of 2 black keys, 12 half steps apart.'
         }
       }
@@ -1015,7 +1017,6 @@ export const LESSONS_L1 = {
         pianoQuiz: {
           prompt: 'Tap the first three notes of <strong>A minor pentatonic</strong>: <strong>A, C, and D</strong>.',
           target: [57, 60, 62],
-          preferFlats: true,
           explain: 'A – C – D opens the classic minor pentatonic box.'
         }
       }
@@ -1109,6 +1110,9 @@ export const LESSONS_L1 = {
       {
         title: 'Standard vs. half-time vs. double-time',
         body: 'Standard 4/4 snaps on <strong>2 &amp; 4</strong>. <strong>Half-time</strong> drops to <strong>3 only</strong>. <strong>Double-time</strong> doubles perceived drive without changing chords.',
+        audio: [
+          { label: '♪ Double-time drive @120', play: { kind: 'rhythm', pattern: [3, 1, 2, 1, 3, 1, 2, 1, 3, 1, 2, 1, 3, 1, 2, 1], bpm: 120, subdivision: 2, groups: [4, 4, 4, 4] } }
+        ],
         tip: 'Think of Violent Vira’s <em>I Don’t Care</em> shifting between heavy pocket and driving urgency.'
       },
       {

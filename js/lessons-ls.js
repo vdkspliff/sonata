@@ -174,6 +174,7 @@ export const LESSONS_LS = {
           instruction: 'C major is held underneath aching D5. Tap <strong>C5</strong> to let the 9th exhale home.',
           heldMidis: [60, 64, 67],
           targetMidi: 72,
+          gradingMode: 'exactMidi',
           onSuccessAudio: { kind: 'progression', chords: [[48, 60, 64, 67, 74], [48, 60, 64, 67, 72]] },
           successText: 'That 9 → 1 sigh gives vocal hooks instant emotional pull.'
         }
@@ -207,6 +208,7 @@ export const LESSONS_LS = {
         pianoQuiz: {
           prompt: 'Tap <strong>A4</strong> and its aching 9th/2nd neighbor <strong>B4</strong>.',
           target: [69, 71],
+          gradingMode: 'exactMidi',
           explain: 'B above A adds bittersweet indie longing over A minor.'
         }
       }
@@ -385,6 +387,7 @@ export const LESSONS_LS = {
           instruction: 'Low bass and mid bed are clean. Tap <strong>D5</strong> in Lane 3 for airy top shimmer.',
           heldMidis: [52, 55, 59],
           targetMidi: 74,
+          gradingMode: 'exactMidi',
           onSuccessAudio: { kind: 'chord', midis: [36, 52, 55, 59, 74] },
           successText: 'Three distinct vertical lanes keep every part crystal clear.'
         }
@@ -418,6 +421,7 @@ export const LESSONS_LS = {
         pianoQuiz: {
           prompt: 'Build <strong>3-lane Cmaj9</strong>: <strong>C3 – E4 – B4 – D5</strong>.',
           target: [48, 64, 71, 74],
+          gradingMode: 'exactMidi',
           explain: 'Low C3 + open mid E4/B4 + top D5 shimmer leaves zero mud.'
         }
       }

@@ -4,7 +4,7 @@
 
 import { ROADMAP_CHAPTERS, ROADMAP_LEVEL_XP, ROADMAP_BY_ID, ALL_ROADMAP_ITEMS } from './data.js';
 import { getLessonForTopic, LESSON_CONTENT } from './lessons.js';
-import { samePitchClassSet, formatMidiList } from './theory.js';
+import { samePitchClassSet, sameExactMidiSet, pitchClass, formatMidiList } from './theory.js';
 import { calculateXP } from './xp.js';
 import { getState, saveState, showToast, isCardUnlocked } from './store.js';
 import { playItemAudio, stopAllAudio } from './audio.js';
@@ -529,7 +529,11 @@ function renderLessonPlayer(root) {
       preferFlats: Boolean(gt.preferFlats),
       noteLabels: gt.noteLabels || null,
       onKeyPress: (midi) => {
-        if (midi === gt.targetMidi) {
+        const mode = gt.gradingMode || 'pitchClass';
+        const isHit = mode === 'exactMidi'
+          ? midi === gt.targetMidi
+          : pitchClass(midi) === pitchClass(gt.targetMidi);
+        if (isHit) {
           guidedDoneBySlide.set(slideIdx, true);
           playItemAudio(gt.onSuccessAudio || { kind: 'chord', midis: [...held, gt.targetMidi] });
           renderRoadmap();
@@ -569,7 +573,10 @@ function renderLessonPlayer(root) {
     });
     root.querySelector('#btn-lp-clear')?.addEventListener('click', () => { pianoSelected.clear(); pianoResultBySlide.delete(slideIdx); renderRoadmap(); });
     root.querySelector('#btn-lp-check-piano')?.addEventListener('click', () => {
-      const ok = samePitchClassSet([...pianoSelected], slide.pianoQuiz.target);
+      const mode = slide.pianoQuiz.gradingMode || 'pitchClass';
+      const ok = mode === 'exactMidi'
+        ? sameExactMidiSet([...pianoSelected], slide.pianoQuiz.target)
+        : samePitchClassSet([...pianoSelected], slide.pianoQuiz.target);
       pianoResultBySlide.set(slideIdx, ok ? 'correct' : 'wrong');
       if (ok) playItemAudio({ kind: 'chord', midis: slide.pianoQuiz.target });
       renderRoadmap();

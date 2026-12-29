@@ -460,6 +460,11 @@ export const LESSONS_L3 = {
         ]
       },
       {
+        title: 'Quick bridge: triads → 7th chords',
+        body: 'Every diatonic triad stacks one extra chord tone to become a 7th: <strong>I → Imaj7</strong>, <strong>ii → ii7</strong>, <strong>V → V7</strong>, <strong>vi → vi7</strong>. Borrowed chords simply tilt those same familiar shells.',
+        tip: 'Hear how a single altered note bends a familiar 7th shape.'
+      },
+      {
         title: 'The descending 6 → ♭6 sigh',
         body: 'Keep your home root the same (C). Lowering <strong>A → A♭ → G</strong> turns bright <strong>IV (F)</strong> into heartbroken <strong>iv (Fm)</strong>.',
         piano: { startMidi: 48, endMidi: 65, highlights: [53, 56, 60], accentMidis: [56], rootMidi: 53, preferFlats: true }
@@ -761,6 +766,7 @@ export const LESSONS_L3 = {
           instruction: 'C3, B3, and E4 are spread cleanly. Tap <strong>D5</strong> on top to crown Cmaj9.',
           heldMidis: [59, 64],
           targetMidi: 74,
+          gradingMode: 'exactMidi',
           onSuccessAudio: { kind: 'chord', midis: [48, 59, 64, 74] },
           successText: 'Wide spacing lets the 9th shimmer cleanly above the chord bed.'
         }
@@ -803,6 +809,7 @@ export const LESSONS_L3 = {
         pianoQuiz: {
           prompt: 'Over a bass C, build the 4-note upper glow of <strong>Cmaj9</strong>: <strong>E – G – B – D</strong>.',
           target: [64, 67, 71, 74],
+          gradingMode: 'exactMidi',
           explain: 'E–G–B–D supplies 3–5–7–9 over low C.'
         }
       }
@@ -1244,8 +1251,8 @@ export const LESSONS_L3 = {
     duration: '5 min',
     slides: [
       {
-        title: 'Two clocks locking together',
-        body: 'A <strong>3:2 polyrhythm</strong> floats a crisp 3-pulse (high) directly over a warm 2-pulse (low) on the same bar.',
+        title: 'Two clocks on one 6-unit cycle',
+        body: 'A <strong>3:2 polyrhythm</strong> runs a <strong>6-unit cycle</strong>: low 2-pulse (<strong>1, 4</strong>) against high 3-pulse (<strong>1, 3, 5</strong>) — not compound 6/8.',
         audio: [
           {
             label: '♪ Dual-voice 3:2 polyrhythm',
@@ -1260,8 +1267,8 @@ export const LESSONS_L3 = {
         ]
       },
       {
-        title: 'Why 6 steps hold both',
-        body: '<strong>3 × 2 = 6.</strong> The 2-pulse lands on <strong>1 &amp; 4</strong>; the 3-pulse lands on <strong>1, 3 &amp; 5</strong> — composite hits: <strong>1, 3, 4, 5</strong>.',
+        title: 'Why a 6-unit cycle holds both',
+        body: '<strong>3 × 2 = 6.</strong> Inside each 6-unit cycle, low hits <strong>1 &amp; 4</strong> and high hits <strong>1, 3 &amp; 5</strong> — composite: <strong>1, 3, 4, 5</strong>.',
         tip: 'Chant: “Nice cup of tea” (BOTH – right – left – right).'
       },
       {
@@ -1274,8 +1281,8 @@ export const LESSONS_L3 = {
         ]
       },
       {
-        title: 'Tap both hands on the dual lane',
-        body: 'Left hand taps the low teal lane (1, 4). Right hand taps the upper cobalt lane (1, 3, 5).',
+        title: 'Tap both hands on the 6-unit cycle',
+        body: 'Left hand taps the low 2-pulse (1, 4). Right hand taps the high 3-pulse (1, 3, 5) — keep the cycle even.',
         audio: [
           {
             label: '♪ Slow dual-voice practice @88',

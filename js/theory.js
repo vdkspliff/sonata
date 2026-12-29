@@ -220,6 +220,14 @@ export function samePitchClassSet(selectedMidis = [], targetMidis = []) {
   return true;
 }
 
+export function sameExactMidiSet(selectedMidis = [], targetMidis = []) {
+  const a = new Set(selectedMidis);
+  const b = new Set(targetMidis);
+  if (a.size !== b.size) return false;
+  for (const m of b) if (!a.has(m)) return false;
+  return true;
+}
+
 /**
  * Formats either raw MIDI numbers or spelled note objects into readable labels.
  */

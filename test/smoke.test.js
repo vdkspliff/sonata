@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   midiToFreq, buildChord, buildInterval, buildScale,
   buildSpelledChord, buildSpelledInterval, buildSpelledScale,
-  formatMidiList, samePitchClassSet, transposeMidis,
+  formatMidiList, samePitchClassSet, sameExactMidiSet, transposeMidis,
   canonicalNoteName, spelledPrefersFlats,
   SCALE_DEGREES, KEY_SIGNATURES
 } from '../js/theory.js';
@@ -167,7 +167,7 @@ test('v2.0 technical fixes: noteLabels, dual-voice 3:2, Am9, bass clef & Emaj7 L
   assert.deepEqual(LESSON_CONTENT['rm-tritone-sub'].slides[1].piano.endMidi, 71);
   assert.deepEqual(LESSON_CONTENT['rm-tritone-sub'].slides[6].audio[0].play.noteLabels, { 52: 'F♭' });
   assert.deepEqual(LESSON_CONTENT['rm-tritone-sub'].slides[7].pianoQuiz.noteLabels, { 61: 'D♭', 68: 'A♭', 71: 'C♭' });
-  assert.deepEqual(LESSON_CONTENT['rm-dim-chords'].slides[1].piano.noteLabels, { 69: 'B𝄫' });
+  assert.deepEqual(LESSON_CONTENT['rm-dim-chords'].slides[2].piano.noteLabels, { 69: 'B𝄫' });
   assert.deepEqual(LESSON_CONTENT['rm-chrom-mediant'].slides[1].piano.rootMidi, 51);
   assert.deepEqual(LESSON_CONTENT['rm-bass-grand'].slides[7].pianoQuiz.target, [43, 47, 50]);
   assert.deepEqual(LESSON_CONTENT['rm-sw-loop-to-song'].slides[0].audio[0].play.chords[0], [45, 55, 60, 64, 71]);
@@ -241,9 +241,37 @@ test('v2.0 automated curriculum validator: word cap, glyphs, groups, white-key b
     });
   }
 
-  assert.equal(totalScreens, 540);
+  assert.equal(totalScreens, 542);
   assert.equal(guidedCount, 57);
   assert.equal(pianoQuizCount, 52);
+});
+
+test('v2.1 upgrades: exactMidi vs pitchClass, 2 bridge screens, clean flats & rhythm polish', () => {
+  assert.equal(sameExactMidiSet([74, 71, 67, 64], [64, 67, 71, 74]), true);
+  assert.equal(sameExactMidiSet([52, 67, 71, 74], [64, 67, 71, 74]), false);
+  assert.equal(samePitchClassSet([72, 64, 67], [60, 64, 67]), true);
+
+  const exactChecks = [
+    'rm-octaves', 'rm-inversions', 'rm-slash', 'rm-add9',
+    'rm-vocal-tones', 'rm-extensions', 'rm-bass-grand',
+    'rm-sw-vocal-hooks', 'rm-sw-three-lanes'
+  ];
+  for (const id of exactChecks) {
+    const pq = LESSON_CONTENT[id].slides.find(s => s.pianoQuiz)?.pianoQuiz;
+    assert.equal(pq?.gradingMode, 'exactMidi', `${id} pianoQuiz should use exactMidi grading`);
+  }
+
+  assert.equal(LESSON_CONTENT['rm-dim-chords'].slides[1].title, 'Why B𝄫 and C♭ exist');
+  assert.equal(LESSON_CONTENT['rm-modal-int'].slides[1].title, 'Quick bridge: triads → 7th chords');
+  assert.equal(Boolean(LESSON_CONTENT['rm-pentatonic'].slides[7].pianoQuiz.preferFlats), false);
+
+  const dt = LESSON_CONTENT['rm-half-time'].slides[1].audio?.[0]?.play;
+  assert.equal(dt?.kind, 'rhythm');
+  assert.equal(dt.groups.reduce((a, b) => a + b, 0), dt.pattern.length);
+
+  assert.ok(/6-unit cycle/i.test(LESSON_CONTENT['rm-polyrhythms'].slides[0].body));
+  assert.ok(/6-unit cycle/i.test(LESSON_CONTENT['rm-polyrhythms'].slides[1].body));
+  assert.ok(/6-unit cycle/i.test(LESSON_CONTENT['rm-polyrhythms'].slides[3].title));
 });
 
 test('v2.0.1 lock-in: metadata, no <code>, 3+ quiz options, <=24st guidedTouch & voicing fixes', () => {

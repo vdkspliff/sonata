@@ -52,6 +52,7 @@ export const LESSONS_LR = {
           instruction: 'Tap <strong>G4</strong> — the anchor note circled by the treble clef spiral.',
           heldMidis: [],
           targetMidi: 67,
+          gradingMode: 'exactMidi',
           onSuccessAudio: { kind: 'scale', midis: [67] },
           successText: 'G4 on line 2 unlocks every neighboring note instantly.'
         }
@@ -120,6 +121,7 @@ export const LESSONS_LR = {
           instruction: 'Tap <strong>F3</strong> — the anchor line framed by the two bass-clef dots.',
           heldMidis: [],
           targetMidi: 53,
+          gradingMode: 'exactMidi',
           onSuccessAudio: { kind: 'scale', midis: [53] },
           successText: 'F3 sits a perfect 5th below Middle C.'
         }
@@ -151,6 +153,7 @@ export const LESSONS_LR = {
         pianoQuiz: {
           prompt: 'Tap the bottom three bass lines: <strong>G2 – B2 – D3</strong>.',
           target: [43, 47, 50],
+          gradingMode: 'exactMidi',
           explain: 'G2 (line 1), B2 (line 2), and D3 (line 3).'
         }
       }
