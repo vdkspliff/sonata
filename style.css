@@ -1215,9 +1215,26 @@ html[data-theme="dark"] .pr-row.is-black-row { background: rgba(255, 255, 255, 0
 }
 .pr-cell.is-root { background: var(--lab-chord); }
 
-/* Theory Lab / Drills balanced 4-col grid & subtle lock badge */
+/* Theory Lab / Drills balanced 4-col & 5-col grids & vector lock badge */
 .lab-grid.is-4col { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.lab-tile-badge.is-lock-icon { background: transparent; color: var(--text-3); font-size: 12px; padding: 0; }
+.lab-grid.is-5col { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.lab-tile-badge.is-lock-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  top: 8px;
+  right: 8px;
+  background: transparent;
+  color: var(--text-3);
+  padding: 0;
+}
+
+/* Today learn-first accent icon & active next lesson highlight */
+.hero-num.is-learn { color: var(--accent); }
+.rm-row.is-next {
+  box-shadow: inset 3px 0 0 var(--accent);
+  background: linear-gradient(90deg, var(--accent-soft) 0%, transparent 20%);
+}
 
 /* Ear Training speed & keyboard UX */
 .ear-play-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-bottom: 12px; }
@@ -1245,6 +1262,16 @@ html[data-theme="dark"] .pr-row.is-black-row { background: rgba(255, 255, 255, 0
   font-weight: 600;
   background: rgba(255, 255, 255, 0.22);
 }
+.kbd-hint-subtle {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-3);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+}
 .ear-reveal-piano { margin-top: 14px; }
 
 /* Actionable Empty State in Cards */
@@ -1253,6 +1280,6 @@ html[data-theme="dark"] .pr-row.is-black-row { background: rgba(255, 255, 255, 0
 
 @media (max-width: 819px) {
   .piano-dock { left: 0; bottom: calc(58px + env(safe-area-inset-bottom)); padding: 8px 12px; }
-  .piano-dock-hint, .kbd-hint-light, .opt-kbd, .kbd-mini { display: none; }
-  .lab-grid.is-4col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .piano-dock-hint, .kbd-hint-light, .kbd-hint-subtle, .opt-kbd, .kbd-mini { display: none; }
+  .lab-grid.is-4col, .lab-grid.is-5col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

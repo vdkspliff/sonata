@@ -229,15 +229,16 @@ export function renderEar() {
           <kbd class="kbd-hint-light">Space</kbd>
         </button>
         ${question.rootMidi !== null ? `
-          <button type="button" class="btn btn-secondary" id="btn-ear-root" title="Play anchor root">
-            ♪ Root (${canonicalNoteName(question.rootMidi)})
+          <button type="button" class="btn btn-secondary" id="btn-ear-root" title="Play anchor root (R)">
+            <span>♪ Root (${canonicalNoteName(question.rootMidi)})</span>
+            <kbd class="kbd-hint-subtle">R</kbd>
           </button>
         ` : ''}
       </div>
       <p class="ear-prompt">
         ${category === 'degrees'
           ? `Listen to the home tone (${canonicalNoteName(question.rootMidi)}) and feel which scale degree pulls against it.`
-          : 'Listen carefully and choose what you heard (keys 1–9 to answer).'}
+          : `Listen carefully and choose what you heard (keys 1–${Math.min(9, options.length)} to answer).`}
       </p>
 
       <div class="ear-options-grid ${options.length >= 10 ? 'is-dense' : ''}">
@@ -380,10 +381,16 @@ export function renderEar() {
 
 export function handleEarKeydown(e) {
   if (!question) return;
-  if (e.key === 'r' || e.key === 'R' || e.code === 'Space') {
+  if (e.code === 'Space') {
     e.preventDefault();
     stopAllAudio();
     question.play();
+    return;
+  }
+  if ((e.key === 'r' || e.key === 'R') && question.rootMidi !== null && question.rootMidi !== undefined) {
+    e.preventDefault();
+    stopAllAudio();
+    playNote(question.rootMidi, { duration: 0.9, velocity: 0.8 });
     return;
   }
   if (!answered && /^[1-9]$/.test(e.key)) {

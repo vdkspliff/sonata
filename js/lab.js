@@ -356,11 +356,13 @@ export function renderLab() {
   const learnedCount = LAB_CURRICULUM.filter(i => getStage(i, prog) >= 2).length;
   const dueItems = LAB_CURRICULUM.filter(i => isLabDue(i, prog));
 
+  const LOCK_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+
   root.innerHTML = `
     <div class="view-head">
       <div>
         <h2>Drills</h2>
-        <p>Master all 12 intervals to unlock triads, 7ths, and progressions. Stage 2+ reviews transpose to new roots.</p>
+        <p>Master core intervals (m3, M3, P5) to unlock triads, 7ths, and progressions. Stage 2+ reviews transpose to new roots.</p>
       </div>
       <div class="lab-head-pills">
         ${dueItems.length ? `<span class="pill-tag is-warm">${dueItems.length} due</span>` : ''}
@@ -370,6 +372,7 @@ export function renderLab() {
 
     ${groups.map(g => {
       const items = LAB_CURRICULUM.filter(i => i.type === g.type);
+      const gridCls = g.type === 'interval' ? 'is-4col' : (items.length === 5 ? 'is-5col' : '');
       return `
         <section class="lab-group">
           <div class="lab-group-head">
@@ -377,7 +380,7 @@ export function renderLab() {
             <h3>${g.title}</h3>
             <span>${g.sub}</span>
           </div>
-          <div class="lab-grid ${g.type === 'interval' ? 'is-4col' : ''}">
+          <div class="lab-grid ${gridCls}">
             ${items.map(item => {
               const st = getStage(item, prog);
               const locked = st === 0;
@@ -385,10 +388,14 @@ export function renderLab() {
               const missingDeps = locked
                 ? (item.deps || []).filter(id => (prog[id]?.stage || 0) < 2).map(id => LAB_BY_ID.get(id)?.symbol).filter(Boolean).join(' + ')
                 : '';
-              const badge = due ? 'Due' : (locked ? '🔒' : (st >= 2 ? LAB_STAGES[st].short : ''));
+              const badgeHtml = due
+                ? '<span class="lab-tile-badge is-due">Due</span>'
+                : (locked
+                  ? `<span class="lab-tile-badge is-lock-icon">${LOCK_SVG}</span>`
+                  : (st >= 2 ? `<span class="lab-tile-badge">${esc(LAB_STAGES[st].short)}</span>` : ''));
               return `
                 <button type="button" class="lab-tile type-${item.type} ${locked ? 'is-locked' : (st >= 2 ? 'is-learned' : 'is-ready')} ${due ? 'is-due' : ''}" data-lab-id="${esc(item.id)}" ${locked ? `title="Complete ${esc(missingDeps)} to unlock"` : ''}>
-                  ${badge ? `<span class="lab-tile-badge ${due ? 'is-due' : (locked ? 'is-lock-icon' : '')}">${esc(badge)}</span>` : ''}
+                  ${badgeHtml}
                   <span class="lab-tile-sym">${esc(item.symbol)}</span>
                   <span class="lab-tile-name">${esc(item.name)}</span>
                 </button>

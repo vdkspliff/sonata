@@ -204,17 +204,19 @@ export function renderToday() {
         <div class="stack-edge edge-2" aria-hidden="true"></div>
         <div class="stack-edge edge-1" aria-hidden="true"></div>
         <article class="hero-card">
-          <div class="deck-pill-row">
-            <select id="today-deck-select" class="deck-select-pill" aria-label="Deck to study">
-              ${decks.map(d => `<option value="${esc(d)}" ${d === selectedDeck ? 'selected' : ''}>${d === 'all' ? 'All decks' : esc(d)}</option>`).join('')}
-            </select>
-          </div>
+          ${allUnlocked.length > 0 ? `
+            <div class="deck-pill-row">
+              <select id="today-deck-select" class="deck-select-pill" aria-label="Deck to study">
+                ${decks.map(d => `<option value="${esc(d)}" ${d === selectedDeck ? 'selected' : ''}>${d === 'all' ? 'All decks' : esc(d)}</option>`).join('')}
+              </select>
+            </div>
+          ` : ''}
 
           <div class="hero-metric">
-            <span class="hero-num ${due.length === 0 ? 'is-done' : ''}">${allUnlocked.length === 0 ? '♪' : (due.length === 0 ? '✓' : due.length)}</span>
+            <span class="hero-num ${allUnlocked.length === 0 ? 'is-learn' : (due.length === 0 ? 'is-done' : '')}">${allUnlocked.length === 0 ? '♪' : (due.length === 0 ? '✓' : due.length)}</span>
             <span class="hero-label">${allUnlocked.length === 0 ? 'Learn first' : (due.length === 0 ? 'All caught up' : (due.length === 1 ? 'card ready' : 'cards ready'))}</span>
           </div>
-          <p class="hero-sub">${allUnlocked.length === 0 ? 'Cards unlock automatically as you complete lessons & Lab items' : (due.length === 0 ? 'All scheduled reviews completed for today' : `${Math.min(newCount, due.length)} new · ${Math.max(0, due.length - newCount)} review · ~${estMin} min`)}</p>
+          <p class="hero-sub">${allUnlocked.length === 0 ? 'Cards unlock automatically as you complete lessons &amp; drills' : (due.length === 0 ? 'All scheduled reviews completed for today' : `${Math.min(newCount, due.length)} new · ${Math.max(0, due.length - newCount)} review · ~${estMin} min`)}</p>
 
           <button type="button" class="btn btn-primary btn-cta-hero" id="btn-start-today">
             ${allUnlocked.length === 0 ? 'Start first lesson →' : (due.length ? 'Start reviewing' : 'Practice unlocked cards')}
@@ -231,10 +233,10 @@ export function renderToday() {
         <span>Unlocked: <strong>${allUnlocked.length}/${(state.cards || []).length}</strong></span>
       </div>
 
-      ${nextTopic ? `
+      ${allUnlocked.length > 0 && nextTopic ? `
         <button type="button" class="today-next-lesson" id="btn-today-next-lesson">
           <span>
-            <span class="today-next-kicker">Continue lesson · +${nextTopic.level === 'L3' ? 50 : (nextTopic.level === 'L2' ? 35 : 25)} XP</span>
+            <span class="today-next-kicker">Up next · +${nextTopic.level === 'L3' ? 50 : (nextTopic.level === 'L2' ? 35 : 25)} XP</span>
             <span class="today-next-title">${esc(nextTopic.title)}</span>
           </span>
           <span class="today-next-arrow">→</span>

@@ -142,7 +142,7 @@ function renderLessonPlayer(root) {
   root.innerHTML = `
     <div class="lp-wrap">
       <div class="lp-top">
-        <button type="button" class="btn-text" id="btn-lp-exit">← Roadmap</button>
+        <button type="button" class="btn-text" id="btn-lp-exit">← Learn</button>
         <div class="lp-progress-wrap">
           <div class="lp-progress-meta"><span>${LEVEL_NAMES[activeTopic.level]} · ${esc(activeTopic.title)}</span><span>${slideIdx + 1}/${total}</span></div>
           <div class="mini-progress"><div style="width:${pct}%"></div></div>
@@ -288,6 +288,9 @@ function renderTimeline(root) {
   const q = query.trim().toLowerCase();
   const chapters = ROADMAP_CHAPTERS.filter(ch => activeLevel === 'ALL' || ch.level === activeLevel);
 
+  const nextTopic = getNextUnfinishedTopic();
+  const nextTopicId = nextTopic?.id || null;
+
   const chapterHtml = chapters.map(ch => {
     const items = ch.items.filter(item => {
       const done = Boolean(doneMap[item.id]);
@@ -314,12 +317,13 @@ function renderTimeline(root) {
           <div class="rm-list">
             ${items.map(item => {
               const done = Boolean(doneMap[item.id]);
+              const isNext = !done && item.id === nextTopicId;
               const open = expanded.has(item.id);
               const hasFull = Boolean(LESSON_CONTENT[item.id]);
               return `
-                <div class="rm-row ${done ? 'is-done' : ''} ${open ? 'is-open' : ''}">
+                <div class="rm-row ${done ? 'is-done' : ''} ${isNext ? 'is-next' : ''} ${open ? 'is-open' : ''}">
                   <div class="rm-row-main">
-                    <button type="button" class="rm-check ${done ? 'checked' : ''}" data-rm-check="${esc(item.id)}" aria-label="Mark ${esc(item.title)} learned" aria-pressed="${done}">
+                    <button type="button" class="rm-check ${done ? 'checked' : ''}" data-rm-check="${esc(item.id)}" title="${done ? 'Mark as unlearned' : 'Mark as already known'}" aria-label="${done ? 'Unmark' : 'Mark'} ${esc(item.title)} as known" aria-pressed="${done}">
                       ${done ? '✓' : ''}
                     </button>
                     <button type="button" class="rm-toggle" data-rm-open="${esc(item.id)}" aria-expanded="${open}">
@@ -329,7 +333,7 @@ function renderTimeline(root) {
                         <span class="rm-chev">⌄</span>
                       </span>
                     </button>
-                    <button type="button" class="btn btn-secondary btn-sm rm-learn-btn" data-rm-learn="${esc(item.id)}">${hasFull ? 'Learn' : 'Open'}</button>
+                    <button type="button" class="btn ${isNext ? 'btn-primary' : 'btn-secondary'} btn-sm rm-learn-btn" data-rm-learn="${esc(item.id)}">${hasFull ? 'Learn' : 'Open'}</button>
                   </div>
                   ${open ? `
                     <div class="rm-detail">
@@ -394,8 +398,8 @@ export function renderRoadmap() {
   root.innerHTML = `
     <div class="view-head">
       <div>
-        <h2>Roadmap</h2>
-        <p>Step-by-step interactive lessons from scratch. Earn XP across Ear, Theory, and Harmony.</p>
+        <h2>Learn</h2>
+        <p>Step-by-step interactive lessons from scratch. Earn XP across Lessons, Ear, and Drills &amp; Cards.</p>
       </div>
       ${nextTopic ? `<button type="button" class="btn btn-primary btn-sm rm-next-btn" data-rm-next="${esc(nextTopic.id)}"><span class="rm-next-label">Next: ${esc(nextTopic.title)}</span><span aria-hidden="true">→</span></button>` : `<span class="pill-tag is-sage">All 48 complete ✓</span>`}
     </div>
@@ -414,20 +418,20 @@ export function renderRoadmap() {
       <div class="xp-track is-hero"><div class="xp-fill" style="width:${overall.pct}%"></div></div>
 
       <div class="xp-tracks">
+        <div class="track-card is-harmony">
+          <div class="track-head"><span><i></i>Lessons</span><strong>Lv. ${tracks.harmony.level}</strong></div>
+          <div class="xp-track"><div class="xp-fill" style="width:${tracks.harmony.pct}%"></div></div>
+          <div class="track-meta"><span>${tracks.harmony.xp} XP</span><span>${tracks.harmony.done}/${tracks.harmony.total} lessons</span></div>
+        </div>
         <div class="track-card is-ear">
           <div class="track-head"><span><i></i>Ear</span><strong>Lv. ${tracks.ear.level}</strong></div>
           <div class="xp-track"><div class="xp-fill" style="width:${tracks.ear.pct}%"></div></div>
-          <div class="track-meta"><span>${tracks.ear.xp} XP</span><span>${tracks.ear.correct} drills</span></div>
+          <div class="track-meta"><span>${tracks.ear.xp} XP</span><span>${tracks.ear.correct} ear reps</span></div>
         </div>
         <div class="track-card is-theory">
-          <div class="track-head"><span><i></i>Theory</span><strong>Lv. ${tracks.theory.level}</strong></div>
+          <div class="track-head"><span><i></i>Drills &amp; Cards</span><strong>Lv. ${tracks.theory.level}</strong></div>
           <div class="xp-track"><div class="xp-fill" style="width:${tracks.theory.pct}%"></div></div>
-          <div class="track-meta"><span>${tracks.theory.xp} XP</span><span>${tracks.theory.labLearned} lab · ${tracks.theory.reviewedCards} cards</span></div>
-        </div>
-        <div class="track-card is-harmony">
-          <div class="track-head"><span><i></i>Harmony</span><strong>Lv. ${tracks.harmony.level}</strong></div>
-          <div class="xp-track"><div class="xp-fill" style="width:${tracks.harmony.pct}%"></div></div>
-          <div class="track-meta"><span>${tracks.harmony.xp} XP</span><span>${tracks.harmony.done}/${tracks.harmony.total} lessons</span></div>
+          <div class="track-meta"><span>${tracks.theory.xp} XP</span><span>${tracks.theory.labLearned} drills · ${tracks.theory.reviewedCards} cards</span></div>
         </div>
       </div>
     </div>

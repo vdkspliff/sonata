@@ -26,7 +26,7 @@ export const CANONICAL_ROOTS = [
 ];
 
 export const INTERVALS = [
-  { id: 'm2', semitones: 1,  steps: 1, short: 'm2', name: 'Minor 2nd',  tier: 2, song: 'Jaws theme',               feel: 'Tense, biting half-step' },
+  { id: 'm2', semitones: 1,  steps: 1, short: 'm2', name: 'Minor 2nd',  tier: 1, song: 'Jaws theme',               feel: 'Tense, biting half-step' },
   { id: 'M2', semitones: 2,  steps: 1, short: 'M2', name: 'Major 2nd',  tier: 2, song: 'Happy Birthday',           feel: 'Gentle step forward' },
   { id: 'm3', semitones: 3,  steps: 2, short: 'm3', name: 'Minor 3rd',  tier: 1, song: 'Greensleeves',             feel: 'Wistful, warm sadness' },
   { id: 'M3', semitones: 4,  steps: 2, short: 'M3', name: 'Major 3rd',  tier: 1, song: 'When the Saints',          feel: 'Bright, settled, sunny' },
