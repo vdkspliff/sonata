@@ -54,26 +54,29 @@ export const LESSONS_L2 = {
         tip: '<strong>Quick check:</strong> Never build minor triads by moving the root or the 5th. Keep the outer 1–5 frame frozen and only slide the 3rd down one half-step.'
       },
       {
-        title: 'Check 1: Build C minor on the keys',
+        title: 'Check 1: Blind ear check — Major or Minor?',
+        audio: [
+          { label: '♪ Listen carefully', play: { kind: 'chord', midis: [62, 65, 69] } }
+        ],
+        quiz: {
+          prompt: 'Is this triad <strong>Major</strong> or <strong>Minor</strong>?',
+          options: [
+            'Major triad (1 – 3 – 5)',
+            'Minor triad (1 – ♭3 – 5)',
+            'Power chord (1 – 5)',
+            'Suspended 4th (1 – 4 – 5)'
+          ],
+          answer: 1,
+          explain: 'That chord is D minor (D–F–A). The lowered minor 3rd (3 semitones up from the root) gives it its reflective, shadowed color.'
+        }
+      },
+      {
+        title: 'Check 2: Build C minor on the keys',
         pianoQuiz: {
           prompt: 'Tap the 3 keys of a <strong>C minor triad (C – E♭ – G)</strong>.',
           target: [60, 63, 67],
           preferFlats: true,
           explain: 'C minor uses the 3+4 semitone formula: C (root), E♭ (3 semitones up), and G (7 semitones up).'
-        }
-      },
-      {
-        title: 'Check 2: Spot the mood switch',
-        quiz: {
-          prompt: 'Your verse is parked on an <strong>F major triad (F–A–C)</strong> and you want to turn it minor for a heartbreaking pre-chorus drop. Which single note changes?',
-          options: [
-            'Lower F to F♭',
-            'Lower A to A♭',
-            'Raise C to C♯',
-            'Raise A to B♭'
-          ],
-          answer: 1,
-          explain: 'Lowering the 3rd (A → A♭) shifts the spacing from 4+3 to 3+4 semitones, turning F major straight into F minor (F–A♭–C).'
         }
       }
     ]
@@ -119,25 +122,28 @@ export const LESSONS_L2 = {
         tip: '<strong>Vocal trick:</strong> Because sus chords have no 3rd, your voice can float freely across the open 5th — sing the 2 or 4 over a fuzz guitar drone for instant tension.'
       },
       {
-        title: 'Check 1: Build Csus4 on the keys',
+        title: 'Check 1: Blind ear check — Which suspended chord?',
+        audio: [
+          { label: '♪ Listen carefully', play: { kind: 'progression', chords: [[60, 65, 67], [60, 64, 67]] } }
+        ],
+        quiz: {
+          prompt: 'Which suspended chord did you hear resolving into C major?',
+          options: [
+            'Csus2 (1 – 2 – 5)',
+            'Csus4 (1 – 4 – 5)',
+            'C minor (1 – ♭3 – 5)',
+            'C5 power chord (1 – 5)'
+          ],
+          answer: 1,
+          explain: 'Csus4 (C–F–G) holds the 4th (F) one half-step above E, then sighs downward smoothly onto C major.'
+        }
+      },
+      {
+        title: 'Check 2: Build Csus4 on the keys',
         pianoQuiz: {
           prompt: 'Tap the 3 keys of a <strong>Csus4 chord (C – F – G)</strong>.',
           target: [60, 65, 67],
           explain: 'Csus4 replaces the 3rd (E) with the 4th (F), keeping the root (C) and perfect 5th (G) anchored.'
-        }
-      },
-      {
-        title: 'Check 2: Why sus chords feel neutral',
-        quiz: {
-          prompt: 'Why do <strong>sus2</strong> and <strong>sus4</strong> chords sound neither definitively major nor minor?',
-          options: [
-            'They leave out the root note',
-            'They replace the 3rd — the note that defines major vs. minor',
-            'They flatten the 5th by a half-step',
-            'They always contain a major 7th'
-          ],
-          answer: 1,
-          explain: 'The 3rd (3 vs. ♭3) is the sole note that separates major from minor. Removing it leaves an open, ambiguous shimmer.'
         }
       }
     ]
@@ -364,7 +370,7 @@ export const LESSONS_L2 = {
         audio: [
           { label: '♪ Verse (Am–F–C–G) → Chorus (C–G–Am–F)', play: { kind: 'progression', chords: [[57, 60, 64], [53, 57, 60], [60, 64, 67], [55, 59, 62], [60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]] } }
         ],
-        tip: '<strong>Shoegaze twist:</strong> Starting the exact same loop on <strong>IV (F)</strong> avoids landing home squarely on bar 1 — creating that endless, weightless dream-pop drift.'
+        tip: '<strong>Shoegaze twist:</strong> Starting the exact same loop on <strong>IV (F)</strong> avoids landing home squarely on bar 1 — creating that endless, weightless dream-pop drift.<br><br><strong>Harmonic rhythm:</strong> How fast you change chords transforms the energy just as much as the chords themselves — hold each chord for <strong>2 full bars</strong> for slow shoegaze drift, or switch every <strong>2 beats</strong> for urgent chorus lift.'
       },
       {
         title: 'Check 1: Identify the rotation trick',
@@ -387,6 +393,68 @@ export const LESSONS_L2 = {
           target: [60, 64, 67],
           preferFlats: true,
           explain: '♭III in A minor is C major (C–E–G) — the bright peak in the middle of the looping Am–F–C–G progression.'
+        }
+      }
+    ]
+  },
+
+  'rm-inversions': {
+    duration: '5 min',
+    slides: [
+      {
+        title: 'Same three notes, zero awkward hand leaps',
+        body: 'Flip the bottom note of any chord up an octave and something magical happens: it stays the <strong>exact same chord</strong>, yet suddenly your hands stop leaping across the keyboard. Press play and hear how one C major triad climbs smoothly through all three shapes — root position, 1st inversion, and 2nd inversion.',
+        audio: [
+          { label: '♪ C major inversions: Root → 1st → 2nd', play: { kind: 'progression', chords: [[60, 64, 67], [64, 67, 72], [67, 72, 76]] } }
+        ]
+      },
+      {
+        title: 'Root, 1st & 2nd inversions + common-tone anchoring',
+        body: 'Every triad has three smooth stackings:<br>• <strong>Root position:</strong> <strong>C – E – G</strong> (root on the bottom).<br>• <strong>1st inversion:</strong> <strong>E – G – C</strong> (3rd on the bottom).<br>• <strong>2nd inversion:</strong> <strong>G – C – E</strong> (5th on the bottom).<br><br><strong>Common-tone rule:</strong> When moving between two chords, keep any shared notes frozen in place and slide everything else by the smallest step.',
+        piano: { startMidi: 60, octaves: 2, highlights: [64, 67, 72], rootMidi: 64 },
+        audio: [
+          { label: '♪ 1st inversion C (E–G–C)', play: { kind: 'chord', midis: [64, 67, 72] } }
+        ]
+      },
+      {
+        title: 'A/B Ear Contrast: Jumpy blocks vs. Smooth voice leading',
+        body: 'Listen to the exact same <strong>C → F → G → C</strong> progression twice. First in clunky root-position jumps, then with inversions keeping <strong>C</strong> anchored into F and gliding cleanly through G back home.',
+        audio: [
+          { label: '♪ A: Jumpy root-position blocks', play: { kind: 'progression', chords: [[60, 64, 67], [65, 69, 72], [67, 71, 74], [60, 64, 67]] } },
+          { label: '♪ B: Smooth voice-led inversions', play: { kind: 'progression', chords: [[60, 64, 67], [60, 65, 69], [59, 62, 67], [60, 64, 67]] } }
+        ]
+      },
+      {
+        title: 'Modern writing: Silky pads & backing vocals',
+        body: 'Synth pads, shoegaze keys, and layered backing vocals sound wider and far more emotional when inner voices glide by half-steps instead of leaping together in parallel blocks.<br><br><strong>Practice drill:</strong> Hold a <strong>C major triad (C–E–G)</strong>. Keep your thumb glued on <strong>C</strong>, and simply lift your other two fingers up one white key each (<strong>E → F</strong>, <strong>G → A</strong>) — you just played <strong>F major</strong> without moving your wrist.',
+        audio: [
+          { label: '♪ C → F/C (keep C pinned!)', play: { kind: 'progression', chords: [[60, 64, 67], [60, 65, 69]] } }
+        ],
+        tip: '<strong>Mixing bonus:</strong> Keeping chords clustered in one comfortable midrange register prevents wild volume spikes between low and high hits.'
+      },
+      {
+        title: 'Check 1: Blind ear check — Smooth transitions',
+        audio: [
+          { label: '♪ Listen carefully', play: { kind: 'progression', chords: [[60, 64, 67], [60, 65, 69], [59, 62, 67], [60, 64, 67]] } }
+        ],
+        quiz: {
+          prompt: 'Listen closely to how these chords connect. What makes the transitions glide so smoothly?',
+          options: [
+            'Every chord leaps up an octave',
+            'Inversions keep shared notes anchored and move other voices by tiny steps',
+            'All notes are muted except the bass',
+            'It replaces every chord with a tritone'
+          ],
+          answer: 1,
+          explain: 'Inversions let common tones stay frozen while neighboring notes step smoothly — turning blocky jumps into connected voice leading.'
+        }
+      },
+      {
+        title: 'Check 2: Build C major in 1st inversion',
+        pianoQuiz: {
+          prompt: 'Build a <strong>C major triad in 1st inversion</strong> (put the 3rd, E, on the bottom): <strong>E4 – G4 – C5</strong>.',
+          target: [64, 67, 72],
+          explain: 'E–G–C keeps all three notes of C major while putting E on the bottom for smoother voice leading.'
         }
       }
     ]
@@ -561,25 +629,28 @@ export const LESSONS_L2 = {
         tip: '<strong>Common trap:</strong> A plain “<strong>7</strong>” (like C7) is <em>never</em> a Maj7 — it means a dominant 7th with a <strong>♭7 (B♭)</strong>. Look for “maj7” or “△7” whenever you want that dreamy natural 7th.'
       },
       {
-        title: 'Check 1: Build Cmaj7 on the keys',
+        title: 'Check 1: Blind ear check — Name the 7th color',
+        audio: [
+          { label: '♪ Listen carefully', play: { kind: 'chord', midis: [60, 64, 67, 71] } }
+        ],
+        quiz: {
+          prompt: 'Which 7th chord color did you just hear?',
+          options: [
+            'Plain Major triad',
+            'Major 7th (Maj7)',
+            'Minor 7th (min7)',
+            'Dominant 7th (7)'
+          ],
+          answer: 1,
+          explain: 'That shimmering half-step rub between B and C belongs to Cmaj7 (C–E–G–B).'
+        }
+      },
+      {
+        title: 'Check 2: Build Cmaj7 on the keys',
         pianoQuiz: {
           prompt: 'Tap the 4 keys of <strong>Cmaj7 (C – E – G – B)</strong>.',
           target: [60, 64, 67, 71],
           explain: 'Cmaj7 stacks the major 7th (B) right on top of a C major triad — just one half-step below the next C.'
-        }
-      },
-      {
-        title: 'Check 2: Identify the dreamy rub',
-        quiz: {
-          prompt: 'Which interval inside a <strong>Cmaj7</strong> chord creates its shimmering, shoegaze-ready atmosphere?',
-          options: [
-            'The root (C) and the 5th (G)',
-            'The major 7th (B) sitting a half-step below the next root (C)',
-            'The flattened 3rd (E♭) and root (C)',
-            'The tritone between E and B♭'
-          ],
-          answer: 1,
-          explain: 'That close half-step rub between the major 7th (B) and the root (C) gives Maj7 chords their iconic nostalgic bloom.'
         }
       }
     ]
@@ -624,25 +695,28 @@ export const LESSONS_L2 = {
         tip: '<strong>Quick difference:</strong> If a chord says <strong>Cadd9</strong>, skip the 7th completely. If it says plain <strong>C9</strong>, it sneaks in a bluesy <strong>♭7 (B♭)</strong>!'
       },
       {
-        title: 'Check 1: Build Cadd9 on the keys',
+        title: 'Check 1: Blind ear check — Name the texture',
+        audio: [
+          { label: '♪ Listen carefully', play: { kind: 'chord', midis: [60, 64, 67, 74] } }
+        ],
+        quiz: {
+          prompt: 'Which chord texture did you just hear?',
+          options: [
+            'sus2 (no 3rd)',
+            'add9 (triad + 9th sparkle)',
+            'Minor triad',
+            'Diminished triad'
+          ],
+          answer: 1,
+          explain: 'You heard the warm major 3rd (E) plus the floating 9th (D) on top — unmistakable Cadd9 sparkle.'
+        }
+      },
+      {
+        title: 'Check 2: Build Cadd9 on the keys',
         pianoQuiz: {
           prompt: 'Tap the 4 keys of <strong>Cadd9 (C – E – G – high D)</strong>.',
           target: [60, 64, 67, 74],
           explain: 'Cadd9 pairs a full C major triad (C–E–G) with the 9th (D an octave above) for glossy alt-rock shimmer.'
-        }
-      },
-      {
-        title: 'Check 2: Tell add9 apart from sus2',
-        quiz: {
-          prompt: 'What is the exact difference between <strong>Cadd9</strong> and <strong>Csus2</strong>?',
-          options: [
-            'Cadd9 keeps the 3rd (E); Csus2 drops the 3rd completely',
-            'Cadd9 flattens the 5th; Csus2 raises the 5th',
-            'Csus2 adds a minor 7th (B♭); Cadd9 does not',
-            'They are identical spellings for the same three notes'
-          ],
-          answer: 0,
-          explain: 'Cadd9 (1–3–5–9) keeps the major 3rd alongside the shimmering 9th, whereas Csus2 (1–2–5) removes the 3rd for open neutrality.'
         }
       }
     ]
@@ -728,7 +802,7 @@ export const LESSONS_L2 = {
       {
         title: 'The formula: 1 – ♭3 – ♭5 (symmetric stacks)',
         body: 'A diminished triad squeezes <em>both</em> the 3rd and the 5th down into back-to-back minor 3rds (3 + 3 semitones):<br>• <strong>Diminished triad (°): 1 – ♭3 – ♭5</strong> (e.g., <strong>B° = B – D – F</strong>).<br>• <strong>Diminished 7th (°7): 1 – ♭3 – ♭5 – 𝄫7</strong> <em>(double-flat 7 — same key as the 6th)</em> (all minor 3rds: <strong>3 + 3 + 3</strong>!).<br>For <strong>C♯°7</strong>, that gives <strong>C♯ – E – G – B♭</strong> — notice every note climbs cleanly toward Dm7.',
-        piano: { startMidi: 60, octaves: 1, highlights: [61, 64, 67, 70], rootMidi: 61, preferFlats: true },
+        piano: { startMidi: 60, octaves: 1, highlights: [61, 64, 67, 70], rootMidi: 61, preferFlats: true, noteLabels: { 61: 'C♯', 70: 'B♭' } },
         audio: [
           { label: '♪ C♯°7 stacked (C♯–E–G–B♭)', play: { kind: 'chord', midis: [61, 64, 67, 70] } }
         ]
@@ -770,6 +844,7 @@ export const LESSONS_L2 = {
           prompt: 'Tap the 4 keys of the passing chord <strong>C♯°7 (C♯ – E – G – B♭)</strong>.',
           target: [61, 64, 67, 70],
           preferFlats: true,
+          noteLabels: { 61: 'C♯', 70: 'B♭' },
           explain: 'Every note of C♯°7 sits 3 semitones apart — creeping straight into Dm7 (D–F–A–C) like velvet smoke.'
         }
       }

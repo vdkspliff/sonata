@@ -123,14 +123,14 @@ test('Theory Lab graph integrity & all dependencies resolve', () => {
   }
 });
 
-test('Roadmap & 100% handcrafted lessons (42 main + 6 Reading side-track) with zero-leak L1', () => {
+test('Roadmap & 100% handcrafted lessons (44 main + 6 Reading side-track) with zero-leak L1', () => {
   assert.equal(ROADMAP_CHAPTERS.length, 6, `Expected 6 chapters (5 phases + Reading), got ${ROADMAP_CHAPTERS.length}`);
   assert.equal(new Set(ALL_ROADMAP_ITEMS.map(i => i.id)).size, ALL_ROADMAP_ITEMS.length);
-  assert.equal(ALL_ROADMAP_ITEMS.length, 48);
+  assert.equal(ALL_ROADMAP_ITEMS.length, 50);
 
   const mainItems = ALL_ROADMAP_ITEMS.filter(i => i.level !== 'LR');
   const readingItems = ALL_ROADMAP_ITEMS.filter(i => i.level === 'LR');
-  assert.equal(mainItems.length, 42);
+  assert.equal(mainItems.length, 44);
   assert.equal(readingItems.length, 6);
 
   for (const item of ALL_ROADMAP_ITEMS) {

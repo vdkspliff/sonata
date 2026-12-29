@@ -19,6 +19,7 @@ export function renderPiano(container, {
   selected = new Set(),
   showLabels = true,
   preferFlats = false,
+  noteLabels = null,
   includeTop = false,
   onKeyPress = null
 } = {}) {
@@ -39,10 +40,15 @@ export function renderPiano(container, {
   const blackWidthPct = whiteWidthPct * 0.62;
   const whiteIndexByMidi = new Map(whites.map((m, i) => [m, i]));
 
+  const keyLabel = (m, opts) => {
+    if (noteLabels && noteLabels[m] !== undefined) return noteLabels[m];
+    return midiToNoteName(m, opts);
+  };
+
   const renderKeyLabel = (m, isRoot, isHi, isSel, isWhite) => {
     if (!showLabels) return '';
     const show = isWhite ? (pitchClass(m) === 0 || isHi || isRoot || isSel) : (isHi || isRoot || isSel);
-    return show ? `<span class="piano-key-label">${midiToNoteName(m, { preferFlats })}</span>` : '';
+    return show ? `<span class="piano-key-label">${keyLabel(m, { preferFlats })}</span>` : '';
   };
 
   const whiteHtml = whites.map(m => {

@@ -1271,13 +1271,19 @@ html[data-theme="dark"] .pr-row.is-black-row { background: rgba(255, 255, 255, 0
 .beat-viz {
   display: flex;
   align-items: flex-end;
-  gap: 8px;
+  gap: 14px;
   min-height: 52px;
   padding: 14px 16px;
   margin: 0 0 18px;
   border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--surface-2);
+}
+.beat-group {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: 6px;
 }
 .beat-step {
   flex: 1;

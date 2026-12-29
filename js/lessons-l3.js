@@ -393,7 +393,7 @@ export const LESSONS_L3 = {
             play: { kind: 'scale', midis: [65, 68, 69, 68, 65] }
           },
           {
-            label: '♪ E7 tension (G♯–D tritone) → Am',
+            label: '♪ E7 shell (E–G♯–D) → Am',
             play: { kind: 'progression', chords: [[52, 56, 62], [57, 60, 64]] }
           }
         ]
@@ -424,17 +424,20 @@ export const LESSONS_L3 = {
         tip: '<strong>Common trap:</strong> Remember to adjust your melody when <strong>V7</strong> hits! Singing a natural minor <strong>G♮</strong> against an <strong>E7 (G♯)</strong> chord creates a raw minor-9th/major-7th scrape — great if intentional, brutal if accidental.'
       },
       {
-        title: 'Check 1: The Signature Interval of Harmonic Minor',
+        title: 'Check 1: Blind ear check — Natural or Harmonic Minor?',
+        audio: [
+          { label: '♪ Listen carefully', play: { kind: 'progression', chords: [[45, 57, 60, 64], [50, 57, 62, 65], [52, 56, 59, 62], [45, 57, 60, 64]] } }
+        ],
         quiz: {
-          prompt: 'Which wide, hypnotic interval appears between <strong>♭6 (F)</strong> and the raised <strong>♮7 (G♯)</strong> in A Harmonic Minor?',
+          prompt: 'Did the turnaround before Am use <strong>Natural Minor (Em7)</strong> or <strong>Harmonic Minor (E7 with raised G♯)</strong>?',
           options: [
-            'Minor 2nd (1 semitone)',
-            'Major 2nd (2 semitones)',
-            'Augmented 2nd (3 semitones)',
-            'Perfect 4th (5 semitones)'
+            'Natural Minor (Em7 → Am)',
+            'Harmonic Minor (E7 with raised G♯ → Am)',
+            'Phrygian (F → Em)',
+            'Dorian (D7 → Am)'
           ],
-          answer: 2,
-          explain: 'F to G♯ spans 3 semitones — an augmented 2nd — giving Harmonic Minor its dramatic, unmistakable voice.'
+          answer: 1,
+          explain: 'That sharp, magnetic pull into Am comes from E7 — the raised G♯ leading tone of A Harmonic Minor.'
         }
       },
       {
@@ -696,17 +699,20 @@ export const LESSONS_L3 = {
         tip: '<strong>Vocal / synth pitfall:</strong> Notice that the chromatic note (like <strong>G♯</strong> in E7 or <strong>F♯</strong> in D7) is the whole point of the chord! Hold it confidently — don’t clash it against the old natural note (G♮ or F♮) in the same octave.'
       },
       {
-        title: 'Check 1: Identify V/vi’s Chromatic Pull',
+        title: 'Check 1: Blind ear check — Spot the chromatic lift',
+        audio: [
+          { label: '♪ Listen carefully', play: { kind: 'progression', chords: [[48, 60, 64, 67], [50, 54, 60, 69], [55, 59, 62, 67], [48, 60, 64, 67]] } }
+        ],
         quiz: {
-          prompt: 'In C major, which note turns diatonic Em into secondary dominant <strong>E7 (V/vi)</strong> pulling straight into Am?',
+          prompt: 'Which chord right before G gave this progression its chromatic lift?',
           options: [
-            'B♭ dropping down to A',
-            'G♯ rising a half-step to A',
-            'F♯ rising a half-step to G',
-            'C♯ rising a half-step to D'
+            'Diatonic Dm (ii)',
+            'Secondary dominant D7 (V/V)',
+            'Borrowed Fm (iv)',
+            'Diminished C♯°7'
           ],
           answer: 1,
-          explain: 'E7 (E–G♯–B–D) introduces G♯ as a temporary leading tone just one half-step beneath A, magnetizing the shift into Am.'
+          explain: 'D7 (V/V) introduces F♯ right beneath G, slingshotting straight into the V chord before coming home to C.'
         }
       },
       {
@@ -866,17 +872,20 @@ export const LESSONS_L3 = {
         tip: '<strong>Mixing & bass pitfall:</strong> A tritone sub’s whole magic lives in the <strong>bass line dropping by half-steps</strong> (D → D♭ → C). Don’t bury the D♭ root behind noisy chords — give it a clear bass note!'
       },
       {
-        title: 'Check 1: Why Tritone Subs Work',
+        title: 'Check 1: Blind ear check — Follow the bass line',
+        audio: [
+          { label: '♪ Listen carefully', play: { kind: 'progression', chords: [[50, 60, 65, 69], [49, 59, 65, 68], [48, 59, 64, 67]] } }
+        ],
         quiz: {
-          prompt: 'Which two guide tones do <strong>G7</strong> and its tritone substitute <strong>D♭7</strong> share?',
+          prompt: 'Listen to the bass line moving into Cmaj7. How did it move?',
           options: [
-            'G and D',
-            'B (C♭) and F — the exact same tritone',
-            'D♭ and A♭',
-            'C and E'
+            'Dropped a 5th (G → C)',
+            'Slid down a half-step (D♭ → C, tritone sub)',
+            'Climbed a whole step (B♭ → C)',
+            'Stayed on a pedal note'
           ],
           answer: 1,
-          explain: 'In G7, B is the 3rd and F is the 7th. In D♭7, F is the 3rd and C♭ (= B) is the 7th — identical tritone, opposite roles.'
+          explain: 'D♭7 replaces G7 (a tritone away) so the bass glides chromatically down by half-steps: D → D♭ → C.'
         }
       },
       {
@@ -969,6 +978,64 @@ export const LESSONS_L3 = {
           prompt: 'You just pivoted on <strong>Am</strong> heading from C major into <strong>G major</strong>. Tap the 4 notes of the chord that locks in G major: <strong>D7 (D–F♯–A–C)</strong>.',
           target: [62, 66, 69, 72],
           explain: 'D7 brings in F♯ — the leading tone of G major — making the new home base feel totally official.'
+        }
+      }
+    ]
+  },
+
+  'rm-out-of-key': {
+    duration: '5 min',
+    slides: [
+      {
+        title: 'Out-of-key notes aren’t random — they do three jobs',
+        body: 'The moment a chord steps outside your home key, your ears perk up. Almost every out-of-key moment in modern music does one of three exact jobs:<br>• <strong>Borrow (Modal Interchange):</strong> Tints the sky for a beat without leaving home.<br>• <strong>Aim (Secondary Dominant, V/x):</strong> Fires a slingshot into one target chord.<br>• <strong>Modulate:</strong> Packs up and moves you into a brand-new house.',
+        audio: [
+          { label: '♪ Hear V/vi aiming briefly at Am', play: { kind: 'progression', chords: [[48, 60, 64, 67], [52, 59, 62, 68], [45, 60, 64, 69], [55, 59, 62, 67], [48, 60, 64, 67]] } }
+        ]
+      },
+      {
+        title: 'The 3-way diagnostic',
+        body: 'Ask yourself: <em>“Where did gravity go?”</em><br>• <strong>Borrowing (Modal Interchange):</strong> Steals from parallel minor (<strong>C → F → Fm → C</strong>). Home never moves; gravity stays squarely on C.<br>• <strong>Secondary Dominant (V/x):</strong> Drops a temporary dominant 7th a 5th above a target (<strong>C → E7 → Am → G → C</strong>). Brief chromatic pull, then straight back to C.<br>• <strong>Modulation:</strong> Establishes a <em>new</em> tonal center with its own cadence (<strong>C → Am → D7 → G → Em → D7 → G</strong>). Old home is left behind.',
+        piano: { startMidi: 48, octaves: 2, highlights: [48, 52, 56, 62, 68], rootMidi: 48 }
+      },
+      {
+        title: 'A/B/C Ear Contrast: All three in C major',
+        body: 'Hear all three side by side starting from the exact same C major home chord. Notice which one sighs, which one lunges, and which one truly relocates.',
+        audio: [
+          { label: '♪ A: Borrowing (C → F → Fm → C)', play: { kind: 'progression', chords: [[48, 60, 64, 67], [53, 57, 60, 65], [53, 56, 60, 65], [48, 60, 64, 67]], preferFlats: true } },
+          { label: '♪ B: Secondary Dominant V/vi (C → E7 → Am → G → C)', play: { kind: 'progression', chords: [[48, 60, 64, 67], [52, 59, 62, 68], [45, 60, 64, 69], [55, 59, 62, 67], [48, 60, 64, 67]] } },
+          { label: '♪ C: True Modulation (C → G)', play: { kind: 'progression', chords: [[48, 60, 64, 67], [45, 57, 60, 64], [50, 54, 60, 69], [55, 59, 62, 67], [52, 59, 64, 67], [50, 54, 60, 69], [55, 59, 62, 67]] } }
+        ]
+      },
+      {
+        title: 'Songwriter’s decision rule',
+        body: 'When arranging a bridge, pre-chorus, or final drop:<br>• Want bittersweet ache <em>without</em> leaving the verse groove? <strong>Borrow</strong> (IV → iv → I).<br>• Want a punchy surge into the next chord? <strong>Aim a secondary dominant</strong> (V/vi or V/IV).<br>• Want the final chorus to feel like a brand-new chapter? <strong>Modulate</strong> and confirm the new key with its own V7 → I.',
+        tip: '<strong>Quick ear test:</strong> If the original tonic still feels like home two bars later, you didn’t modulate — you either borrowed a shadow or fired a temporary V/x.'
+      },
+      {
+        title: 'Check 1: Blind ear check — Which out-of-key move?',
+        audio: [
+          { label: '♪ Listen carefully', play: { kind: 'progression', chords: [[48, 60, 64, 67], [52, 59, 62, 68], [45, 60, 64, 69], [55, 59, 62, 67], [48, 60, 64, 67]] } }
+        ],
+        quiz: {
+          prompt: 'Listen to this progression in C major — which out-of-key move did you just hear?',
+          options: [
+            'Modal interchange (borrowed minor chord)',
+            'Secondary dominant (V/vi aiming at Am)',
+            'True modulation to a new key',
+            'Diatonic 4-chord loop'
+          ],
+          answer: 1,
+          explain: 'E7 (V/vi) drops a brief chromatic G♯ pull into Am, then G returns straight home to C major.'
+        }
+      },
+      {
+        title: 'Check 2: Build V/IV in C major',
+        pianoQuiz: {
+          prompt: 'In C major, build the secondary dominant <strong>V/IV (C7)</strong> that slingshots straight into F: <strong>C – E – G – B♭</strong>.',
+          target: [60, 64, 67, 70],
+          preferFlats: true,
+          explain: 'Adding B♭ turns home C major into dominant C7 (V/IV), pulling irresistibly into F major.'
         }
       }
     ]
@@ -1108,7 +1175,7 @@ export const LESSONS_L3 = {
             play: { kind: 'rhythm', pattern: [3, 1, 2, 1, 1, 3, 1, 2, 1, 1], bpm: 124 }
           },
           {
-            label: '♪ 3:2 polyrhythm (1, 3, 4, 5 of 6)',
+            label: '♪ 3:2 composite rhythm (1, 3, 4, 5 of 6)',
             play: { kind: 'rhythm', pattern: [3, 0, 1, 2, 1, 0, 3, 0, 1, 2, 1, 0], bpm: 112, subdivision: 2 }
           }
         ]

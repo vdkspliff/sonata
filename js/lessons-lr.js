@@ -185,6 +185,15 @@ export const LESSONS_LR = {
         tip: '<strong>Tie vs. Slur:</strong> Same pitch = <strong>tie</strong> (hold as one long note). Different pitches = <strong>slur</strong> (play smoothly connected, no gap).'
       },
       {
+        title: 'Time signatures & triplets on the page',
+        body: 'The stacked pair of numbers right after the clef is the <strong>time signature</strong>: the top number tells you <em>how many</em> beats fit in a bar; the bottom tells you <em>which note</em> equals one beat.<br>• <strong><code>4/4</code>:</strong> 4 quarter-note beats per bar (standard rock/pop grid).<br>• <strong><code>3/4</code>:</strong> 3 quarter-note beats per bar (waltz sway).<br>• <strong><code>6/8</code>:</strong> 6 eighth-note pulses grouped into <strong>2 big waves of 3</strong>.<br>• <strong>Triplet (<code>3</code> bracket):</strong> Squeezes <strong>3 equal notes</strong> into the space normally held by 2.',
+        audio: [
+          { label: '♪ 6/8 written feel (3 + 3)', play: { kind: 'rhythm', pattern: [3, 1, 1, 2, 1, 1, 3, 1, 1, 2, 1, 1], bpm: 96, subdivision: 2, groups: [3, 3, 3, 3] } },
+          { label: '♪ 3/4 waltz (ONE–two–three)', play: { kind: 'rhythm', pattern: [3, 1, 1, 3, 1, 1], bpm: 112, subdivision: 1 } }
+        ],
+        tip: '<strong>Triplet cue:</strong> Chant <em>“tri-po-let, tri-po-let”</em> smoothly against a steady foot tap — three even notes per single beat.'
+      },
+      {
         title: 'Check 1: Dot duration math',
         quiz: {
           prompt: 'In 4/4 time, how many beats does a <strong>dotted quarter note (♩.)</strong> last?',

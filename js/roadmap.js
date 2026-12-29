@@ -31,11 +31,37 @@ function clearBeatTimers() {
   beatTimers = [];
 }
 
+function buildBeatGroups(play) {
+  const pattern = play?.pattern || [];
+  if (Array.isArray(play?.groups) && play.groups.length) return play.groups;
+  if (play?.subdivision === 2 && pattern.length === 6) return [3, 3];
+  if (play?.subdivision === 2 && pattern.length === 12) return [3, 3, 3, 3];
+  if (pattern.length === 10) return [3, 2, 3, 2];
+  if (play?.subdivision === 2 && pattern.length === 14) return [2, 2, 3, 2, 2, 3];
+  return [pattern.length];
+}
+
+function renderBeatVizHtml(play) {
+  const pattern = play?.pattern || [];
+  if (!pattern.length) return '';
+  const groups = buildBeatGroups(play);
+  let cursor = 0;
+  return groups.map(size => {
+    const slice = pattern.slice(cursor, cursor + size);
+    const items = slice.map((v, offset) => {
+      const idx = cursor + offset;
+      return `<span class="beat-step level-${v}" data-beat-idx="${idx}" aria-hidden="true"></span>`;
+    }).join('');
+    cursor += size;
+    return `<div class="beat-group">${items}</div>`;
+  }).join('');
+}
+
 function runBeatVisualizer(root, play) {
   clearBeatTimers();
   const wrap = root.querySelector('#lp-beat-viz');
   if (!wrap || play?.kind !== 'rhythm' || !Array.isArray(play.pattern)) return;
-  wrap.innerHTML = play.pattern.map((v, i) => `<span class="beat-step level-${v}" data-beat-idx="${i}" aria-hidden="true"></span>`).join('');
+  wrap.innerHTML = renderBeatVizHtml(play);
   const stepMs = ((60 / Math.max(40, play.bpm || 108)) / Math.max(1, play.subdivision || 1)) * 1000;
   play.pattern.forEach((_, i) => {
     const t = setTimeout(() => {
@@ -153,15 +179,19 @@ function renderLessonPlayer(root) {
   let pianoQuizHtml = '';
   if (slide.pianoQuiz) {
     const preferFlats = Boolean(slide.pianoQuiz.preferFlats);
+    const noteLabels = slide.pianoQuiz.noteLabels || null;
+    const formatQuizNotes = (arr) => noteLabels
+      ? arr.map(m => noteLabels[m] ?? formatMidiList([m], preferFlats)).join(' – ')
+      : formatMidiList(arr, preferFlats);
     const picked = [...pianoSelected].sort((a, b) => a - b);
     pianoQuizHtml = `
       <p class="lp-quiz-prompt">${slide.pianoQuiz.prompt}</p>
       <div id="lp-quiz-piano"></div>
       <div class="lab-selected-row">
-        <span>Selected: <strong id="lp-selected-text">${picked.length ? formatMidiList(picked, preferFlats) : 'none yet'}</strong></span>
+        <span>Selected: <strong id="lp-selected-text">${picked.length ? formatQuizNotes(picked) : 'none yet'}</strong></span>
         <button type="button" class="btn-text" id="btn-lp-clear">Clear</button>
       </div>
-      ${pianoResult ? `<div class="feedback-bar is-${pianoResult}">${esc(pianoResult === 'correct' ? slide.pianoQuiz.explain : `Try ${formatMidiList(slide.pianoQuiz.target, preferFlats)}.`)}</div>` : ''}
+      ${pianoResult ? `<div class="feedback-bar is-${pianoResult}">${esc(pianoResult === 'correct' ? slide.pianoQuiz.explain : `Try ${formatQuizNotes(slide.pianoQuiz.target)}.`)}</div>` : ''}
       <button type="button" class="btn btn-secondary btn-sm" id="btn-lp-check-piano">Check notes</button>
     `;
   }
@@ -187,7 +217,7 @@ function renderLessonPlayer(root) {
           </div>
           ${!slide.piano && !slide.staff && slide.audio.some(a => a.play?.kind === 'rhythm') ? `
             <div class="beat-viz" id="lp-beat-viz" role="presentation">
-              ${(slide.audio.find(a => a.play?.kind === 'rhythm')?.play?.pattern || []).map((v, i) => `<span class="beat-step level-${v}" data-beat-idx="${i}" aria-hidden="true"></span>`).join('')}
+              ${renderBeatVizHtml(slide.audio.find(a => a.play?.kind === 'rhythm')?.play)}
             </div>
           ` : ''}
         ` : ''}
@@ -287,6 +317,10 @@ function renderLessonPlayer(root) {
 
   if (slide.pianoQuiz) {
     const preferFlats = Boolean(slide.pianoQuiz.preferFlats);
+    const noteLabels = slide.pianoQuiz.noteLabels || null;
+    const formatQuizNotes = (arr) => noteLabels
+      ? arr.map(m => noteLabels[m] ?? formatMidiList([m], preferFlats)).join(' – ')
+      : formatMidiList(arr, preferFlats);
     const target = slide.pianoQuiz.target || [60];
     const minT = Math.min(...target);
     const maxT = Math.max(...target);
@@ -302,11 +336,12 @@ function renderLessonPlayer(root) {
       selected: pianoSelected,
       rootMidi: target.includes(qStart) ? qStart : null,
       showLabels: slide.pianoQuiz.showLabels ?? true,
+      noteLabels,
       preferFlats,
       onKeyPress: () => {
         const el = root.querySelector('#lp-selected-text');
         const arr = [...pianoSelected].sort((a, b) => a - b);
-        if (el) el.textContent = arr.length ? formatMidiList(arr, preferFlats) : 'none yet';
+        if (el) el.textContent = arr.length ? formatQuizNotes(arr) : 'none yet';
       }
     });
     root.querySelector('#btn-lp-clear')?.addEventListener('click', () => { pianoSelected.clear(); pianoResultBySlide.delete(slideIdx); renderRoadmap(); });
@@ -441,7 +476,7 @@ export function renderRoadmap() {
         <h2>Learn</h2>
         <p>Step-by-step interactive lessons from scratch. Earn XP across Lessons, Ear, and Drills &amp; Cards.</p>
       </div>
-      ${nextTopic ? `<button type="button" class="btn btn-primary btn-sm rm-next-btn" data-rm-next="${esc(nextTopic.id)}"><span class="rm-next-label">Next: ${esc(nextTopic.title)}</span><span aria-hidden="true">→</span></button>` : `<span class="pill-tag is-sage">All 48 complete ✓</span>`}
+      ${nextTopic ? `<button type="button" class="btn btn-primary btn-sm rm-next-btn" data-rm-next="${esc(nextTopic.id)}"><span class="rm-next-label">Next: ${esc(nextTopic.title)}</span><span aria-hidden="true">→</span></button>` : `<span class="pill-tag is-sage">All ${ALL_ROADMAP_ITEMS.length} complete ✓</span>`}
     </div>
 
     <div class="xp-card">
