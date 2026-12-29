@@ -413,9 +413,54 @@ export function playClick({ accent = 1, delay = 0, volume = 0.55 } = {}) {
 
 /**
  * Plays a beat pattern: 3 = downbeat, 2 = secondary accent, 1 = normal, 0 = rest.
+ * Optional `layers: { low: number[], high: number[] }` plays a dual-voice polyrhythm.
  */
-export function playRhythm(pattern = [], { bpm = 108, subdivision = 1 } = {}) {
+function playDrumVoice(level, delay, isLow = false, volume = 0.68) {
+  const audio = ensureContext();
+  if (!audio || !masterBus) return;
+  const now = audio.currentTime + Math.max(0, delay);
+  const startFreq = isLow ? (level >= 3 ? 175 : 145) : (level >= 3 ? 1520 : (level === 2 ? 1280 : 980));
+  const endFreq   = isLow ? 58 : 620;
+  const peakGain  = isLow
+    ? (level >= 3 ? volume : volume * 0.78)
+    : (level >= 3 ? volume * 0.62 : (level === 2 ? volume * 0.5 : volume * 0.36));
+
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  osc.type = isLow ? 'sine' : 'triangle';
+  osc.frequency.setValueAtTime(startFreq, now);
+  osc.frequency.exponentialRampToValueAtTime(endFreq, now + (isLow ? 0.085 : 0.028));
+
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.003);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + (isLow ? 0.13 : 0.042));
+
+  osc.connect(gain);
+  gain.connect(masterBus);
+
+  const voice = {
+    gain,
+    startTime: now,
+    stop: (t) => { try { osc.stop(t); } catch {} },
+    disconnect: () => { try { gain.disconnect(); } catch {} }
+  };
+  activeVoices.add(voice);
+  osc.onended = () => { activeVoices.delete(voice); voice.disconnect(); };
+  osc.start(now);
+  osc.stop(now + (isLow ? 0.145 : 0.055));
+}
+
+export function playRhythm(pattern = [], { bpm = 108, subdivision = 1, layers = null } = {}) {
   const stepSec = (60 / Math.max(40, bpm)) / Math.max(1, subdivision);
+  if (layers && (Array.isArray(layers.low) || Array.isArray(layers.high))) {
+    (layers.low || []).forEach((hit, i) => {
+      if (hit > 0) playDrumVoice(hit, i * stepSec, true, 0.76);
+    });
+    (layers.high || []).forEach((hit, i) => {
+      if (hit > 0) playDrumVoice(hit, i * stepSec, false, 0.62);
+    });
+    return;
+  }
   pattern.forEach((hit, i) => {
     if (hit > 0) {
       playClick({ accent: hit, delay: i * stepSec, volume: 0.68 });
@@ -484,6 +529,6 @@ export function playItemAudio(play) {
   else if (play.kind === 'chord') playChord(play.midis, { velocity: play.velocity ?? 0.72 });
   else if (play.kind === 'scale') playScale(play.midis, { velocity: play.velocity ?? 0.78, crescendo: Boolean(play.crescendo) });
   else if (play.kind === 'progression') playProgression(play.chords, { beat: play.beat ?? 0.88 });
-  else if (play.kind === 'rhythm') playRhythm(play.pattern, { bpm: play.bpm || 108, subdivision: play.subdivision || 1 });
+  else if (play.kind === 'rhythm') playRhythm(play.pattern, { bpm: play.bpm || 108, subdivision: play.subdivision || 1, layers: play.layers || null });
   else if (play.kind === 'degree') playScaleDegree(play.rootMidi || 60, play.semitones || 0);
 }

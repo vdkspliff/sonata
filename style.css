@@ -1328,8 +1328,8 @@ html[data-theme="dark"] .pr-row.is-black-row { background: rgba(255, 255, 255, 0
 /* Live Rhythm Beat Visualizer */
 .beat-viz {
   display: flex;
-  align-items: flex-end;
-  gap: 14px;
+  flex-direction: column;
+  gap: 10px;
   min-height: 52px;
   padding: 14px 16px;
   margin: 0 0 18px;
@@ -1337,12 +1337,34 @@ html[data-theme="dark"] .pr-row.is-black-row { background: rgba(255, 255, 255, 0
   border: 1px solid var(--border);
   background: var(--surface-2);
 }
+.beat-lane {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  width: 100%;
+}
+.beat-lane.is-low .beat-step:not(.level-0) { background: rgba(15, 118, 110, 0.28); }
+.beat-lane.is-low .beat-step.is-active { background: #0F766E !important; border-color: #0F766E !important; }
 .beat-group {
   display: flex;
   flex: 1;
   align-items: flex-end;
   gap: 6px;
 }
+.svg-notation-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 12px;
+  margin: 0 0 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.svg-glyph-item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--text-2); font-weight: 600; }
 .beat-step {
   flex: 1;
   border-radius: 6px;

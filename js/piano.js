@@ -10,8 +10,36 @@ const QWERTY_OFFSETS = {
   a: 0, w: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11, k: 12
 };
 
+const WHITE_PCS = new Set([0, 2, 4, 5, 7, 9, 11]);
+
+/**
+ * White-key boundary auto-framing: keeps black-key 2/3 clusters unbroken,
+ * guarantees >= 12-semitone span, and never clips leading/trailing black keys.
+ */
+export function computeWhiteKeyFrame(midis = []) {
+  if (!midis.length) return { startMidi: 60, endMidi: 72 };
+  let lo = Math.min(...midis);
+  let hi = Math.max(...midis);
+
+  // Snap lo down to a white key; pull D/G left onto C/F to keep black-key groups intact
+  while (!WHITE_PCS.has(((lo % 12) + 12) % 12)) lo--;
+  const loPc = ((lo % 12) + 12) % 12;
+  if (loPc === 2 || loPc === 7) lo -= 2;
+
+  // Snap hi up to a white key with at least 12-semitone span
+  if (hi - lo < 12) hi = lo + 12;
+  while (!WHITE_PCS.has(((hi % 12) + 12) % 12)) hi++;
+  const hiPc = ((hi % 12) + 12) % 12;
+  if (hiPc === 2) hi += 2;
+  else if (hiPc === 7) hi += 4;
+  else if (hiPc === 9) hi += 2;
+
+  return { startMidi: lo, endMidi: hi };
+}
+
 export function renderPiano(container, {
   startMidi = 60,
+  endMidi = null,
   octaves = 2,
   highlights = [],
   accentMidis = [],
@@ -27,12 +55,18 @@ export function renderPiano(container, {
   onKeyPress = null
 } = {}) {
   if (!container) return;
-  const endMidi = startMidi + octaves * 12;
+  const computedEnd = endMidi !== null ? endMidi : startMidi + octaves * 12;
   const highlightSet = new Set(highlights);
   const accentSet = new Set(accentMidis);
   const heldSet = new Set(heldMidis);
-  const needTop = includeTop || highlightSet.has(endMidi) || accentSet.has(endMidi) || heldSet.has(endMidi) || selected.has(endMidi) || rootMidi === endMidi;
-  const loopEnd = needTop ? endMidi + 1 : endMidi;
+  const needTop = endMidi !== null
+    || includeTop
+    || highlightSet.has(computedEnd)
+    || accentSet.has(computedEnd)
+    || heldSet.has(computedEnd)
+    || selected.has(computedEnd)
+    || rootMidi === computedEnd;
+  const loopEnd = needTop ? computedEnd + 1 : computedEnd;
   const whites = [];
   const blacks = [];
 
@@ -40,9 +74,10 @@ export function renderPiano(container, {
     if (isBlackKey(m)) blacks.push(m);
     else whites.push(m);
   }
-  // Never render a trailing black key hanging past the last visible white key
+  // Never render a leading/trailing black key outside the visible white-key boundary
+  const firstWhiteMidi = whites.length ? whites[0] : startMidi;
   const lastWhiteMidi = whites.length ? whites[whites.length - 1] : -1;
-  const safeBlacks = blacks.filter(m => m > startMidi && m < lastWhiteMidi);
+  const safeBlacks = blacks.filter(m => m > firstWhiteMidi && m < lastWhiteMidi);
 
   const whiteWidthPct = 100 / Math.max(1, whites.length);
   const blackWidthPct = whiteWidthPct * 0.62;
