@@ -1401,16 +1401,33 @@ html[data-theme="dark"] .pr-row.is-black-row { background: rgba(255, 255, 255, 0
   border-radius: 6px;
   transition: transform 0.08s ease, background 0.08s ease, box-shadow 0.08s ease;
 }
-.beat-step.level-3 { height: 32px; background: rgba(47, 84, 235, 0.28); }
-.beat-step.level-2 { height: 22px; background: rgba(47, 84, 235, 0.20); }
-.beat-step.level-1 { height: 14px; background: rgba(47, 84, 235, 0.14); }
+.beat-step.level-3 { height: 32px; background: rgba(47, 84, 235, 0.30); }
+.beat-step.level-2 { height: 22px; background: rgba(217, 119, 6, 0.28); }
+.beat-step.level-1 { height: 14px; background: rgba(100, 116, 139, 0.26); }
 .beat-step.level-0 { height: 10px; background: transparent; border: 1.5px dashed var(--border-strong); }
+.beat-step.voice-kick, .beat-step.voice-kick-snare { background: rgba(47, 84, 235, 0.30); }
+.beat-step.voice-snare { background: rgba(217, 119, 6, 0.30); }
+.beat-step.voice-hat { background: rgba(100, 116, 139, 0.26); }
+.beat-step.voice-tom { background: rgba(15, 118, 110, 0.32); }
+.beat-step.voice-clave { background: rgba(124, 58, 237, 0.30); }
 .beat-step.is-active {
   background: var(--accent) !important;
   border-color: var(--accent) !important;
   transform: scaleY(1.12);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
+.beat-step.voice-snare.is-active { background: #D97706 !important; border-color: #D97706 !important; box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.22); }
+.beat-step.voice-hat.is-active { background: #64748B !important; border-color: #64748B !important; box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.22); }
+.beat-step.voice-clave.is-active { background: #7C3AED !important; border-color: #7C3AED !important; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.22); }
+.beat-step.voice-tom.is-active { background: #0F766E !important; border-color: #0F766E !important; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.22); }
+.drum-viz-head { justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.drum-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 11px; font-weight: 600; color: var(--text-2); }
+.drum-dot { display: inline-flex; align-items: center; gap: 5px; }
+.drum-dot::before { content: ''; width: 8px; height: 8px; border-radius: 99px; background: var(--accent); }
+.drum-dot.is-snare::before { background: #D97706; }
+.drum-dot.is-hat::before { background: #64748B; }
+.drum-dot.is-tom::before { background: #0F766E; }
+.drum-dot.is-clave::before { background: #7C3AED; }
 
 /* Ear Training speed & keyboard UX */
 .ear-play-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-bottom: 12px; }

@@ -16,6 +16,7 @@ import {
 import { LESSON_CONTENT, getLessonForTopic } from '../js/lessons.js';
 import { renderStaffSVG } from '../js/staff.js';
 import { computeWhiteKeyFrame } from '../js/piano.js';
+import { DRUM_KITS, getDrumKit, setDrumKit, resolveRhythmStepVoice, playRhythm } from '../js/audio.js';
 import { esc, clamp, pickNoRepeat } from '../js/utils.js';
 
 test('theory math: A4=440Hz, chords, intervals, scales, modes & transposition', () => {
@@ -289,6 +290,50 @@ test('v2.2 polish: zero raw <svg> in lessons, allowlisted notationRow & rhythmTa
     assert.equal(rt.groups.reduce((a, b) => a + b, 0), rt.slots, `${id} rhythmTap groups mismatch`);
     assert.ok(rt.targetIndices.every(idx => idx >= 0 && idx < rt.slots), `${id} rhythmTap target out of bounds`);
   }
+});
+
+test('drum kit engine: DRUM_KITS, deterministic voice mapping & safe dual-layer sync', () => {
+  assert.deepEqual(DRUM_KITS.map(k => k.id), ['rock', 'studio', 'click']);
+  setDrumKit('studio');
+  assert.equal(getDrumKit(), 'studio');
+  setDrumKit('click');
+  assert.equal(getDrumKit(), 'click');
+  setDrumKit('rock');
+  assert.equal(getDrumKit(), 'rock');
+
+  const mapPattern = (pat, groups) => {
+    const starts = new Set([0]);
+    let acc = 0;
+    for (const g of groups) { starts.add(acc); acc += g; }
+    return pat.map((h, i) => resolveRhythmStepVoice(h, { isGroupStart: starts.has(i) }));
+  };
+
+  // rm-pulse 4/4 rock beat
+  assert.deepEqual(
+    mapPattern([3, 2, 1, 2, 3, 2, 1, 2], [4, 4]),
+    ['kick', 'snare', 'hat', 'snare', 'kick', 'snare', 'hat', 'snare']
+  );
+  // rm-half-time snare drop on 3
+  assert.deepEqual(
+    mapPattern([3, 0, 2, 0, 3, 0, 2, 0], [4, 4]),
+    ['kick', 'rest', 'snare', 'rest', 'kick', 'rest', 'snare', 'rest']
+  );
+  // rm-odd-meters 7/8 (2+2+3)
+  assert.deepEqual(
+    mapPattern([3, 1, 2, 1, 2, 1, 1], [2, 2, 3]),
+    ['kick', 'hat', 'snare', 'hat', 'snare', 'hat', 'hat']
+  );
+  // rm-polyrhythms dual-voice layers
+  assert.equal(resolveRhythmStepVoice(3, { isLayerLow: true }), 'kick');
+  assert.equal(resolveRhythmStepVoice(2, { isLayerLow: true }), 'tom');
+  assert.equal(resolveRhythmStepVoice(0, { isLayerLow: true }), 'rest');
+  assert.equal(resolveRhythmStepVoice(2, { isLayerHigh: true }), 'clave');
+  assert.equal(resolveRhythmStepVoice(0, { isLayerHigh: true }), 'rest');
+
+  // Headless smoke call across 88–136 BPM including empty solo layers
+  playRhythm([], { bpm: 88, subdivision: 2, layers: { low: [3, 0, 0, 2, 0, 0], high: [] } });
+  playRhythm([], { bpm: 136, subdivision: 2, layers: { low: [], high: [2, 0, 2, 0, 2, 0] } });
+  playRhythm([3, 2, 1, 2], { bpm: 120, subdivision: 1, groups: [4] });
 });
 
 test('v2.0.1 lock-in: metadata, no <code>, 3+ quiz options, <=24st guidedTouch & voicing fixes', () => {

@@ -16,14 +16,32 @@ export const TIMBRES = [
   { id: 'guitar', label: 'Driven Guitar' }
 ];
 
+export const DRUM_KITS = [
+  { id: 'rock',   label: 'Rock Kit' },
+  { id: 'studio', label: 'Dry Studio' },
+  { id: 'click',  label: 'Click' }
+];
+
 let currentTimbre = 'piano';
+let currentDrumKit = 'rock';
 let ctx = null;
 let masterBus = null;
+let drumBus = null;
+let drumRoomSend = null;
+let drumNoiseBuffer = null;
 let reverbSend = null;
 let hammerBuffer = null;
 let driveCurve = null;
 let unlockBound = false;
+let needsUnlock = true;
+let resumeAttemptedWhileStuck = false;
+let lastResumeAttemptAt = 0;
+let recreateRequested = false;
 const activeVoices = new Set(); // Set<{ gain: GainNode, startTime: number, stop: () => void, disconnect: () => void }>
+
+function reverbGainForTimbre(id) {
+  return id === 'pad' ? 0.44 : (id === 'epiano' ? 0.28 : (id === 'guitar' ? 0.20 : 0.22));
+}
 
 export function getTimbre() {
   return currentTimbre;
@@ -33,10 +51,30 @@ export function setTimbre(id) {
   if (TIMBRES.some(t => t.id === id)) {
     currentTimbre = id;
     if (reverbSend && ctx) {
-      const target = id === 'pad' ? 0.44 : (id === 'epiano' ? 0.28 : (id === 'guitar' ? 0.20 : 0.22));
-      reverbSend.gain.setTargetAtTime(target, ctx.currentTime, 0.04);
+      reverbSend.gain.setTargetAtTime(reverbGainForTimbre(id), ctx.currentTime, 0.04);
     }
   }
+}
+
+export function getDrumKit() {
+  return currentDrumKit;
+}
+
+export function setDrumKit(id) {
+  if (DRUM_KITS.some(k => k.id === id)) {
+    currentDrumKit = id;
+    if (drumRoomSend && ctx) {
+      drumRoomSend.gain.setTargetAtTime(id === 'rock' ? 0.16 : (id === 'studio' ? 0.04 : 0), ctx.currentTime, 0.03);
+    }
+  }
+}
+
+function createNoiseBuffer(audio, duration = 0.45) {
+  const length = Math.floor(audio.sampleRate * duration);
+  const buf = audio.createBuffer(1, length, audio.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+  return buf;
 }
 
 function makeDriveCurve(amount = 18) {
@@ -84,14 +122,62 @@ function configureAudioSession() {
   }
 }
 
+function resetAudioContext() {
+  const old = ctx;
+  ctx = null;
+  masterBus = null;
+  drumBus = null;
+  drumRoomSend = null;
+  drumNoiseBuffer = null;
+  reverbSend = null;
+  hammerBuffer = null;
+  driveCurve = null;
+  activeVoices.clear();
+  needsUnlock = true;
+  resumeAttemptedWhileStuck = false;
+  lastResumeAttemptAt = 0;
+  recreateRequested = false;
+  if (old && old.state !== 'closed') {
+    try { old.close().catch(() => {}); } catch {}
+  }
+}
+
+function playSilentUnlockBuffer(audio) {
+  try {
+    const buffer = audio.createBuffer(1, 1, audio.sampleRate || 22050);
+    const src = audio.createBufferSource();
+    src.buffer = buffer;
+    src.connect(audio.destination);
+    src.start(0);
+  } catch {
+    // Ignore unlock errors
+  }
+}
+
 function ensureContext() {
   if (typeof window === 'undefined') return null;
   configureAudioSession();
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   if (!AudioCtx) return null;
 
+  if (ctx && ctx.state === 'closed') {
+    resetAudioContext();
+  }
+
   if (!ctx) {
     ctx = new AudioCtx();
+    const created = ctx;
+    created.addEventListener?.('statechange', () => {
+      if (ctx !== created) return;
+      if (created.state === 'running') {
+        needsUnlock = false;
+        resumeAttemptedWhileStuck = false;
+        recreateRequested = false;
+      } else {
+        needsUnlock = true;
+      }
+    });
+
     const compressor = ctx.createDynamicsCompressor();
     compressor.threshold.value = -14;
     compressor.knee.value = 18;
@@ -110,7 +196,7 @@ function ensureContext() {
     reverbFilter.type = 'lowpass';
     reverbFilter.frequency.value = 2600;
     reverbSend = ctx.createGain();
-    reverbSend.gain.value = 0.22;
+    reverbSend.gain.value = reverbGainForTimbre(currentTimbre);
     reverbSend.connect(convolver);
     convolver.connect(reverbFilter);
     reverbFilter.connect(compressor);
@@ -118,41 +204,122 @@ function ensureContext() {
     hammerBuffer = createHammerBuffer(ctx);
     driveCurve = makeDriveCurve(22);
     compressor.connect(ctx.destination);
+
+    // Dedicated drum bus (tight compressor + subtle short room, isolated from melodic tails)
+    const drumComp = ctx.createDynamicsCompressor();
+    drumComp.threshold.value = -10;
+    drumComp.knee.value = 12;
+    drumComp.ratio.value = 3.5;
+    drumComp.attack.value = 0.003;
+    drumComp.release.value = 0.11;
+
+    drumBus = ctx.createGain();
+    drumBus.gain.value = 0.92;
+    drumBus.connect(drumComp);
+
+    const drumRoom = ctx.createConvolver();
+    drumRoom.buffer = createRoomImpulse(ctx, 0.38, 4.0);
+    const drumRoomHp = ctx.createBiquadFilter();
+    drumRoomHp.type = 'highpass';
+    drumRoomHp.frequency.value = 220;
+    const drumRoomLp = ctx.createBiquadFilter();
+    drumRoomLp.type = 'lowpass';
+    drumRoomLp.frequency.value = 4200;
+    drumRoomSend = ctx.createGain();
+    drumRoomSend.gain.value = currentDrumKit === 'rock' ? 0.16 : (currentDrumKit === 'studio' ? 0.04 : 0);
+    drumBus.connect(drumRoomSend);
+    drumRoomSend.connect(drumRoom);
+    drumRoom.connect(drumRoomHp);
+    drumRoomHp.connect(drumRoomLp);
+    drumRoomLp.connect(drumComp);
+
+    drumNoiseBuffer = createNoiseBuffer(ctx, 0.45);
+    drumComp.connect(ctx.destination);
   }
   if (ctx.state !== 'running') {
-    ctx.resume().catch(() => {});
+    const active = ctx;
+    lastResumeAttemptAt = Date.now();
+    active.resume().then(() => {
+      if (ctx === active && active.state === 'running') {
+        needsUnlock = false;
+        resumeAttemptedWhileStuck = false;
+        recreateRequested = false;
+      }
+    }).catch(() => {
+      if (ctx === active) recreateRequested = true;
+    });
   }
   return ctx;
 }
 
 export function unlockAudio() {
+  const stuckLongEnough = resumeAttemptedWhileStuck && (Date.now() - lastResumeAttemptAt > 400);
+  if (ctx && (ctx.state === 'closed' || recreateRequested || (stuckLongEnough && ctx.state !== 'running'))) {
+    resetAudioContext();
+  }
   const audio = ensureContext();
   if (!audio) return;
-  try {
-    if (audio.state !== 'running') audio.resume().catch(() => {});
-    const buffer = audio.createBuffer(1, 1, audio.sampleRate || 22050);
-    const src = audio.createBufferSource();
-    src.buffer = buffer;
-    src.connect(audio.destination);
-    src.start(0);
-  } catch {
-    // Ignore unlock errors
+  if (audio.state !== 'running') {
+    const wasInterrupted = audio.state === 'interrupted';
+    lastResumeAttemptAt = Date.now();
+    audio.resume().then(() => {
+      if (ctx === audio && audio.state === 'running') {
+        needsUnlock = false;
+        resumeAttemptedWhileStuck = false;
+        recreateRequested = false;
+      } else if (ctx === audio && wasInterrupted) {
+        resumeAttemptedWhileStuck = true;
+      }
+    }).catch(() => {
+      if (ctx === audio) recreateRequested = true;
+    });
+    if (wasInterrupted) resumeAttemptedWhileStuck = true;
+  } else {
+    needsUnlock = false;
+    resumeAttemptedWhileStuck = false;
+    recreateRequested = false;
   }
+  playSilentUnlockBuffer(audio);
+}
+
+function tryResumeOnReturn() {
+  if (!ctx) return;
+  if (ctx.state === 'running') return;
+  needsUnlock = true;
+  configureAudioSession();
+  const active = ctx;
+  if (active.state === 'closed') {
+    return; // Wait for next trusted user gesture to recreate
+  }
+  lastResumeAttemptAt = Date.now();
+  active.resume().then(() => {
+    if (ctx === active && active.state === 'running') {
+      needsUnlock = false;
+      resumeAttemptedWhileStuck = false;
+      recreateRequested = false;
+    }
+  }).catch(() => {
+    if (ctx === active) recreateRequested = true;
+  });
 }
 
 if (typeof window !== 'undefined' && !unlockBound) {
   unlockBound = true;
-  const onFirstGesture = () => {
+  // Keep gesture recovery permanently bound so Safari tab switches/interruptions always re-unlock
+  const onGesture = () => {
+    if (ctx && ctx.state === 'running' && !needsUnlock) return;
     unlockAudio();
-    if (ctx && ctx.state === 'running') {
-      window.removeEventListener('pointerdown', onFirstGesture, true);
-      window.removeEventListener('touchstart', onFirstGesture, true);
-      window.removeEventListener('click', onFirstGesture, true);
-    }
   };
-  window.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true });
-  window.addEventListener('touchstart', onFirstGesture, { capture: true, passive: true });
-  window.addEventListener('click', onFirstGesture, { capture: true, passive: true });
+  window.addEventListener('pointerdown', onGesture, { capture: true, passive: true });
+  window.addEventListener('touchstart', onGesture, { capture: true, passive: true });
+  window.addEventListener('click', onGesture, { capture: true, passive: true });
+
+  document.addEventListener?.('visibilitychange', () => {
+    if (!document.hidden) tryResumeOnReturn();
+    else if (ctx) needsUnlock = true;
+  });
+  window.addEventListener('pageshow', () => tryResumeOnReturn());
+  window.addEventListener('focus', () => tryResumeOnReturn());
 }
 
 /**
@@ -412,59 +579,210 @@ export function playClick({ accent = 1, delay = 0, volume = 0.55 } = {}) {
   osc.stop(now + 0.065);
 }
 
-/**
- * Plays a beat pattern: 3 = downbeat, 2 = secondary accent, 1 = normal, 0 = rest.
- * Optional `layers: { low: number[], high: number[] }` plays a dual-voice polyrhythm.
- */
-function playDrumVoice(level, delay, isLow = false, volume = 0.68) {
-  const audio = ensureContext();
-  if (!audio || !masterBus) return;
-  const now = audio.currentTime + Math.max(0, delay);
-  const startFreq = isLow ? (level >= 3 ? 175 : 145) : (level >= 3 ? 1520 : (level === 2 ? 1280 : 980));
-  const endFreq   = isLow ? 58 : 620;
-  const peakGain  = isLow
-    ? (level >= 3 ? volume : volume * 0.78)
-    : (level >= 3 ? volume * 0.62 : (level === 2 ? volume * 0.5 : volume * 0.36));
-
-  const osc = audio.createOscillator();
-  const gain = audio.createGain();
-  osc.type = isLow ? 'sine' : 'triangle';
-  osc.frequency.setValueAtTime(startFreq, now);
-  osc.frequency.exponentialRampToValueAtTime(endFreq, now + (isLow ? 0.085 : 0.028));
-
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.003);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + (isLow ? 0.13 : 0.042));
-
-  osc.connect(gain);
-  gain.connect(masterBus);
-
-  const voice = {
-    gain,
-    startTime: now,
-    stop: (t) => { try { osc.stop(t); } catch {} },
-    disconnect: () => { try { gain.disconnect(); } catch {} }
-  };
+function trackVoice(gain, startTime, stopFn, disconnectFn, endNode) {
+  const voice = { gain, startTime, stop: stopFn, disconnect: disconnectFn };
   activeVoices.add(voice);
-  osc.onended = () => { activeVoices.delete(voice); voice.disconnect(); };
-  osc.start(now);
-  osc.stop(now + (isLow ? 0.145 : 0.055));
+  if (endNode) {
+    endNode.onended = () => {
+      activeVoices.delete(voice);
+      disconnectFn();
+    };
+  }
+  return voice;
 }
 
-export function playRhythm(pattern = [], { bpm = 108, subdivision = 1, layers = null } = {}) {
+/**
+ * Deterministic mapping from rhythm step levels (0–3) to drum voice IDs
+ * so audio playback and step visualizers stay 100% synchronized.
+ */
+export function resolveRhythmStepVoice(hit = 0, { isLayerLow = false, isLayerHigh = false, isGroupStart = false } = {}) {
+  if (!hit || hit <= 0) return 'rest';
+  if (isLayerLow) return hit >= 3 ? 'kick' : 'tom';
+  if (isLayerHigh) return 'clave';
+  if (hit >= 3) return isGroupStart ? 'kick' : 'kick-snare';
+  if (hit === 2) return 'snare';
+  return 'hat';
+}
+
+/**
+ * Synthesizes a punchy drum hit directly onto the isolated `drumBus`.
+ */
+export function playDrumHit(voice = 'kick', delay = 0, { velocity = 0.85, kit = currentDrumKit } = {}) {
+  const audio = ensureContext();
+  if (!audio || !drumBus) return;
+  const now = audio.currentTime + Math.max(0, delay);
+  const dry = kit === 'studio';
+  const vel = clamp(velocity, 0.1, 1.0);
+
+  if (voice === 'kick-snare') {
+    playDrumHit('kick', delay, { velocity: vel * 0.92, kit });
+    playDrumHit('snare', delay, { velocity: vel * 0.62, kit });
+    return;
+  }
+
+  if (voice === 'kick') {
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(dry ? 132 : 148, now);
+    osc.frequency.exponentialRampToValueAtTime(dry ? 50 : 44, now + (dry ? 0.065 : 0.09));
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(vel * 0.95, now + 0.003);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + (dry ? 0.14 : 0.21));
+    osc.connect(gain);
+    gain.connect(drumBus);
+    trackVoice(gain, now, (t) => { try { osc.stop(t); } catch {} }, () => { try { gain.disconnect(); } catch {} }, osc);
+    osc.start(now);
+    osc.stop(now + (dry ? 0.16 : 0.23));
+
+    if (drumNoiseBuffer) {
+      const click = audio.createBufferSource();
+      click.buffer = drumNoiseBuffer;
+      const bp = audio.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(2200, now);
+      bp.Q.value = 1.6;
+      const cg = audio.createGain();
+      cg.gain.setValueAtTime(vel * 0.22, now);
+      cg.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+      click.connect(bp); bp.connect(cg); cg.connect(drumBus);
+      trackVoice(cg, now, (t) => { try { click.stop(t); } catch {} }, () => { try { cg.disconnect(); bp.disconnect(); } catch {} }, click);
+      click.start(now);
+      click.stop(now + 0.025);
+    }
+    return;
+  }
+
+  if (voice === 'snare') {
+    const dur = dry ? 0.11 : 0.175;
+    if (drumNoiseBuffer) {
+      const noise = audio.createBufferSource();
+      noise.buffer = drumNoiseBuffer;
+      const hp = audio.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.setValueAtTime(dry ? 1850 : 1450, now);
+      const bp = audio.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(dry ? 2100 : 1850, now);
+      bp.Q.value = 0.8;
+      const ng = audio.createGain();
+      ng.gain.setValueAtTime(0.0001, now);
+      ng.gain.exponentialRampToValueAtTime(vel * 0.62, now + 0.002);
+      ng.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      noise.connect(hp); hp.connect(bp); bp.connect(ng); ng.connect(drumBus);
+      trackVoice(ng, now, (t) => { try { noise.stop(t); } catch {} }, () => { try { ng.disconnect(); hp.disconnect(); bp.disconnect(); } catch {} }, noise);
+      noise.start(now);
+      noise.stop(now + dur + 0.02);
+    }
+    const body = audio.createOscillator();
+    const bg = audio.createGain();
+    body.type = 'triangle';
+    body.frequency.setValueAtTime(dry ? 210 : 192, now);
+    body.frequency.exponentialRampToValueAtTime(dry ? 135 : 118, now + 0.06);
+    bg.gain.setValueAtTime(0.0001, now);
+    bg.gain.exponentialRampToValueAtTime(vel * 0.42, now + 0.002);
+    bg.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+    body.connect(bg); bg.connect(drumBus);
+    trackVoice(bg, now, (t) => { try { body.stop(t); } catch {} }, () => { try { bg.disconnect(); } catch {} }, body);
+    body.start(now);
+    body.stop(now + 0.1);
+    return;
+  }
+
+  if (voice === 'hat') {
+    if (!drumNoiseBuffer) return;
+    const dur = dry ? 0.032 : 0.052;
+    const noise = audio.createBufferSource();
+    noise.buffer = drumNoiseBuffer;
+    const hp = audio.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.setValueAtTime(dry ? 7400 : 6600, now);
+    const ng = audio.createGain();
+    ng.gain.setValueAtTime(0.0001, now);
+    ng.gain.exponentialRampToValueAtTime(vel * 0.28, now + 0.0015);
+    ng.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    noise.connect(hp); hp.connect(ng); ng.connect(drumBus);
+    trackVoice(ng, now, (t) => { try { noise.stop(t); } catch {} }, () => { try { ng.disconnect(); hp.disconnect(); } catch {} }, noise);
+    noise.start(now);
+    noise.stop(now + dur + 0.015);
+    return;
+  }
+
+  if (voice === 'tom') {
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(dry ? 132 : 124, now);
+    osc.frequency.exponentialRampToValueAtTime(72, now + 0.14);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(vel * 0.72, now + 0.003);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + (dry ? 0.15 : 0.2));
+    osc.connect(gain); gain.connect(drumBus);
+    trackVoice(gain, now, (t) => { try { osc.stop(t); } catch {} }, () => { try { gain.disconnect(); } catch {} }, osc);
+    osc.start(now);
+    osc.stop(now + 0.22);
+    return;
+  }
+
+  if (voice === 'clave' || voice === 'rim') {
+    const osc1 = audio.createOscillator();
+    const osc2 = audio.createOscillator();
+    const gain = audio.createGain();
+    osc1.type = 'sine';
+    osc2.type = 'triangle';
+    osc1.frequency.setValueAtTime(voice === 'clave' ? 1780 : 820, now);
+    osc2.frequency.setValueAtTime(voice === 'clave' ? 2670 : 1240, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(vel * 0.44, now + 0.0015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.048);
+    osc1.connect(gain); osc2.connect(gain); gain.connect(drumBus);
+    const stopAll = (t) => { try { osc1.stop(t); } catch {} try { osc2.stop(t); } catch {} };
+    trackVoice(gain, now, stopAll, () => { try { gain.disconnect(); } catch {} }, osc1);
+    osc1.start(now); osc2.start(now);
+    stopAll(now + 0.06);
+  }
+}
+
+/**
+ * Plays a beat pattern: 3 = kick/downbeat anchor, 2 = snare/accent, 1 = hi-hat, 0 = rest.
+ * Optional `layers: { low: number[], high: number[] }` plays a dual-voice polyrhythm.
+ */
+export function playRhythm(pattern = [], { bpm = 108, subdivision = 1, layers = null, groups = null, kit = currentDrumKit } = {}) {
   const stepSec = (60 / Math.max(40, bpm)) / Math.max(1, subdivision);
+  const useClick = kit === 'click';
+
   if (layers && (Array.isArray(layers.low) || Array.isArray(layers.high))) {
     (layers.low || []).forEach((hit, i) => {
-      if (hit > 0) playDrumVoice(hit, i * stepSec, true, 0.76);
+      if (hit > 0) {
+        if (useClick) playClick({ accent: hit >= 3 ? 3 : 2, delay: i * stepSec, volume: 0.72 });
+        else playDrumHit(resolveRhythmStepVoice(hit, { isLayerLow: true }), i * stepSec, { velocity: hit >= 3 ? 0.92 : 0.78, kit });
+      }
     });
     (layers.high || []).forEach((hit, i) => {
-      if (hit > 0) playDrumVoice(hit, i * stepSec, false, 0.62);
+      if (hit > 0) {
+        if (useClick) playClick({ accent: 1, delay: i * stepSec, volume: 0.56 });
+        else playDrumHit(resolveRhythmStepVoice(hit, { isLayerHigh: true }), i * stepSec, { velocity: hit >= 2 ? 0.80 : 0.65, kit });
+      }
     });
     return;
   }
+
+  const groupStarts = new Set([0]);
+  if (Array.isArray(groups) && groups.length) {
+    let acc = 0;
+    for (const g of groups) {
+      groupStarts.add(acc);
+      acc += g;
+    }
+  }
   pattern.forEach((hit, i) => {
     if (hit > 0) {
-      playClick({ accent: hit, delay: i * stepSec, volume: 0.68 });
+      if (useClick) {
+        playClick({ accent: hit, delay: i * stepSec, volume: 0.68 });
+      } else {
+        const voice = resolveRhythmStepVoice(hit, { isGroupStart: groupStarts.has(i) });
+        playDrumHit(voice, i * stepSec, { velocity: hit >= 3 ? 0.92 : (hit === 2 ? 0.82 : 0.72), kit });
+      }
     }
   });
 }
@@ -530,6 +848,6 @@ export function playItemAudio(play) {
   else if (play.kind === 'chord') playChord(play.midis, { velocity: play.velocity ?? 0.72 });
   else if (play.kind === 'scale') playScale(play.midis, { velocity: play.velocity ?? 0.78, crescendo: Boolean(play.crescendo) });
   else if (play.kind === 'progression') playProgression(play.chords, { beat: play.beat ?? 0.88 });
-  else if (play.kind === 'rhythm') playRhythm(play.pattern, { bpm: play.bpm || 108, subdivision: play.subdivision || 1, layers: play.layers || null });
+  else if (play.kind === 'rhythm') playRhythm(play.pattern, { bpm: play.bpm || 108, subdivision: play.subdivision || 1, layers: play.layers || null, groups: play.groups || null });
   else if (play.kind === 'degree') playScaleDegree(play.rootMidi || 60, play.semitones || 0);
 }

@@ -7,7 +7,7 @@ import { getLessonForTopic, LESSON_CONTENT } from './lessons.js';
 import { samePitchClassSet, sameExactMidiSet, pitchClass, formatMidiList } from './theory.js';
 import { calculateXP } from './xp.js';
 import { getState, saveState, showToast, isCardUnlocked } from './store.js';
-import { playItemAudio, playClick, stopAllAudio } from './audio.js';
+import { playItemAudio, playClick, stopAllAudio, DRUM_KITS, getDrumKit, setDrumKit, resolveRhythmStepVoice } from './audio.js';
 import { renderPiano, highlightPianoPlaying, computeWhiteKeyFrame } from './piano.js';
 import { renderPianoRoll, highlightPianoRollStep } from './pianoroll.js';
 import { renderStaffSVG } from './staff.js';
@@ -145,13 +145,27 @@ function buildBeatGroups(play) {
   return [pattern.length];
 }
 
+const VOICE_LABELS = {
+  kick: 'Kick',
+  'kick-snare': 'Kick + Snare',
+  snare: 'Snare',
+  hat: 'Hat',
+  tom: 'Low Tom',
+  clave: 'Clave',
+  rest: 'Rest'
+};
+
 function renderBeatLane(pattern, groups, laneClass = '') {
+  const isLayerLow = laneClass.includes('is-low');
+  const isLayerHigh = laneClass.includes('is-high');
   let cursor = 0;
   const body = groups.map(size => {
     const slice = pattern.slice(cursor, cursor + size);
     const items = slice.map((v, offset) => {
       const idx = cursor + offset;
-      return `<span class="beat-step level-${v}" data-beat-idx="${idx}" aria-hidden="true"></span>`;
+      const voice = resolveRhythmStepVoice(v, { isLayerLow, isLayerHigh, isGroupStart: offset === 0 });
+      const label = VOICE_LABELS[voice] || 'Hit';
+      return `<span class="beat-step level-${v} voice-${voice}" data-beat-idx="${idx}" data-voice="${voice}" title="${label}" aria-label="${label}"></span>`;
     }).join('');
     cursor += size;
     return `<div class="beat-group">${items}</div>`;
@@ -405,37 +419,6 @@ function renderLessonPlayer(root) {
   }
 
   let pianoQuizHtml = '';
-  if (slide.rhythmTap) {
-    const rt = slide.rhythmTap;
-    root.querySelectorAll('[data-rt-idx]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const idx = Number(btn.getAttribute('data-rt-idx'));
-        if (rhythmTapSelected.has(idx)) rhythmTapSelected.delete(idx);
-        else {
-          rhythmTapSelected.add(idx);
-          playClick({ accent: idx === 0 ? 3 : 2, volume: 0.65 });
-        }
-        renderRoadmap();
-      });
-    });
-    root.querySelector('#btn-rt-clear')?.addEventListener('click', () => {
-      rhythmTapSelected.clear();
-      rhythmTapResultBySlide.delete(slideIdx);
-      renderRoadmap();
-    });
-    root.querySelector('#btn-rt-check')?.addEventListener('click', () => {
-      const targetSet = new Set(rt.targetIndices || []);
-      const ok = rhythmTapSelected.size === targetSet.size
-        && [...targetSet].every(i => rhythmTapSelected.has(i));
-      rhythmTapResultBySlide.set(slideIdx, ok ? 'correct' : 'wrong');
-      if (!ok) rhythmTapWrongBySlide.set(slideIdx, (rhythmTapWrongBySlide.get(slideIdx) || 0) + 1);
-      else if (slide.audio?.[0]?.play) {
-        playItemAudio(slide.audio[0].play);
-      }
-      renderRoadmap();
-    });
-  }
-
   if (slide.pianoQuiz) {
     const preferFlats = Boolean(slide.pianoQuiz.preferFlats);
     const noteLabels = slide.pianoQuiz.noteLabels || null;
@@ -498,7 +481,19 @@ function renderLessonPlayer(root) {
         ${showBeatViz && !visualCfg ? (() => {
           const rPlay = slide.audio.find(a => a.play?.kind === 'rhythm')?.play;
           const isDual = Boolean(rPlay?.layers?.high?.length && rPlay?.layers?.low?.length);
-          return `<div class="beat-viz ${isDual ? 'is-dual' : ''}" id="lp-beat-viz" role="presentation">${renderBeatVizHtml(rPlay)}</div>`;
+          const curKit = getDrumKit();
+          const legend = isDual
+            ? `<span class="drum-dot is-tom">Low Tom / Kick</span><span class="drum-dot is-clave">Clave</span>`
+            : `<span class="drum-dot is-kick">Kick</span><span class="drum-dot is-snare">Snare</span><span class="drum-dot is-hat">Hat</span>`;
+          return `
+            <div class="lp-visual-head drum-viz-head">
+              <div class="drum-legend" aria-hidden="true">${legend}</div>
+              <div class="segmented-bar is-mini-toggle" role="group" aria-label="Drum kit">
+                ${DRUM_KITS.map(k => `<button type="button" class="seg-btn ${curKit === k.id ? 'active' : ''}" data-lp-kit="${k.id}">${k.label}</button>`).join('')}
+              </div>
+            </div>
+            <div class="beat-viz ${isDual ? 'is-dual' : ''}" id="lp-beat-viz" role="presentation">${renderBeatVizHtml(rPlay)}</div>
+          `;
         })() : ''}
 
         ${slide.staff && (!isBlindAudioQuiz || revealQuizVisual) ? `<div class="lab-staff">${renderStaffSVG(slide.staff.midis, { stacked: slide.staff.stacked, width: 280, height: slide.staff.clef === 'grand' ? 156 : 112, clef: slide.staff.clef || 'treble', preferFlats: Boolean(slide.staff.preferFlats) })}</div>` : ''}
@@ -599,6 +594,21 @@ function renderLessonPlayer(root) {
     btn.addEventListener('click', () => {
       quizPickedBySlide.set(slideIdx, Number(btn.getAttribute('data-lp-opt')));
       renderRoadmap();
+    });
+  });
+
+  root.querySelectorAll('[data-lp-kit]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setDrumKit(btn.getAttribute('data-lp-kit'));
+      renderRoadmap();
+      const freshRoot = document.getElementById('view-roadmap');
+      const rPlay = slide.audio?.[activeAudioIdx]?.play?.kind === 'rhythm'
+        ? slide.audio[activeAudioIdx].play
+        : slide.audio?.find(a => a.play?.kind === 'rhythm')?.play;
+      if (rPlay && freshRoot) {
+        playItemAudio(rPlay);
+        runBeatVisualizer(freshRoot, rPlay);
+      }
     });
   });
 
