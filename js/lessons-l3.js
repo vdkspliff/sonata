@@ -95,95 +95,140 @@ export const LESSONS_L3 = {
     ]
   },
 
-  'rm-dorian-mixo': {
-    duration: '6 min',
+  'rm-dorian': {
+    duration: '5 min',
     slides: [
       {
-        title: 'The Two Groove Engines of Modern Pop, Indie & Alt-Rock',
-        body: 'Plain major can feel too squeaky-clean; plain minor can feel too heavy. That’s why half of your favorite indie, funk, neo-soul, and alt-rock records live in the sweet middle of the ladder: <strong>Dorian (i7 → IV7)</strong> for cool, bittersweet motion, and <strong>Mixolydian (I → ♭VII → IV)</strong> for wide-open, festival-ready swagger.',
+        title: 'Start with normal minor',
+        body: 'Hear a classic sad minor loop: <strong>Dm → Gm</strong>. Heavy, dark, and resigned.',
         audio: [
-          {
-            label: '♪ Dorian groove: Dm7 → G7 → Dm7 → G7',
-            play: { kind: 'progression', chords: [[50, 57, 60, 65], [55, 59, 62, 65], [50, 57, 60, 65], [55, 59, 62, 65]] }
-          },
-          {
-            label: '♪ Mixolydian anthem: D → C → G → D',
-            play: { kind: 'progression', chords: [[50, 57, 62, 66], [48, 55, 60, 64], [43, 55, 59, 62], [50, 57, 62, 66]] }
-          }
-        ],
-        tip: 'Notice the sneaky secret: <strong>both</strong> modes feature a <strong>♭7</strong>! Mixolydian gives you a major triad with a gritty ♭7; Dorian gives you a minor triad lifted by a glowing <strong>♮6</strong>.'
-      },
-      {
-        title: 'The Two Color Notes: ♮6 (Dorian) & ♭7 (Mixolydian)',
-        body: 'Compare both modes directly on root <strong>D</strong> so your ear hears the exact pivot:<br>• <strong>D Dorian</strong> = D – E – F – G – A – <strong>B♮</strong> – C<br>That natural <strong>B♮ (♮6)</strong> turns the minor key’s usual sad iv chord (Gm) into a bright, buoyant <strong>IV chord (G or G7)</strong>!<br>• <strong>D Mixolydian</strong> = D – E – F♯ – G – A – B – <strong>C♮</strong><br>That lowered <strong>C♮ (♭7)</strong> erases the classical leading tone (C♯) and gives you the swaggering <strong>♭VII chord (C major)</strong> — no stiff V → I resolution needed.',
-        piano: { startMidi: 50, octaves: 2, highlights: [50, 53, 57, 60, 55, 59, 62, 65], rootMidi: 50 },
-        audio: [
-          {
-            label: '♪ D Dorian scale (bright ♮6 = B)',
-            play: { kind: 'scale', midis: [62, 64, 65, 67, 69, 71, 72, 74] }
-          },
-          {
-            label: '♪ D Mixolydian scale (relaxed ♭7 = C)',
-            play: { kind: 'scale', midis: [62, 64, 66, 67, 69, 71, 72, 74] }
-          }
+          { label: '♪ Dm → Gm → Dm → Gm', play: { kind: 'progression', chords: [[50, 53, 57], [55, 58, 62], [50, 53, 57], [55, 58, 62]], preferFlats: true } }
         ]
       },
       {
-        title: 'A/B Ear Contrast: Aeolian vs. Dorian & Major vs. Mixolydian',
-        body: 'Listen to how flipping a <strong>single chord quality</strong> transforms the whole mood. First, <strong>Dm → Gm</strong> (sad, heavy) becomes <strong>Dm7 → G7</strong> (cool, sunlit, hip-swaying). Next, <strong>D → A → D</strong> (textbook, polite) becomes <strong>D → C → D</strong> (raw, cinematic rock anthem).',
+        title: 'One key lifts the curtain',
+        body: 'Listen to the exact same loop with <strong>one single note</strong> moved up a half-step (<code>B♭ → B</code>).',
+        compareMode: true,
         audio: [
-          {
-            label: '♪ Aeolian (sad iv): Dm7 → Gm7',
-            play: { kind: 'progression', chords: [[50, 57, 60, 65], [55, 58, 62, 65]], preferFlats: true }
-          },
-          {
-            label: '♪ Dorian (bright IV): Dm7 → G7',
-            play: { kind: 'progression', chords: [[50, 57, 60, 65], [55, 59, 62, 65]] }
-          },
-          {
-            label: '♪ Major (V–I): D → A → D',
-            play: { kind: 'progression', chords: [[50, 57, 62, 66], [45, 57, 61, 64], [50, 57, 62, 66]] }
-          },
-          {
-            label: '♪ Mixolydian (♭VII–I): D → C → D',
-            play: { kind: 'progression', chords: [[50, 57, 62, 66], [48, 55, 60, 64], [50, 57, 62, 66]] }
-          }
+          { label: 'A: Normal Minor (Dm → Gm)', play: { kind: 'progression', chords: [[50, 53, 57], [55, 58, 62]], preferFlats: true, accentMidis: [58] } },
+          { label: 'B: Raised 6th (Dm → G)', play: { kind: 'progression', chords: [[50, 53, 57], [55, 59, 62]], accentMidis: [59] } }
         ]
       },
       {
-        title: 'Songwriting & Production Moves',
-        body: '• <strong>Dorian (i7 → IV7):</strong> The heartbeat of funk, neo-soul, Santana jams, and dark disco/indie tracks (think Daft Punk, Pink Floyd’s “Breathe,” Gorillaz). Hold the <strong>♮6</strong> in a vocal line, electric piano, or dreamy guitar bend over the IV chord.<br>• <strong>Mixolydian (I → ♭VII → IV):</strong> The arena-rock, psychedelic, and indie-pop engine (think Beatles, Oasis, Arctic Monkeys). Because there’s no sharp leading tone dragging it to a full stop, the loop rolls effortlessly forever.',
-        audio: [
-          {
-            label: '♪ Dorian indie shimmer: Am9 → D9',
-            play: { kind: 'progression', chords: [[45, 55, 60, 64, 71], [50, 54, 60, 64, 69]] }
-          }
-        ],
-        tip: '<strong>Mixing & writing trick:</strong> Want to lift a moody minor verse into a glowing chorus <em>without changing keys</em>? Flip your verse’s minor <strong>iv</strong> chord into a major <strong>IV</strong> chord — instant Dorian daylight!'
-      },
-      {
-        title: 'Check 1: Blind ear check — Dorian or Aeolian?',
-        audio: [
-          { label: '♪ Listen to this two-chord loop', play: { kind: 'progression', chords: [[50, 57, 60, 65], [55, 59, 62, 65], [50, 57, 60, 65], [55, 59, 62, 65]] } }
-        ],
-        quiz: {
-          prompt: 'Listen carefully — which mode drives this minor-rooted groove?',
-          options: [
-            'Aeolian / Natural Minor (i7 → iv7)',
-            'Dorian (i7 → IV7, bright ♮6)',
-            'Phrygian (i → ♭II)',
-            'Major (I → V7)'
-          ],
-          answer: 1,
-          explain: 'The bright major IV7 chord (G7 over Dm7) carries the raised natural 6th (B♮) — the unmistakable sunlit groove of Dorian.'
+        title: 'Flip the mood yourself',
+        guidedTouch: {
+          instruction: 'G and D are already held. Tap <strong>B</strong> to turn sad <strong>Gm</strong> into bright <strong>G</strong>.',
+          heldMidis: [55, 62],
+          targetMidi: 59,
+          successText: 'Hear that cool, hopeful lift? You just switched out of regular minor into Dorian.'
         }
       },
       {
-        title: 'Check 2: Build the Mixolydian ♭VII Chord',
+        title: 'Name what you built',
+        body: 'That sound is <strong>Dorian</strong> — a regular minor scale with just <strong>one raised note</strong>: the 6th (<code>B♭ → B</code>).',
+        piano: { startMidi: 62, octaves: 1, highlights: [62, 64, 65, 67, 69, 71, 72, 74], accentMidis: [71], rootMidi: 62 },
+        audio: [
+          { label: '♪ D Dorian scale (bright B♮)', play: { kind: 'scale', midis: [62, 64, 65, 67, 69, 71, 72, 74], accentMidis: [71] } }
+        ]
+      },
+      {
+        title: 'A/B scale contrast',
+        body: 'Toggle both scales from <strong>D</strong> and listen purely for that 6th note near the top.',
+        compareMode: true,
+        audio: [
+          { label: 'A: D Natural Minor (dark B♭)', play: { kind: 'scale', midis: [62, 64, 65, 67, 69, 70, 72, 74], accentMidis: [70], preferFlats: true } },
+          { label: 'B: D Dorian (bright B♮)', play: { kind: 'scale', midis: [62, 64, 65, 67, 69, 71, 72, 74], accentMidis: [71] } }
+        ]
+      },
+      {
+        title: 'The signature Dorian groove',
+        body: 'Looping <strong>Dm7 → G7</strong> gives you instant moody-but-groovy indie &amp; neo-soul motion.',
+        audio: [
+          { label: '♪ Dm7 → G7 groove', play: { kind: 'progression', chords: [[50, 57, 60, 65], [55, 59, 62, 65], [50, 57, 60, 65], [55, 59, 62, 65]], accentMidis: [59] } }
+        ]
+      },
+      {
+        title: 'Check 1: Blind ear check',
+        audio: [
+          { label: '♪ Listen carefully', play: { kind: 'progression', chords: [[45, 57, 60, 64], [50, 57, 62, 66], [45, 57, 60, 64], [50, 57, 62, 66]] } }
+        ],
+        quiz: {
+          prompt: 'Listen to this minor-rooted loop. Is it <strong>Natural Minor</strong> or <strong>Dorian</strong>?',
+          options: ['Natural Minor (i → iv)', 'Dorian (i → IV)', 'Major (I → V)'],
+          answer: 1,
+          explain: 'Am → D major uses the raised 6th (F♯) — the unmistakable bright lift of A Dorian.'
+        }
+      },
+      {
+        title: 'Check 2: Apply in a new key',
+        pianoQuiz: {
+          prompt: 'In <strong>A minor</strong>, the 6th note is <strong>F</strong>. Tap the single note one half-step higher that turns A minor into <strong>A Dorian</strong>.',
+          target: [66],
+          startMidi: 57,
+          octaves: 1,
+          explain: 'Raising F → F♯ turns A natural minor straight into A Dorian.'
+        }
+      },
+      {
+        title: 'Songwriter move',
+        body: 'Keep your verse in sad minor (<code>i → iv</code>), then flip that <code>iv</code> chord major (<code>IV</code>) in the chorus to let light in without changing keys.',
+        audio: [
+          { label: '♪ Am → Dm → Am → D', play: { kind: 'progression', chords: [[45, 57, 60, 64], [50, 57, 62, 65], [45, 57, 60, 64], [50, 57, 62, 66]] } }
+        ]
+      }
+    ]
+  },
+
+  'rm-mixolydian': {
+    duration: '5 min',
+    slides: [
+      {
+        title: 'Major with the polish sanded off',
+        body: 'Plain major can feel polite. Lower the <strong>7th note</strong> one half-step and suddenly you get wide-open rock, psychedelic, and anthem swagger: <strong>Mixolydian</strong>.',
+        audio: [
+          { label: '♪ D Mixolydian anthem (D → C → G → D)', play: { kind: 'progression', chords: [[50, 57, 62, 66], [48, 55, 60, 64], [43, 55, 59, 62], [50, 57, 62, 66]] } }
+        ]
+      },
+      {
+        title: 'The single shift: Major + ♭7',
+        body: 'In <strong>D Mixolydian</strong>, <code>C♯</code> drops down to <strong>C♮</strong> (♭7). That erases the sharp V → I pull and unlocks the gritty <strong>♭VII major chord (C)</strong> sitting one whole step below D.',
+        piano: { startMidi: 62, octaves: 1, highlights: [62, 64, 66, 67, 69, 71, 72, 74], accentMidis: [72], rootMidi: 62 },
+        audio: [
+          { label: '♪ D Mixolydian scale (relaxed ♭7 = C)', play: { kind: 'scale', midis: [62, 64, 66, 67, 69, 71, 72, 74], accentMidis: [72] } }
+        ]
+      },
+      {
+        title: 'A/B ear contrast: Major vs. Mixolydian',
+        body: 'Compare polite textbook resolution (<code>D → A → D</code>) against the rolling Mixolydian loop (<code>D → C → D</code>).',
+        compareMode: true,
+        audio: [
+          { label: 'A: D Major (D → A → D)', play: { kind: 'progression', chords: [[50, 57, 62, 66], [45, 57, 61, 64], [50, 57, 62, 66]] } },
+          { label: 'B: D Mixolydian (D → C → D)', play: { kind: 'progression', chords: [[50, 57, 62, 66], [48, 55, 60, 64], [50, 57, 62, 66]], accentMidis: [60] } }
+        ]
+      },
+      {
+        title: 'Endless chorus loop',
+        body: 'Because there is no sharp leading tone dragging it to a full stop, <strong>I → ♭VII → IV</strong> rolls effortlessly forever across indie, psychedelic, and arena rock.',
+        tip: 'Want a bright major track to feel cooler and less nursery-rhyme? Swap your <code>V</code> chord for <strong>♭VII</strong>.'
+      },
+      {
+        title: 'Check 1: Blind ear check',
+        audio: [
+          { label: '♪ Listen carefully', play: { kind: 'progression', chords: [[50, 57, 62, 66], [48, 55, 60, 64], [50, 57, 62, 66]] } }
+        ],
+        quiz: {
+          prompt: 'Does this major-rooted progression feel like <strong>Major (I → V)</strong> or <strong>Mixolydian (I → ♭VII)</strong>?',
+          options: ['Major (I → V)', 'Mixolydian (I → ♭VII)', 'Phrygian (i → ♭II)'],
+          answer: 1,
+          explain: 'D → C major uses the lowered ♭7 (C♮) — classic Mixolydian swagger.'
+        }
+      },
+      {
+        title: 'Check 2: Build the Mixolydian ♭VII chord',
         pianoQuiz: {
           prompt: 'In <strong>D Mixolydian</strong>, tap the three keys of the anthem <strong>♭VII chord (C major: C–E–G)</strong>.',
           target: [60, 64, 67],
-          explain: 'C major sits one whole step below D. It gives D Mixolydian its gritty, unpolished I → ♭VII → IV lift.'
+          explain: 'C major sits one whole step below D and gives D Mixolydian its gritty I → ♭VII → IV lift.'
         }
       }
     ]
@@ -276,91 +321,77 @@ export const LESSONS_L3 = {
   },
 
   'rm-phrygian': {
-    duration: '6 min',
+    duration: '5 min',
     slides: [
       {
-        title: 'The Half-Step Crush: Heavy Alt-Metal & Menace',
-        body: 'Nothing sounds heavier, colder, or more hypnotically menacing than dropping a power chord down <strong>one single half-step</strong> back into the tonic. <strong>Phrygian</strong> replaces the normal whole-step tension with a razor-sharp <strong>♭2 → 1</strong> slide. It’s the DNA of heavy alt-metal, Deftones-style droptuned chugs, industrial tension, dark trap beats, and desert psychedelia.',
+        title: 'Feel the half-step crush',
+        body: 'Nothing sounds colder or heavier than dropping a power chord down <strong>one single fret</strong> back to home.',
         audio: [
-          {
-            label: '♪ Heavy E Phrygian crush: E5 → F5 → E5 → F5',
-            play: { kind: 'progression', chords: [[40, 47, 52], [41, 48, 53], [40, 47, 52], [41, 48, 53]] }
-          },
-          {
-            label: '♪ E Phrygian scale (hear the lethal F♮ = ♭2)',
-            play: { kind: 'scale', midis: [52, 53, 55, 57, 59, 60, 62, 64] }
-          }
-        ],
-        tip: 'In guitar-friendly <strong>E Phrygian</strong>, there are <strong>no sharps or flats</strong> — just all white keys starting on E! That open low E string chugging against F (1st fret) is one of rock’s nastiest intervals.'
-      },
-      {
-        title: 'The Single Mechanic: i ↔ ♭II (That Evil Half-Step)',
-        body: 'Take Natural Minor and crush the 2nd degree down by one half-step:<br>• <strong>E Natural Minor</strong>: E – <strong>F♯</strong> – G – A – B – C – D<br>• <strong>E Phrygian</strong>: E – <strong>F♮</strong> – G – A – B – C – D<br><br>That single lowered note (<strong>♭2</strong>) flips the ii° chord into a massive, brutal <strong>♭II major chord (F or F5)</strong> sitting literally one fret above your home note. When <strong>F → E</strong> drops, it drags down like an anvil.',
-        piano: { startMidi: 52, octaves: 1, highlights: [52, 53, 55, 59], rootMidi: 52 },
-        audio: [
-          {
-            label: '♪ Just the Phrygian interval: E ↔ F (minor 2nd)',
-            play: { kind: 'interval', midis: [52, 53] }
-          },
-          {
-            label: '♪ Lush dark contrast: Em → Fmaj7 → Em',
-            play: { kind: 'progression', chords: [[40, 52, 55, 59], [41, 52, 57, 60], [40, 52, 55, 59]] }
-          }
+          { label: '♪ E5 → F5 → E5 → F5', play: { kind: 'progression', chords: [[40, 47, 52], [41, 48, 53], [40, 47, 52], [41, 48, 53]], accentMidis: [41, 53] } }
         ]
       },
       {
-        title: 'A/B Ear Contrast: Aeolian vs. Phrygian vs. Phrygian Dominant',
-        body: 'Compare all three dark flavors on the exact same root <strong>E</strong>:<br>• <strong>Aeolian (Em)</strong>: smooth, sorrowful, classic minor.<br>• <strong>Phrygian (E–F)</strong>: crushing, claustrophobic, cold half-step grind.<br>• <strong>Phrygian Dominant (E–F–G♯)</strong>: raise the minor 3rd (G) to a major 3rd (<strong>G♯</strong>) and suddenly the riff turns fiery, dramatic, and cinematic (Spain, Middle Eastern modes, metal solos!).',
+        title: 'One note makes it menacing',
+        body: 'Normal E minor steps up a whole step (<code>E → F♯</code>). Crush that 2nd note down to <strong>F</strong> and you get <strong>Phrygian</strong>.',
+        compareMode: true,
         audio: [
-          {
-            label: '♪ E Aeolian: Em → C → D → Em',
-            play: { kind: 'progression', chords: [[40, 52, 55, 59], [48, 55, 60, 64], [50, 57, 62, 66], [40, 52, 55, 59]] }
-          },
-          {
-            label: '♪ E Phrygian: Em → F → Em',
-            play: { kind: 'progression', chords: [[40, 52, 55, 59], [41, 53, 57, 60], [40, 52, 55, 59]] }
-          },
-          {
-            label: '♪ E Phrygian Dominant: E → F → E',
-            play: { kind: 'progression', chords: [[40, 52, 56, 59], [41, 53, 57, 60], [40, 52, 56, 59]] }
-          }
+          { label: 'A: E Natural Minor (F♯)', play: { kind: 'scale', midis: [52, 54, 55, 57, 59, 60, 62, 64], accentMidis: [54] } },
+          { label: 'B: E Phrygian (crushed F♮)', play: { kind: 'scale', midis: [52, 53, 55, 57, 59, 60, 62, 64], accentMidis: [53] } }
         ]
       },
       {
-        title: 'Heavy Guitar, Bass & Vocal Writing Tips',
-        body: '• <strong>Keep Chugs Lean:</strong> Heavy Phrygian riffs sound biggest with <strong>open 5ths (power chords)</strong> or single-note low bass/guitar ostinatos alternating between 1 and ♭2. Too many fuzzy 3rds down low turn the distortion into mush.<br>• <strong>Clean Ethereal Layer:</strong> Contrast the brutal low <strong>E ↔ F</strong> riff with a high, shimmering <strong>Fmaj7</strong> arpeggio or breathy vocal melody holding the <strong>E (natural 7 of Fmaj7)</strong> — instant Deftones / shoegaze-metal contrast.<br>• <strong>Watch the Bass:</strong> Remember that in <strong>♭II → i</strong>, the bass moves down a half-step (F → E), not down a 5th. Give that sub-bass room to breathe!',
-        audio: [
-          {
-            label: '♪ Dark riff + airy pedal: E5 → Fmaj7/E',
-            play: { kind: 'progression', chords: [[40, 47, 52], [40, 53, 57, 60, 64], [40, 47, 52]] }
-          }
-        ],
-        tip: '<strong>Mixing note:</strong> Low <strong>♭2</strong> intervals (like E2 and F2 played simultaneously) beat violently in distortion. Alternate them in rhythm rather than strumming both notes together at the same time — unless you want pure industrial chaos.'
+        title: 'Trigger the drop',
+        guidedTouch: {
+          instruction: 'Tap <strong>F</strong> (directly one half-step above E) to hear the heavy <strong>♭II → i</strong> crush.',
+          heldMidis: [52],
+          targetMidi: 53,
+          onSuccessAudio: { kind: 'progression', chords: [[41, 48, 53], [40, 47, 52]] },
+          successText: 'That cold half-step anvil drop (F5 → E5) is the signature of alt-metal and heavy riffs.'
+        }
       },
       {
-        title: 'Check 1: Blind ear check — Aeolian or Phrygian?',
+        title: 'Heavy + dreamy contrast',
+        body: 'The Deftones trick: pair a brutal low <strong>E5</strong> chug with a wide, shimmering <strong>Fmaj7</strong> chord floating over the same low E bass.',
         audio: [
-          { label: '♪ Listen to this dark riff', play: { kind: 'progression', chords: [[40, 52, 55, 59], [41, 53, 57, 60], [40, 52, 55, 59]] } }
+          { label: '♪ E5 → Fmaj7/E → E5', play: { kind: 'progression', chords: [[40, 47, 52], [40, 53, 57, 60, 64], [40, 47, 52]] } }
+        ]
+      },
+      {
+        title: 'A/B dark riff compare',
+        body: 'Hear how different normal minor feels next to Phrygian when starting from the exact same <strong>E minor</strong> root.',
+        compareMode: true,
+        audio: [
+          { label: 'A: Natural Minor (Em → C → D → Em)', play: { kind: 'progression', chords: [[40, 52, 55, 59], [48, 55, 60, 64], [50, 57, 62, 66], [40, 52, 55, 59]] } },
+          { label: 'B: Phrygian (Em → F → Em)', play: { kind: 'progression', chords: [[40, 52, 55, 59], [41, 53, 57, 60], [40, 52, 55, 59]], accentMidis: [53] } }
+        ]
+      },
+      {
+        title: 'Check 1: Blind ear check',
+        audio: [
+          { label: '♪ Listen carefully', play: { kind: 'progression', chords: [[45, 57, 60, 64], [46, 58, 62, 65], [45, 57, 60, 64]], preferFlats: true } }
         ],
         quiz: {
-          prompt: 'Listen carefully — which dark mode creates this crushing half-step pull?',
-          options: [
-            'Dorian (raised ♮6)',
-            'Phrygian (lowered ♭2 half-step crush)',
-            'Aeolian / Natural Minor (i → ♭VII)',
-            'Lydian (raised ♯4)'
-          ],
-          answer: 1,
-          explain: 'That cold, heavy drop down one half-step (F → E, ♭II → i) is the unmistakable signature of Phrygian.'
+          prompt: 'Listen to this dark riff anchored on <strong>A</strong>. Is it <strong>Natural Minor</strong>, <strong>Dorian</strong>, or <strong>Phrygian</strong>?',
+          options: ['Natural Minor', 'Dorian', 'Phrygian', 'Lydian'],
+          answer: 2,
+          explain: 'Am → B♭ major drops down one half-step — the unmistakable signature of A Phrygian.'
         }
       },
       {
-        title: 'Check 2: Build the Heavy ♭II Chord in E Phrygian',
+        title: 'Check 2: Apply in a new key',
         pianoQuiz: {
-          prompt: 'In <strong>E Phrygian</strong>, tap the three notes of the crushing <strong>♭II major chord (F major: F–A–C)</strong>.',
-          target: [53, 57, 60],
-          explain: 'F major (F–A–C) drops straight down a single half-step back into E minor / E5 — pure Phrygian weight.'
+          prompt: 'In <strong>A Phrygian</strong>, build the heavy <strong>♭II</strong> chord sitting one half-step above A (<strong>B♭ major</strong>: <code>B♭ – D – F</code>).',
+          target: [58, 62, 65],
+          preferFlats: true,
+          explain: 'B♭ major drops straight down a half-step back into A minor / A5.'
         }
+      },
+      {
+        title: 'Arrangement rule',
+        body: 'Keep low <code>1 ↔ ♭2</code> riffs lean (power chords or single notes) so distortion stays crushing — save lush <code>♭IImaj7</code> voicings for clean/reverb layers.',
+        audio: [
+          { label: '♪ E5 → F5 → Fmaj7/E → E5', play: { kind: 'progression', chords: [[40, 47, 52], [41, 48, 53], [40, 53, 57, 60, 64], [40, 47, 52]] } }
+        ]
       }
     ]
   },

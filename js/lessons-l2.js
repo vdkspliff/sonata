@@ -14,69 +14,79 @@ export const LESSONS_L2 = {
    * ========================================================================= */
 
   'rm-maj-min-triad': {
-    duration: '5 min',
+    duration: '4 min',
     slides: [
       {
-        title: 'One finger flips the entire sky',
-        body: 'Play two three-note chords back to back. Same bottom note, same top note, completely different emotional universe. The first feels sunlit, open, and direct; the second drops a shadow straight across the room. That instant mood shift comes from moving just <strong>one single note</strong> in the middle by one half-step.',
+        title: 'Listen first',
+        body: 'Start with a neutral power chord (<strong>C + G</strong>). Neither happy nor sad — just open space.',
         audio: [
-          { label: '♪ C Major (open, sunlit)', play: { kind: 'chord', midis: [60, 64, 67] } },
-          { label: '♪ C minor (shadowed, moody)', play: { kind: 'chord', midis: [60, 63, 67] } },
-          { label: '♪ Back and forth: C ↔ Cm', play: { kind: 'progression', chords: [[60, 64, 67], [60, 63, 67], [60, 64, 67], [60, 63, 67]] } }
+          { label: '♪ C5 power chord (C + G)', play: { kind: 'chord', midis: [60, 67] } }
         ]
       },
       {
-        title: 'The formula: 4+3 vs. 3+4',
-        body: 'Every major and minor triad stacks a <strong>root (1)</strong>, a <strong>3rd</strong>, and a <strong>perfect 5th (5)</strong>. Because the 5th is locked at 7 semitones above the root, the 3rd in the middle decides the entire mood:<br>• <strong>Major triad (1–3–5): 4 + 3 semitones</strong> — bright major 3rd on the bottom (4), minor 3rd on top (3).<br>• <strong>Minor triad (1–♭3–5): 3 + 4 semitones</strong> — minor 3rd on the bottom (3), major 3rd on top (4).<br><br>Notice the C major triad on the keys: <strong>C – E – G</strong> (4 steps, then 3 steps).',
-        piano: { startMidi: 60, octaves: 1, highlights: [60, 64, 67], rootMidi: 60 },
+        title: 'Add one middle note',
+        body: 'Drop one finger in the middle. Hear how <strong>E</strong> opens the sky, while <strong>E♭</strong> pulls a shadow across the room.',
+        compareMode: true,
         audio: [
-          { label: '♪ C Major arpeggiated (C–E–G)', play: { kind: 'scale', midis: [60, 64, 67] } },
-          { label: '♪ C Major stacked', play: { kind: 'chord', midis: [60, 64, 67] } }
+          { label: 'A: C Major (C–E–G)', play: { kind: 'chord', midis: [60, 64, 67], accentMidis: [64] } },
+          { label: 'B: C Minor (C–E♭–G)', play: { kind: 'chord', midis: [60, 63, 67], accentMidis: [63], preferFlats: true } }
         ]
       },
       {
-        title: 'A/B Ear Contrast: Same root, opposite light',
-        body: 'Lock the difference into your ear by comparing Major and minor from the <strong>exact same root</strong>. Feel how the outer shell (<strong>C and G</strong>) stays rock solid while the middle voice melts down a half-step from <strong>E → E♭</strong> (and on A, from <strong>C♯ → C</strong>).',
-        piano: { startMidi: 60, octaves: 1, highlights: [60, 63, 67], rootMidi: 60, preferFlats: true },
-        audio: [
-          { label: '♪ C Major (C–E–G)', play: { kind: 'chord', midis: [60, 64, 67] } },
-          { label: '♪ C minor (C–E♭–G)', play: { kind: 'chord', midis: [60, 63, 67] } },
-          { label: '♪ A Major (A–C♯–E)', play: { kind: 'chord', midis: [57, 61, 64] } },
-          { label: '♪ A minor (A–C–E)', play: { kind: 'chord', midis: [57, 60, 64] } }
-        ]
-      },
-      {
-        title: 'Modern writing: Borrow the dark switch',
-        body: 'In indie, shoegaze, and alt-rock, one of the most devastating harmonic tricks is turning a bright major chord minor right before going home (like <strong>C → F → Fm → C</strong>). Heavy guitar bands also lean on the root and 5th alone (a <em>power chord</em>) so distortion stays crushing and neutral, letting the <em>vocal melody</em> reveal whether the moment is major or minor.<br><br><strong>Practice drill:</strong> Play any major triad in your right hand, then lower the middle finger by one key. Sing all three notes top-to-bottom on “ah” to internalize the color of 3 vs. ♭3.',
-        audio: [
-          { label: '♪ C → F → Fm → C (bittersweet pull)', play: { kind: 'progression', chords: [[60, 64, 67], [65, 69, 72], [65, 68, 72], [60, 64, 67]] } }
-        ],
-        tip: '<strong>Quick check:</strong> Never build minor triads by moving the root or the 5th. Keep the outer 1–5 frame frozen and only slide the 3rd down one half-step.'
-      },
-      {
-        title: 'Check 1: Blind ear check — Major or Minor?',
-        audio: [
-          { label: '♪ Listen carefully', play: { kind: 'chord', midis: [62, 65, 69] } }
-        ],
-        quiz: {
-          prompt: 'Is this triad <strong>Major</strong> or <strong>Minor</strong>?',
-          options: [
-            'Major triad (1 – 3 – 5)',
-            'Minor triad (1 – ♭3 – 5)',
-            'Power chord (1 – 5)',
-            'Suspended 4th (1 – 4 – 5)'
-          ],
-          answer: 1,
-          explain: 'That chord is D minor (D–F–A). The lowered minor 3rd (3 semitones up from the root) gives it its reflective, shadowed color.'
+        title: 'Flip it dark yourself',
+        guidedTouch: {
+          instruction: 'C and G are locked in place. Tap <strong>E♭</strong> (the black key just left of E) to turn this shell dark.',
+          heldMidis: [60, 67],
+          targetMidi: 63,
+          preferFlats: true,
+          successText: 'One single key dropped the entire mood from neutral into minor.'
         }
       },
       {
-        title: 'Check 2: Build C minor on the keys',
+        title: 'Now open the light',
+        guidedTouch: {
+          instruction: 'Now tap <strong>E</strong> (one half-step higher) to flip the exact same chord bright.',
+          heldMidis: [60, 67],
+          targetMidi: 64,
+          successText: 'That’s the entire secret between Major and Minor: just one half-step on the middle note.'
+        }
+      },
+      {
+        title: 'See the shape (4+3 vs. 3+4)',
+        body: 'Major stacks <strong>4 + 3</strong> semitones; Minor flips it to <strong>3 + 4</strong>.',
+        compareMode: true,
+        defaultVisualMode: 'roll',
+        audio: [
+          { label: 'A: Major (4 + 3)', play: { kind: 'chord', midis: [60, 64, 67], accentMidis: [64] } },
+          { label: 'B: Minor (3 + 4)', play: { kind: 'chord', midis: [60, 63, 67], accentMidis: [63], preferFlats: true } }
+        ]
+      },
+      {
+        title: 'In a real progression',
+        body: 'Songwriters love flipping a major chord minor right before coming home — listen to <strong>C → F → Fm → C</strong>.',
+        audio: [
+          { label: '♪ C → F → Fm → C', play: { kind: 'progression', chords: [[60, 64, 67], [65, 69, 72], [65, 68, 72], [60, 64, 67]], accentMidis: [68], preferFlats: true } }
+        ]
+      },
+      {
+        title: 'Check 1: Blind ear check',
+        audio: [
+          { label: '♪ Listen carefully', play: { kind: 'chord', midis: [57, 60, 64] } }
+        ],
+        quiz: {
+          prompt: 'Is this triad <strong>Major</strong> or <strong>Minor</strong>?',
+          options: ['Major triad', 'Minor triad', 'Power chord (no 3rd)'],
+          answer: 1,
+          explain: 'That chord is A minor (A–C–E) — the 3+4 spacing gives it a shadowed, reflective feel.'
+        }
+      },
+      {
+        title: 'Check 2: Build in a new key',
         pianoQuiz: {
-          prompt: 'Tap the 3 keys of a <strong>C minor triad (C – E♭ – G)</strong>.',
-          target: [60, 63, 67],
+          prompt: 'Build an <strong>F minor triad</strong> (<code>F – A♭ – C</code>) using the 3 + 4 spacing.',
+          target: [65, 68, 72],
           preferFlats: true,
-          explain: 'C minor uses the 3+4 semitone formula: C (root), E♭ (3 semitones up), and G (7 semitones up).'
+          explain: 'F (root) + A♭ (3 semitones up) + C (7 semitones up) builds F minor.'
         }
       }
     ]

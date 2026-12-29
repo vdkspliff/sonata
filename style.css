@@ -517,7 +517,59 @@ input:focus, textarea:focus, select:focus {
 .piano-key.is-black.is-root { background: #D6286C; color: #FFFFFF; }
 .piano-key.is-white.is-selected { background: #2F54EB; color: #FFFFFF; }
 .piano-key.is-black.is-selected { background: #6C8CFF; color: #111214; }
+.piano-key.is-white.is-held { background: #E9ECEF; color: #374151; box-shadow: inset 0 0 0 2px #94A3B8; }
+.piano-key.is-black.is-held { background: #334155; color: #FFFFFF; box-shadow: inset 0 0 0 2px #94A3B8; }
+.piano-key.is-white.is-accent { background: #FEF3C7; color: #92400E; box-shadow: inset 0 -4px 0 #F59E0B; }
+.piano-key.is-black.is-accent { background: #D97706; color: #FFFFFF; box-shadow: inset 0 -4px 0 #FDE68A; }
+.piano-key.is-white.is-playing { background: #2F54EB !important; color: #FFFFFF !important; }
+.piano-key.is-black.is-playing { background: #4F75FF !important; color: #FFFFFF !important; }
+@keyframes keyHintPulse {
+  0%, 100% { box-shadow: inset 0 0 0 2px rgba(47, 84, 235, 0.35); }
+  50% { box-shadow: inset 0 0 0 4px rgba(47, 84, 235, 0.95); }
+}
+.piano-key.is-hint-pulse { animation: keyHintPulse 1.1s ease-in-out infinite; }
 .piano-key.is-pressed { transform: translateY(1px); filter: brightness(0.92); }
+
+/* v2.0 Micro-Step Compare Cards & Guided Discovery */
+.compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.compare-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+}
+.compare-card:hover { border-color: var(--border-strong); background: var(--surface-3); }
+.compare-card.is-selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.compare-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-3);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+}
+.lp-guided-hint { font-size: 12.5px; color: var(--text-3); margin: 10px 0 0; }
+.lp-guided-success { margin-top: 12px; }
+.pr-cell.is-accent { background: #D97706; }
+.pr-cell.is-playing-col { background: rgba(47, 84, 235, 0.16); }
+.pr-cell.is-note.is-playing-col { background: #1D4ED8 !important; box-shadow: 0 0 0 1.5px #93C5FD; }
 
 /* Theory Lab */
 .lab-group { margin-bottom: 22px; }

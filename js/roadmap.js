@@ -8,8 +8,8 @@ import { samePitchClassSet, formatMidiList } from './theory.js';
 import { calculateXP } from './xp.js';
 import { getState, saveState, showToast, isCardUnlocked } from './store.js';
 import { playItemAudio, stopAllAudio } from './audio.js';
-import { renderPiano } from './piano.js';
-import { renderPianoRoll } from './pianoroll.js';
+import { renderPiano, highlightPianoPlaying } from './piano.js';
+import { renderPianoRoll, highlightPianoRollStep } from './pianoroll.js';
 import { renderStaffSVG } from './staff.js';
 import { esc } from './utils.js';
 
@@ -24,11 +24,102 @@ let visualMode = 'piano'; // 'piano' | 'roll'
 let quizPickedBySlide = new Map();
 let pianoSelected = new Set();
 let pianoResultBySlide = new Map();
+let guidedDoneBySlide = new Map();
+let guidedWrongBySlide = new Map();
+let activeAudioIdx = 0;
 let beatTimers = [];
+let visualTimers = [];
 
 function clearBeatTimers() {
   for (const t of beatTimers) clearTimeout(t);
   beatTimers = [];
+}
+
+function clearVisualTimers() {
+  for (const t of visualTimers) clearTimeout(t);
+  visualTimers = [];
+}
+
+function deriveEventsFromPlay(play) {
+  if (!play) return [];
+  if (play.kind === 'chord' && Array.isArray(play.midis)) return [play.midis];
+  if (play.kind === 'interval' && Array.isArray(play.midis)) return play.melodic === false ? [play.midis] : play.midis.map(m => [m]);
+  if (play.kind === 'scale' && Array.isArray(play.midis)) return play.midis.map(m => [m]);
+  if (play.kind === 'progression' && Array.isArray(play.chords)) return play.chords;
+  return [];
+}
+
+function runVisualSync(root, play) {
+  clearVisualTimers();
+  const mount = root.querySelector('#lp-piano');
+  if (!mount || !play) return;
+  const events = deriveEventsFromPlay(play);
+  if (!events.length) return;
+  const stepMs = play.kind === 'progression'
+    ? (play.beat ?? 0.88) * 1000
+    : (play.kind === 'scale' ? 230 : (play.kind === 'interval' && play.melodic !== false ? 360 : 750));
+
+  events.forEach((group, i) => {
+    const t = setTimeout(() => {
+      if (visualMode === 'roll') highlightPianoRollStep(mount, i);
+      else highlightPianoPlaying(mount, group);
+    }, Math.round(i * stepMs));
+    visualTimers.push(t);
+  });
+  visualTimers.push(setTimeout(() => {
+    if (visualMode === 'roll') highlightPianoRollStep(mount, -1);
+    else highlightPianoPlaying(mount, []);
+  }, Math.round(events.length * stepMs + 180)));
+}
+
+function getSlideVisualConfig(slide, demoIdx = 0) {
+  const demo = slide.audio?.[demoIdx]?.play;
+  if (slide.piano) {
+    if (demo && slide.compareMode && demo.kind !== 'rhythm') {
+      const ev = deriveEventsFromPlay(demo);
+      const all = ev.flat();
+      const minM = all.length ? Math.min(...all) : slide.piano.startMidi;
+      const maxM = all.length ? Math.max(...all) : slide.piano.startMidi + 12;
+      const startMidi = Math.floor(minM / 12) * 12;
+      const span = maxM - startMidi;
+      const octaves = span <= 12 ? 1 : Math.ceil((span + 1) / 12);
+      return {
+        ...slide.piano,
+        startMidi,
+        octaves,
+        highlights: [...new Set(all)],
+        events: ev,
+        accentMidis: demo.accentMidis || slide.piano.accentMidis || [],
+        preferFlats: demo.preferFlats ?? slide.piano.preferFlats ?? false,
+        rootMidi: all[0] ?? slide.piano.rootMidi ?? null
+      };
+    }
+    return {
+      ...slide.piano,
+      events: demo ? deriveEventsFromPlay(demo) : null,
+      accentMidis: demo?.accentMidis || slide.piano.accentMidis || []
+    };
+  }
+  if (demo && demo.kind !== 'rhythm') {
+    const ev = deriveEventsFromPlay(demo);
+    const all = ev.flat();
+    if (!all.length) return null;
+    const minM = Math.min(...all);
+    const maxM = Math.max(...all);
+    const startMidi = Math.floor(minM / 12) * 12;
+    const span = maxM - startMidi;
+    const octaves = span <= 12 ? 1 : Math.ceil((span + 1) / 12);
+    return {
+      startMidi,
+      octaves,
+      highlights: [...new Set(all)],
+      events: ev,
+      accentMidis: demo.accentMidis || [],
+      preferFlats: Boolean(demo.preferFlats),
+      rootMidi: all[0]
+    };
+  }
+  return null;
 }
 
 function buildBeatGroups(play) {
@@ -86,33 +177,62 @@ export function handleLessonKeydown(e) {
   const lesson = getLessonForTopic(activeTopic);
   const slide = lesson?.slides?.[slideIdx];
   if (!slide) return;
+  const root = document.getElementById('view-roadmap');
+  if (slide.compareMode && (e.key === '1' || e.key === '2')) {
+    const idx = Number(e.key) - 1;
+    const a = slide.audio?.[idx];
+    if (a?.play && root) {
+      e.preventDefault();
+      activeAudioIdx = idx;
+      renderRoadmap();
+      const freshRoot = document.getElementById('view-roadmap');
+      playItemAudio(a.play);
+      if (a.play.kind === 'rhythm') runBeatVisualizer(freshRoot, a.play);
+      else runVisualSync(freshRoot, a.play);
+    }
+    return;
+  }
   if (e.code === 'Space' && slide.audio?.length) {
     e.preventDefault();
-    playItemAudio(slide.audio[0].play);
-    const root = document.getElementById('view-roadmap');
-    if (root && slide.audio[0].play?.kind === 'rhythm') runBeatVisualizer(root, slide.audio[0].play);
+    const chosen = slide.audio[activeAudioIdx]?.play || slide.audio[0].play;
+    playItemAudio(chosen);
+    if (root) {
+      if (chosen.kind === 'rhythm') runBeatVisualizer(root, chosen);
+      else runVisualSync(root, chosen);
+    }
   }
 }
 
 export function resetRoadmapView() {
   clearBeatTimers();
+  clearVisualTimers();
   activeTopic = null;
   slideIdx = 0;
+  activeAudioIdx = 0;
   quizPickedBySlide = new Map();
   pianoSelected.clear();
   pianoResultBySlide = new Map();
+  guidedDoneBySlide = new Map();
+  guidedWrongBySlide = new Map();
   document.body?.classList?.remove('is-in-lesson');
 }
 
 export function openTopicLesson(topicId) {
   const item = ROADMAP_BY_ID.get(topicId);
   if (!item) return;
+  clearBeatTimers();
+  clearVisualTimers();
   stopAllAudio();
   activeTopic = item;
   slideIdx = 0;
+  activeAudioIdx = 0;
   quizPickedBySlide = new Map();
   pianoSelected = new Set();
   pianoResultBySlide = new Map();
+  guidedDoneBySlide = new Map();
+  guidedWrongBySlide = new Map();
+  const firstSlide = getLessonForTopic(item)?.slides?.[0];
+  visualMode = firstSlide?.defaultVisualMode || 'piano';
   document.body?.classList?.add('is-in-lesson');
   renderRoadmap();
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -155,7 +275,14 @@ function renderLessonPlayer(root) {
   const xpVal = ROADMAP_LEVEL_XP[activeTopic.level] || 25;
   const quizPicked = quizPickedBySlide.has(slideIdx) ? quizPickedBySlide.get(slideIdx) : null;
   const pianoResult = pianoResultBySlide.get(slideIdx) || null;
-  const needsCheck = (slide.quiz && quizPicked === null) || (slide.pianoQuiz && pianoResult !== 'correct');
+  const guidedDone = Boolean(guidedDoneBySlide.get(slideIdx));
+  const guidedWrong = guidedWrongBySlide.get(slideIdx) || 0;
+  const needsCheck = (slide.quiz && quizPicked === null)
+    || (slide.pianoQuiz && pianoResult !== 'correct')
+    || (slide.guidedTouch && !guidedDone);
+  const visualCfg = (!slide.quiz && !slide.pianoQuiz && !slide.guidedTouch)
+    ? getSlideVisualConfig(slide, activeAudioIdx)
+    : null;
 
   let quizHtml = '';
   if (slide.quiz) {
@@ -196,6 +323,19 @@ function renderLessonPlayer(root) {
     `;
   }
 
+  let guidedHtml = '';
+  if (slide.guidedTouch) {
+    guidedHtml = `
+      <p class="lp-quiz-prompt">${slide.guidedTouch.instruction}</p>
+      <div class="lp-piano-wrap" id="lp-guided-piano"></div>
+      ${guidedDone
+        ? `<div class="feedback-bar is-correct lp-guided-success">${esc(slide.guidedTouch.successText)}</div>`
+        : (guidedWrong >= 2
+          ? `<p class="lp-guided-hint">Look for the pulsing key and tap it to hear the change.</p>`
+          : `<p class="lp-guided-hint">Tap the keyboard to explore — zero penalty.</p>`)}
+    `;
+  }
+
   root.innerHTML = `
     <div class="lp-wrap">
       <div class="lp-top">
@@ -211,19 +351,25 @@ function renderLessonPlayer(root) {
         <h2 class="lp-title">${esc(slide.title)}</h2>
         ${slide.body ? `<p class="lp-body">${slide.body}</p>` : ''}
 
-        ${slide.audio?.length ? `
-          <div class="lp-audio-row">
-            ${slide.audio.map((a, i) => `<button type="button" class="btn ${i === 0 ? 'btn-audio-hero' : 'btn-secondary btn-sm'}" data-lp-audio="${i}">${esc(a.label)}</button>`).join('')}
-          </div>
-          ${!slide.piano && !slide.staff && slide.audio.some(a => a.play?.kind === 'rhythm') ? `
-            <div class="beat-viz" id="lp-beat-viz" role="presentation">
-              ${renderBeatVizHtml(slide.audio.find(a => a.play?.kind === 'rhythm')?.play)}
+        ${slide.audio?.length ? (
+          slide.compareMode ? `
+            <div class="compare-grid" role="group" aria-label="A/B audio comparison">
+              ${slide.audio.map((a, i) => `<button type="button" class="compare-card ${activeAudioIdx === i ? 'is-selected' : ''}" data-lp-audio="${i}"><span>${esc(a.label)}</span><kbd class="compare-kbd">${i + 1}</kbd></button>`).join('')}
             </div>
-          ` : ''}
+          ` : `
+            <div class="lp-audio-row">
+              ${slide.audio.map((a, i) => `<button type="button" class="btn ${i === 0 ? 'btn-audio-hero' : 'btn-secondary btn-sm'}" data-lp-audio="${i}">${esc(a.label)}</button>`).join('')}
+            </div>
+          `
+        ) : ''}
+        ${!slide.piano && !slide.staff && !visualCfg && slide.audio?.some(a => a.play?.kind === 'rhythm') ? `
+          <div class="beat-viz" id="lp-beat-viz" role="presentation">
+            ${renderBeatVizHtml(slide.audio.find(a => a.play?.kind === 'rhythm')?.play)}
+          </div>
         ` : ''}
 
         ${slide.staff ? `<div class="lab-staff">${renderStaffSVG(slide.staff.midis, { stacked: slide.staff.stacked, width: 280, height: slide.staff.clef === 'grand' ? 156 : 112, clef: slide.staff.clef || 'treble', preferFlats: Boolean(slide.staff.preferFlats) })}</div>` : ''}
-        ${slide.piano ? `
+        ${visualCfg ? `
           <div class="lp-visual-head">
             <div class="segmented-bar is-mini-toggle" role="group" aria-label="Visual mode">
               <button type="button" class="seg-btn ${visualMode === 'piano' ? 'active' : ''}" data-lp-vmode="piano">Keyboard</button>
@@ -233,6 +379,7 @@ function renderLessonPlayer(root) {
           <div class="lp-piano-wrap" id="lp-piano"></div>
         ` : ''}
         ${slide.tip ? `<div class="lp-tip">${slide.tip}</div>` : ''}
+        ${guidedHtml}
         ${quizHtml}
         ${pianoQuizHtml}
 
@@ -247,6 +394,7 @@ function renderLessonPlayer(root) {
 
   root.querySelector('#btn-lp-exit')?.addEventListener('click', () => {
     clearBeatTimers();
+    clearVisualTimers();
     stopAllAudio();
     activeTopic = null;
     document.body?.classList?.remove('is-in-lesson');
@@ -255,8 +403,11 @@ function renderLessonPlayer(root) {
   root.querySelector('#btn-lp-prev')?.addEventListener('click', () => {
     if (slideIdx > 0) {
       clearBeatTimers();
+      clearVisualTimers();
       stopAllAudio();
       slideIdx--;
+      activeAudioIdx = 0;
+      visualMode = lesson.slides[slideIdx]?.defaultVisualMode || 'piano';
       pianoSelected.clear();
       renderRoadmap();
     }
@@ -264,10 +415,13 @@ function renderLessonPlayer(root) {
   root.querySelector('#btn-lp-next')?.addEventListener('click', () => {
     if (needsCheck) return;
     clearBeatTimers();
+    clearVisualTimers();
     stopAllAudio();
     if (isLast) completeTopic(activeTopic);
     else {
       slideIdx++;
+      activeAudioIdx = 0;
+      visualMode = lesson.slides[slideIdx]?.defaultVisualMode || 'piano';
       pianoSelected.clear();
       renderRoadmap();
     }
@@ -286,11 +440,20 @@ function renderLessonPlayer(root) {
 
   root.querySelectorAll('[data-lp-audio]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const a = slide.audio[Number(btn.getAttribute('data-lp-audio'))];
-      if (a?.play) {
+      const i = Number(btn.getAttribute('data-lp-audio'));
+      const a = slide.audio[i];
+      if (!a?.play) return;
+      activeAudioIdx = i;
+      if (slide.compareMode || (visualCfg && a.play.kind !== 'rhythm')) {
+        renderRoadmap();
+        const freshRoot = document.getElementById('view-roadmap');
+        playItemAudio(a.play);
+        if (a.play.kind === 'rhythm') runBeatVisualizer(freshRoot, a.play);
+        else runVisualSync(freshRoot, a.play);
+      } else {
         playItemAudio(a.play);
         if (a.play.kind === 'rhythm') runBeatVisualizer(root, a.play);
-        else clearBeatTimers();
+        else { clearBeatTimers(); runVisualSync(root, a.play); }
       }
     });
   });
@@ -309,10 +472,41 @@ function renderLessonPlayer(root) {
     });
   });
 
-  if (slide.piano) {
+  if (visualCfg) {
     const mount = root.querySelector('#lp-piano');
-    if (visualMode === 'roll') renderPianoRoll(mount, slide.piano);
-    else renderPiano(mount, slide.piano);
+    if (visualMode === 'roll') renderPianoRoll(mount, visualCfg);
+    else renderPiano(mount, visualCfg);
+  }
+
+  if (slide.guidedTouch) {
+    const gt = slide.guidedTouch;
+    const held = gt.heldMidis || [];
+    const allNotes = [...held, gt.targetMidi];
+    const minM = Math.min(...allNotes);
+    const maxM = Math.max(...allNotes);
+    const gStart = Math.floor(minM / 12) * 12;
+    const span = maxM - gStart;
+    const gOctaves = span <= 12 ? 1 : Math.ceil((span + 1) / 12);
+    renderPiano(root.querySelector('#lp-guided-piano'), {
+      startMidi: gStart,
+      octaves: gOctaves,
+      includeTop: span === gOctaves * 12,
+      heldMidis: held,
+      accentMidis: guidedDone ? [gt.targetMidi] : [],
+      hintMidi: (!guidedDone && guidedWrong >= 2) ? gt.targetMidi : null,
+      preferFlats: Boolean(gt.preferFlats),
+      noteLabels: gt.noteLabels || null,
+      onKeyPress: (midi) => {
+        if (midi === gt.targetMidi) {
+          guidedDoneBySlide.set(slideIdx, true);
+          playItemAudio(gt.onSuccessAudio || { kind: 'chord', midis: [...held, gt.targetMidi] });
+          renderRoadmap();
+        } else if (!guidedDone) {
+          guidedWrongBySlide.set(slideIdx, (guidedWrongBySlide.get(slideIdx) || 0) + 1);
+          if (guidedWrongBySlide.get(slideIdx) === 2) renderRoadmap();
+        }
+      }
+    });
   }
 
   if (slide.pianoQuiz) {
@@ -470,6 +664,19 @@ export function renderRoadmap() {
   const state = getState();
   const { overall, tracks } = calculateXP(state);
   const nextTopic = getNextUnfinishedTopic();
+
+  let guidedHtml = '';
+  if (slide.guidedTouch) {
+    guidedHtml = `
+      <p class="lp-quiz-prompt">${slide.guidedTouch.instruction}</p>
+      <div class="lp-piano-wrap" id="lp-guided-piano"></div>
+      ${guidedDone
+        ? `<div class="feedback-bar is-correct lp-guided-success">${esc(slide.guidedTouch.successText)}</div>`
+        : (guidedWrong >= 2
+          ? `<p class="lp-guided-hint">Look for the pulsing key and tap it to hear the change.</p>`
+          : `<p class="lp-guided-hint">Tap the keyboard to explore — zero penalty.</p>`)}
+    `;
+  }
 
   root.innerHTML = `
     <div class="view-head">

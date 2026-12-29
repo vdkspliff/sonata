@@ -14,6 +14,9 @@ export function renderPiano(container, {
   startMidi = 60,
   octaves = 2,
   highlights = [],
+  accentMidis = [],
+  heldMidis = [],
+  hintMidi = null,
   rootMidi = null,
   interactive = false,
   selected = new Set(),
@@ -26,7 +29,9 @@ export function renderPiano(container, {
   if (!container) return;
   const endMidi = startMidi + octaves * 12;
   const highlightSet = new Set(highlights);
-  const needTop = includeTop || highlightSet.has(endMidi) || selected.has(endMidi) || rootMidi === endMidi;
+  const accentSet = new Set(accentMidis);
+  const heldSet = new Set(heldMidis);
+  const needTop = includeTop || highlightSet.has(endMidi) || accentSet.has(endMidi) || heldSet.has(endMidi) || selected.has(endMidi) || rootMidi === endMidi;
   const loopEnd = needTop ? endMidi + 1 : endMidi;
   const whites = [];
   const blacks = [];
@@ -35,8 +40,11 @@ export function renderPiano(container, {
     if (isBlackKey(m)) blacks.push(m);
     else whites.push(m);
   }
+  // Never render a trailing black key hanging past the last visible white key
+  const lastWhiteMidi = whites.length ? whites[whites.length - 1] : -1;
+  const safeBlacks = blacks.filter(m => m > startMidi && m < lastWhiteMidi);
 
-  const whiteWidthPct = 100 / whites.length;
+  const whiteWidthPct = 100 / Math.max(1, whites.length);
   const blackWidthPct = whiteWidthPct * 0.62;
   const whiteIndexByMidi = new Map(whites.map((m, i) => [m, i]));
 
@@ -45,28 +53,34 @@ export function renderPiano(container, {
     return midiToNoteName(m, opts);
   };
 
-  const renderKeyLabel = (m, isRoot, isHi, isSel, isWhite) => {
+  const renderKeyLabel = (m, isRoot, isHi, isAcc, isHeld, isSel, isWhite) => {
     if (!showLabels) return '';
-    const show = isWhite ? (pitchClass(m) === 0 || isHi || isRoot || isSel) : (isHi || isRoot || isSel);
+    const show = isWhite ? (pitchClass(m) === 0 || isHi || isAcc || isHeld || isRoot || isSel) : (isHi || isAcc || isHeld || isRoot || isSel);
     return show ? `<span class="piano-key-label">${keyLabel(m, { preferFlats })}</span>` : '';
   };
 
   const whiteHtml = whites.map(m => {
     const isRoot = rootMidi !== null && m === rootMidi;
     const isHi = highlightSet.has(m);
+    const isAcc = accentSet.has(m);
+    const isHeld = heldSet.has(m);
+    const isHint = hintMidi !== null && m === hintMidi;
     const isSel = selected.has(m);
-    const cls = ['piano-key', 'is-white', isRoot && 'is-root', isHi && 'is-highlight', isSel && 'is-selected'].filter(Boolean).join(' ');
-    return `<button type="button" class="${cls}" data-midi="${m}" aria-label="${midiToNoteName(m, { preferFlats, withOctave: true })}">${renderKeyLabel(m, isRoot, isHi, isSel, true)}</button>`;
+    const cls = ['piano-key', 'is-white', isRoot && 'is-root', isHi && 'is-highlight', isAcc && 'is-accent', isHeld && 'is-held', isHint && 'is-hint-pulse', isSel && 'is-selected'].filter(Boolean).join(' ');
+    return `<button type="button" class="${cls}" data-midi="${m}" aria-label="${midiToNoteName(m, { preferFlats, withOctave: true })}">${renderKeyLabel(m, isRoot, isHi, isAcc, isHeld, isSel, true)}</button>`;
   }).join('');
 
-  const blackHtml = blacks.map(m => {
+  const blackHtml = safeBlacks.map(m => {
     const prevWhiteIdx = whiteIndexByMidi.get(m - 1);
     const leftPct = (prevWhiteIdx + 1) * whiteWidthPct - blackWidthPct / 2;
     const isRoot = rootMidi !== null && m === rootMidi;
     const isHi = highlightSet.has(m);
+    const isAcc = accentSet.has(m);
+    const isHeld = heldSet.has(m);
+    const isHint = hintMidi !== null && m === hintMidi;
     const isSel = selected.has(m);
-    const cls = ['piano-key', 'is-black', isRoot && 'is-root', isHi && 'is-highlight', isSel && 'is-selected'].filter(Boolean).join(' ');
-    return `<button type="button" class="${cls}" data-midi="${m}" style="left:${leftPct.toFixed(3)}%;width:${blackWidthPct.toFixed(3)}%;" aria-label="${midiToNoteName(m, { preferFlats, withOctave: true })}">${renderKeyLabel(m, isRoot, isHi, isSel, false)}</button>`;
+    const cls = ['piano-key', 'is-black', isRoot && 'is-root', isHi && 'is-highlight', isAcc && 'is-accent', isHeld && 'is-held', isHint && 'is-hint-pulse', isSel && 'is-selected'].filter(Boolean).join(' ');
+    return `<button type="button" class="${cls}" data-midi="${m}" style="left:${leftPct.toFixed(3)}%;width:${blackWidthPct.toFixed(3)}%;" aria-label="${midiToNoteName(m, { preferFlats, withOctave: true })}">${renderKeyLabel(m, isRoot, isHi, isAcc, isHeld, isSel, false)}</button>`;
   }).join('');
 
   container.innerHTML = `
@@ -85,8 +99,10 @@ export function renderPiano(container, {
     btn.classList.toggle('is-selected', isSel);
     const isRoot = rootMidi !== null && midi === rootMidi;
     const isHi = highlightSet.has(midi);
+    const isAcc = accentSet.has(midi);
+    const isHeld = heldSet.has(midi);
     const isWhite = btn.classList.contains('is-white');
-    btn.innerHTML = renderKeyLabel(midi, isRoot, isHi, isSel, isWhite);
+    btn.innerHTML = renderKeyLabel(midi, isRoot, isHi, isAcc, isHeld, isSel, isWhite);
   };
 
   const pressKey = (btn, sustain = false) => {
@@ -195,4 +211,15 @@ export function renderPiano(container, {
     const btn = shell.querySelector(`.piano-key[data-midi="${firstC + offset}"]`);
     if (btn) pressKey(btn, false);
   });
+}
+
+/**
+ * Pulses currently sounding MIDI notes in real time without rebuilding the DOM.
+ */
+export function highlightPianoPlaying(container, activeMidis = []) {
+  if (!container) return;
+  container.querySelectorAll('.piano-key.is-playing').forEach(el => el.classList.remove('is-playing'));
+  for (const m of activeMidis) {
+    container.querySelector(`.piano-key[data-midi="${m}"]`)?.classList.add('is-playing');
+  }
 }

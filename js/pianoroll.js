@@ -11,15 +11,20 @@ import { esc } from './utils.js';
  */
 export function renderPianoRoll(container, {
   highlights = [],
+  events = null,
+  accentMidis = [],
   selected = new Set(),
   rootMidi = null,
   startMidi = 60,
   octaves = 1,
   preferFlats = false,
+  noteLabels = null,
   stacked = false
 } = {}) {
   if (!container) return;
-  const activeSet = new Set([...highlights, ...selected]);
+  const accentSet = new Set(accentMidis);
+  const eventNotes = Array.isArray(events) ? events.flat() : [];
+  const activeSet = new Set([...highlights, ...selected, ...eventNotes]);
   const noteList = [...activeSet].sort((a, b) => a - b);
 
   // Determine vertical pitch range covering either the configured keyboard or all active notes
@@ -35,8 +40,10 @@ export function renderPianoRoll(container, {
   const rows = [];
   for (let m = maxM; m >= minM; m--) rows.push(m);
 
-  const ordered = stacked ? [noteList] : noteList.map(m => [m]);
-  const cols = Math.max(4, ordered.length || 4);
+  const ordered = Array.isArray(events) && events.length
+    ? events
+    : (stacked ? [noteList] : noteList.map(m => [m]));
+  const cols = Math.max(ordered.length || 1, 1);
 
   // Map each midi note to which column(s) it occupies
   const hitsByMidi = new Map();
@@ -47,14 +54,17 @@ export function renderPianoRoll(container, {
     }
   });
 
+  const nameFor = (m) => (noteLabels && noteLabels[m] !== undefined) ? noteLabels[m] : midiToNoteName(m, { preferFlats });
+
   const rowsHtml = rows.map(m => {
     const black = isBlackKey(m);
-    const label = midiToNoteName(m, { preferFlats, withOctave: m % 12 === 0 });
+    const label = m % 12 === 0 ? midiToNoteName(m, { preferFlats, withOctave: true }) : nameFor(m);
     const hits = hitsByMidi.get(m);
     const cells = Array.from({ length: cols }, (_, c) => {
       const isHit = hits?.has(c);
       const isRoot = isHit && rootMidi !== null && m === rootMidi;
-      return `<div class="pr-cell ${isHit ? 'is-note' : ''} ${isRoot ? 'is-root' : ''}">${isHit ? `<span>${esc(midiToNoteName(m, { preferFlats }))}</span>` : ''}</div>`;
+      const isAcc = isHit && accentSet.has(m);
+      return `<div class="pr-cell ${isHit ? 'is-note' : ''} ${isRoot ? 'is-root' : ''} ${isAcc ? 'is-accent' : ''}" data-pr-col="${c}">${isHit ? `<span>${esc(nameFor(m))}</span>` : ''}</div>`;
     }).join('');
 
     return `
@@ -66,4 +76,14 @@ export function renderPianoRoll(container, {
   }).join('');
 
   container.innerHTML = `<div class="pr-grid" role="img" aria-label="DAW piano roll view">${rowsHtml}</div>`;
+}
+
+/**
+ * Highlights the active time column during live audio playback.
+ */
+export function highlightPianoRollStep(container, stepIdx = -1) {
+  if (!container) return;
+  container.querySelectorAll('.pr-cell.is-playing-col').forEach(el => el.classList.remove('is-playing-col'));
+  if (stepIdx < 0) return;
+  container.querySelectorAll(`.pr-cell[data-pr-col="${stepIdx}"]`).forEach(el => el.classList.add('is-playing-col'));
 }

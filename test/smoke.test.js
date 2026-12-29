@@ -123,15 +123,15 @@ test('Theory Lab graph integrity & all dependencies resolve', () => {
   }
 });
 
-test('Roadmap & 100% handcrafted lessons (44 main + 6 Reading + 6 Songwriting) with zero-leak L1', () => {
+test('Roadmap & 100% handcrafted lessons (45 main + 6 Reading + 6 Songwriting) with zero-leak L1', () => {
   assert.equal(ROADMAP_CHAPTERS.length, 7, `Expected 7 chapters (5 phases + Reading + Songwriting), got ${ROADMAP_CHAPTERS.length}`);
   assert.equal(new Set(ALL_ROADMAP_ITEMS.map(i => i.id)).size, ALL_ROADMAP_ITEMS.length);
-  assert.equal(ALL_ROADMAP_ITEMS.length, 56);
+  assert.equal(ALL_ROADMAP_ITEMS.length, 57);
 
   const mainItems = ALL_ROADMAP_ITEMS.filter(i => i.level !== 'LR' && i.level !== 'LS');
   const readingItems = ALL_ROADMAP_ITEMS.filter(i => i.level === 'LR');
   const songwritingItems = ALL_ROADMAP_ITEMS.filter(i => i.level === 'LS');
-  assert.equal(mainItems.length, 44);
+  assert.equal(mainItems.length, 45);
   assert.equal(readingItems.length, 6);
   assert.equal(songwritingItems.length, 6);
 
@@ -203,8 +203,8 @@ test('QA pass regressions: voicings, ranges, zero syntax leaks & blind ear check
   assert.deepEqual(LESSON_CONTENT['rm-lead-sheets'].slides[1].staff.midis, [60, 64, 67, 71]);
 
   // Blind ear check audio attached on upgraded Slide 5 quizzes
-  for (const id of ['rm-thirds', 'rm-intervals-core', 'rm-groove-feels', 'rm-chord-function', 'rm-dorian-mixo', 'rm-lydian', 'rm-phrygian', 'rm-modal-int', 'rm-chrom-mediant']) {
-    const s5 = LESSON_CONTENT[id].slides[4];
-    assert.ok(s5.audio?.length > 0 && s5.quiz, `Expected blind ear check on ${id} slide 5`);
+  for (const id of ['rm-thirds', 'rm-intervals-core', 'rm-groove-feels', 'rm-chord-function', 'rm-dorian', 'rm-mixolydian', 'rm-lydian', 'rm-phrygian', 'rm-modal-int', 'rm-chrom-mediant']) {
+    const s5 = LESSON_CONTENT[id].slides.find(s => s.quiz && s.audio?.length > 0);
+    assert.ok(s5, `Expected blind ear check on ${id}`);
   }
 });
