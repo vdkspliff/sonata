@@ -5,7 +5,6 @@
 import { getState, saveState, exportStateJSON, importStateJSON, showToast, isCardUnlocked } from './store.js';
 import { getSyncCredentials, clearSyncCredentials, getLastSyncTime, syncSonataWithGist } from './sync.js';
 import { isCardDue, createDefaultStats } from './fsrs.js';
-import { renderPiano } from './piano.js';
 import { playItemAudio } from './audio.js';
 import { esc } from './utils.js';
 
@@ -24,9 +23,9 @@ function renderCardsList(root) {
     return !q || `${c.deck} ${c.front} ${c.back} ${c.desc || ''}`.toLowerCase().includes(q);
   });
 
-  const emptyText = cards.length === 0 && lockedCount > 0
-    ? `Complete lessons in Roadmap or Lab to unlock ${lockedCount} starter flashcards.`
-    : 'No flashcards match your filter.';
+  const emptyHtml = cards.length === 0 && lockedCount > 0
+    ? `<div class="empty-msg is-actionable"><p>Complete lessons in <strong>Learn</strong> or <strong>Drills</strong> to unlock ${lockedCount} starter flashcards.</p><button type="button" class="btn btn-primary btn-sm" id="btn-lib-start-lesson">Start Lesson 1 →</button></div>`
+    : '<div class="empty-msg">No flashcards match your filter.</div>';
 
   listEl.innerHTML = filtered.length ? filtered.map(c => `
     <div class="card-row">
@@ -39,7 +38,11 @@ function renderCardsList(root) {
         <button type="button" class="icon-btn" data-lib-del="${esc(c.id)}" aria-label="Delete card">×</button>
       </div>
     </div>
-  `).join('') : `<div class="empty-msg">${emptyText}</div>`;
+  `).join('') : emptyHtml;
+
+  listEl.querySelector('#btn-lib-start-lesson')?.addEventListener('click', () => {
+    window.dispatchEvent(new CustomEvent('sonata:navigate', { detail: { viewId: 'view-roadmap', topicId: 'rm-pulse' } }));
+  });
 
   listEl.querySelectorAll('[data-lib-play]').forEach(b => b.addEventListener('click', () => {
     const card = cards.find(c => c.id === b.getAttribute('data-lib-play'));
@@ -76,14 +79,10 @@ export function renderLibrary() {
   root.innerHTML = `
     <div class="view-head">
       <div>
-        <h2>Library</h2>
-        <p>${lockedCount > 0 ? `${cards.length} unlocked · ${lockedCount} unlock as you finish lessons.` : 'Browse your decks, test ideas on the piano, or back up your progress.'}</p>
+        <h2>Cards</h2>
+        <p>${lockedCount > 0 ? `${cards.length} unlocked · ${lockedCount} unlock as you finish lessons.` : 'Browse your unlocked flashcards or add your own.'}</p>
       </div>
       <div class="lib-head-actions">
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-lib-sync">Sync</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-lib-export">Export</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-lib-import">Import</button>
-        <input type="file" id="lib-import-file" accept="application/json" class="hidden">
         <button type="button" class="btn btn-primary btn-sm" id="btn-lib-add">+ Add card</button>
       </div>
     </div>
@@ -104,14 +103,6 @@ export function renderLibrary() {
       }).join('')}
     </div>
 
-    <section class="piano-sandbox-card">
-      <div class="deck-card-head">
-        <strong>Free-Play Piano</strong>
-        <span class="deck-card-meta"><span class="piano-hint-desktop">Click or focus &amp; use A–K keys (C4–B5)</span><span class="piano-hint-mobile">Swipe C4–B5 →</span></span>
-      </div>
-      <div id="library-piano-mount"></div>
-    </section>
-
     <div class="lib-search-row">
       <input type="search" id="lib-search" value="${esc(searchQ)}" placeholder="Search flashcards…" aria-label="Search flashcards">
     </div>
@@ -119,7 +110,6 @@ export function renderLibrary() {
     <div class="cards-list" id="lib-cards-list"></div>
   `;
 
-  renderPiano(root.querySelector('#library-piano-mount'), { startMidi: 60, octaves: 2 });
   renderCardsList(root);
 
   root.querySelector('#btn-lib-sync')?.addEventListener('click', openSyncModal);

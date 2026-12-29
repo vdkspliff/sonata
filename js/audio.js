@@ -9,12 +9,45 @@
 import { midiToFreq } from './theory.js';
 import { clamp } from './utils.js';
 
+export const TIMBRES = [
+  { id: 'piano',  label: 'Felt Piano' },
+  { id: 'epiano', label: 'Electric Piano' },
+  { id: 'pad',    label: 'Shoegaze Pad' },
+  { id: 'guitar', label: 'Driven Guitar' }
+];
+
+let currentTimbre = 'piano';
 let ctx = null;
 let masterBus = null;
 let reverbSend = null;
 let hammerBuffer = null;
+let driveCurve = null;
 let unlockBound = false;
 const activeVoices = new Set(); // Set<{ gain: GainNode, startTime: number, stop: () => void, disconnect: () => void }>
+
+export function getTimbre() {
+  return currentTimbre;
+}
+
+export function setTimbre(id) {
+  if (TIMBRES.some(t => t.id === id)) {
+    currentTimbre = id;
+    if (reverbSend && ctx) {
+      const target = id === 'pad' ? 0.44 : (id === 'epiano' ? 0.28 : (id === 'guitar' ? 0.20 : 0.22));
+      reverbSend.gain.setTargetAtTime(target, ctx.currentTime, 0.04);
+    }
+  }
+}
+
+function makeDriveCurve(amount = 18) {
+  const n = 256;
+  const curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = (i * 2) / n - 1;
+    curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+  }
+  return curve;
+}
 
 function createRoomImpulse(audio, duration = 1.35, decay = 2.8) {
   const rate = audio.sampleRate;
@@ -83,6 +116,7 @@ function ensureContext() {
     reverbFilter.connect(compressor);
 
     hammerBuffer = createHammerBuffer(ctx);
+    driveCurve = makeDriveCurve(22);
     compressor.connect(ctx.destination);
   }
   if (ctx.state !== 'running') {
@@ -160,61 +194,90 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
   const now = audio.currentTime + Math.max(0, delay);
   const freq = midiToFreq(midi);
   const vel = clamp(velocity, 0.08, 1);
+  const timbre = currentTimbre;
 
-  // Per-note dynamic low-pass filter: brighter on attack, warmer on decay
+  // Per-note dynamic low-pass filter shaped by timbre
   const filter = audio.createBiquadFilter();
   filter.type = 'lowpass';
-  const brightCutoff = Math.min(9500, freq * (3.8 + vel * 3.5));
-  const warmCutoff = Math.min(3400, Math.max(700, freq * 2.2));
+  const brightCutoff = timbre === 'pad'
+    ? Math.min(4800, Math.max(900, freq * 3.2))
+    : timbre === 'guitar'
+      ? Math.min(3400, Math.max(700, freq * 4.2))
+      : Math.min(9500, freq * (3.8 + vel * 3.5));
+  const warmCutoff = timbre === 'pad'
+    ? Math.min(2800, Math.max(600, freq * 2.0))
+    : Math.min(3400, Math.max(700, freq * 2.2));
   filter.frequency.setValueAtTime(brightCutoff, now);
-  filter.frequency.exponentialRampToValueAtTime(warmCutoff, now + Math.min(0.45, duration * 0.6));
-  filter.Q.value = 0.6;
+  filter.frequency.exponentialRampToValueAtTime(warmCutoff, now + Math.min(0.65, duration * 0.65));
+  filter.Q.value = timbre === 'pad' ? 1.4 : (timbre === 'guitar' ? 1.0 : 0.6);
 
   const noteGain = audio.createGain();
   noteGain.gain.setValueAtTime(0.0001, now);
-  noteGain.gain.exponentialRampToValueAtTime(vel * 0.72, now + 0.012);
-  noteGain.gain.exponentialRampToValueAtTime(vel * 0.36, now + 0.16);
-
-  if (!sustain) {
-    noteGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  if (timbre === 'pad') {
+    const atk = Math.min(0.18, duration * 0.25);
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.52, now + atk);
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.36, now + atk + 0.14);
+  } else if (timbre === 'guitar') {
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.42, now + 0.01);
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.28, now + 0.14);
+  } else if (timbre === 'epiano') {
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.64, now + 0.008);
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.32, now + 0.22);
+  } else {
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.72, now + 0.012);
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.36, now + 0.16);
   }
 
-  noteGain.connect(filter);
+  if (!sustain) {
+    const endDur = timbre === 'pad' ? Math.max(duration, 1.35) : duration;
+    noteGain.gain.exponentialRampToValueAtTime(0.0001, now + endDur);
+  }
+
+  let shaper = null;
+  if (timbre === 'guitar' && driveCurve) {
+    shaper = audio.createWaveShaper();
+    shaper.curve = driveCurve;
+    shaper.oversample = '2x';
+    noteGain.connect(shaper);
+    shaper.connect(filter);
+  } else {
+    noteGain.connect(filter);
+  }
   filter.connect(masterBus);
   if (reverbSend) filter.connect(reverbSend);
 
   const osc1 = audio.createOscillator();
-  osc1.type = 'triangle';
+  osc1.type = timbre === 'pad' ? 'sawtooth' : (timbre === 'guitar' ? 'sawtooth' : (timbre === 'epiano' ? 'sine' : 'triangle'));
   osc1.frequency.setValueAtTime(freq, now);
 
-  // Subtle detuned unison string (+3.5 cents) for acoustic piano warmth
+  // Subtle detuned unison string for warmth (wider on Shoegaze Pad)
   const osc1b = audio.createOscillator();
-  osc1b.type = 'sine';
+  osc1b.type = timbre === 'pad' ? 'triangle' : 'sine';
   osc1b.frequency.setValueAtTime(freq, now);
-  osc1b.detune.setValueAtTime(3.5, now);
+  osc1b.detune.setValueAtTime(timbre === 'pad' ? 11 : (timbre === 'guitar' ? 5 : 3.5), now);
   const g1b = audio.createGain();
-  g1b.gain.value = 0.28;
+  g1b.gain.value = timbre === 'pad' ? 0.45 : (timbre === 'epiano' ? 0.22 : 0.28);
 
   const osc2 = audio.createOscillator();
   osc2.type = 'sine';
-  osc2.frequency.setValueAtTime(freq * 2, now);
+  osc2.frequency.setValueAtTime(freq * (timbre === 'epiano' ? 4 : 2), now);
   const g2 = audio.createGain();
-  g2.gain.value = 0.18;
+  g2.gain.value = timbre === 'epiano' ? 0.11 : (timbre === 'pad' ? 0.16 : 0.18);
 
   const osc3 = audio.createOscillator();
   osc3.type = 'sine';
   osc3.frequency.setValueAtTime(freq * 3, now);
   const g3 = audio.createGain();
-  g3.gain.value = 0.045;
+  g3.gain.value = timbre === 'epiano' ? 0.08 : (timbre === 'guitar' ? 0.12 : 0.045);
 
   osc1.connect(noteGain);
   osc1b.connect(g1b); g1b.connect(noteGain);
   osc2.connect(g2); g2.connect(noteGain);
   osc3.connect(g3); g3.connect(noteGain);
 
-  // Soft felt-hammer transient on attack
+  // Soft felt-hammer transient on attack (skip for slow-attack pad)
   let hammer = null;
-  if (hammerBuffer) {
+  if (hammerBuffer && timbre !== 'pad') {
     hammer = audio.createBufferSource();
     hammer.buffer = hammerBuffer;
     const hFilter = audio.createBiquadFilter();
@@ -222,7 +285,7 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
     hFilter.frequency.setValueAtTime(Math.min(4200, Math.max(450, freq * 3.0)), now);
     hFilter.Q.value = 1.2;
     const hGain = audio.createGain();
-    hGain.gain.setValueAtTime(vel * 0.11, now);
+    hGain.gain.setValueAtTime(vel * (timbre === 'guitar' ? 0.14 : 0.11), now);
     hammer.connect(hFilter);
     hFilter.connect(hGain);
     hGain.connect(filter);
@@ -241,7 +304,7 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
     gain: noteGain,
     startTime: now,
     stop: stopNodes,
-    disconnect: () => { try { noteGain.disconnect(); filter.disconnect(); } catch {} }
+    disconnect: () => { try { noteGain.disconnect(); filter.disconnect(); if (shaper) shaper.disconnect(); } catch {} }
   };
   activeVoices.add(voice);
 

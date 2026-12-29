@@ -1,18 +1,21 @@
 /**
- * Sonata — Main Application Orchestrator & Router (DAG root)
+ * Sonata — Main Application Orchestrator, Settings Popover & Global Piano Dock
  */
 
-import { getState, saveState, resetState, subscribe, showToast, isCardUnlocked } from './store.js';
+import { getState, saveState, resetState, subscribe, showToast, isCardUnlocked, exportStateJSON, importStateJSON } from './store.js';
 import { renderToday, isStudying, exitStudy, handleStudyKeydown } from './study.js';
 import { renderLab, resetLabView } from './lab.js';
 import { renderEar, handleEarKeydown } from './ear.js';
-import { renderRoadmap, openTopicLesson, resetRoadmapView } from './roadmap.js';
-import { renderLibrary, initAddModal, openAddModal, openSyncModal } from './library.js';
-import { stopAllAudio } from './audio.js';
+import { renderRoadmap, openTopicLesson, resetRoadmapView, handleLessonKeydown, isInLesson } from './roadmap.js';
+import { renderLibrary, initAddModal, openSyncModal } from './library.js';
+import { stopAllAudio, setTimbre, getTimbre } from './audio.js';
+import { renderPiano } from './piano.js';
 import { isCardDue } from './fsrs.js';
 
-const VIEWS = ['view-today', 'view-lab', 'view-ear', 'view-roadmap', 'view-library'];
+const VIEWS = ['view-today', 'view-roadmap', 'view-lab', 'view-ear', 'view-library'];
 let currentView = 'view-today';
+let dockOpen = false;
+let dockMounted = false;
 
 function applyTheme(theme) {
   const resolved = theme === 'system'
@@ -35,6 +38,36 @@ function toggleTheme() {
   applyTheme(state.theme);
 }
 
+function syncTimbreSelectors(val) {
+  setTimbre(val);
+  const state = getState();
+  state.timbre = val;
+  saveState({ silent: true });
+  const s1 = document.getElementById('sel-timbre-global');
+  const s2 = document.getElementById('sel-timbre-dock');
+  if (s1 && s1.value !== val) s1.value = val;
+  if (s2 && s2.value !== val) s2.value = val;
+}
+
+function togglePianoDock(force = null) {
+  dockOpen = force !== null ? Boolean(force) : !dockOpen;
+  const dock = document.getElementById('piano-dock');
+  if (!dock) return;
+  dock.classList.toggle('hidden', !dockOpen);
+  document.body.classList.toggle('has-piano-dock', dockOpen);
+  if (dockOpen && !dockMounted) {
+    renderPiano(document.getElementById('dock-piano-mount'), { startMidi: 60, octaves: 2 });
+    dockMounted = true;
+  }
+}
+
+function closeSettingsPopover() {
+  const pop = document.getElementById('settings-popover');
+  const btn = document.getElementById('btn-settings-toggle');
+  pop?.classList.add('hidden');
+  btn?.setAttribute('aria-expanded', 'false');
+}
+
 function updateDueBadge() {
   const badge = document.getElementById('nav-due-badge');
   if (!badge) return;
@@ -48,6 +81,7 @@ function navigate(viewId, opts = {}) {
   if (!VIEWS.includes(viewId)) return;
   if (isStudying() && viewId !== 'view-today') exitStudy();
   stopAllAudio();
+  closeSettingsPopover();
   currentView = viewId;
 
   for (const id of VIEWS) {
@@ -56,6 +90,10 @@ function navigate(viewId, opts = {}) {
   document.querySelectorAll('[data-view]').forEach(btn => {
     btn.classList.toggle('active', btn.getAttribute('data-view') === viewId);
   });
+
+  if (viewId !== 'view-roadmap') {
+    document.body.classList.remove('is-in-lesson');
+  }
 
   updateDueBadge();
 
@@ -71,7 +109,11 @@ function navigate(viewId, opts = {}) {
 }
 
 function boot() {
-  applyTheme(getState().theme || 'light');
+  const st = getState();
+  applyTheme(st.theme || 'light');
+  const initialTimbre = st.timbre || getTimbre();
+  syncTimbreSelectors(initialTimbre);
+
   subscribe(updateDueBadge);
 
   initAddModal(() => {
@@ -86,30 +128,88 @@ function boot() {
   document.addEventListener('click', e => {
     const nav = e.target.closest('[data-view]');
     if (nav) navigate(nav.getAttribute('data-view'));
+    if (!e.target.closest('.settings-anchor')) closeSettingsPopover();
   });
 
   document.addEventListener('keydown', e => {
     if (e.target.matches('input, textarea, select')) return;
+    if (e.key === 'Escape') {
+      closeSettingsPopover();
+      if (dockOpen) togglePianoDock(false);
+      return;
+    }
+    if ((e.key === 'p' || e.key === 'P') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      togglePianoDock();
+      return;
+    }
     if (currentView === 'view-today' && isStudying()) handleStudyKeydown(e);
     else if (currentView === 'view-ear') handleEarKeydown(e);
+    else if (currentView === 'view-roadmap' && isInLesson()) handleLessonKeydown(e);
   });
 
-  document.getElementById('btn-sidebar-add')?.addEventListener('click', openAddModal);
-  document.getElementById('btn-mobile-add')?.addEventListener('click', openAddModal);
-  document.getElementById('btn-nav-sync')?.addEventListener('click', openSyncModal);
+  // Settings popover toggle
+  document.getElementById('btn-settings-toggle')?.addEventListener('click', e => {
+    e.stopPropagation();
+    const pop = document.getElementById('settings-popover');
+    const willOpen = pop?.classList.contains('hidden');
+    pop?.classList.toggle('hidden', !willOpen);
+    e.currentTarget.setAttribute('aria-expanded', String(willOpen));
+  });
+
+  document.getElementById('sel-timbre-global')?.addEventListener('change', e => syncTimbreSelectors(e.target.value));
+  document.getElementById('sel-timbre-dock')?.addEventListener('change', e => syncTimbreSelectors(e.target.value));
+
+  document.getElementById('btn-dock-toggle')?.addEventListener('click', () => togglePianoDock());
+  document.getElementById('btn-mobile-piano')?.addEventListener('click', () => togglePianoDock());
+  document.getElementById('btn-dock-close')?.addEventListener('click', () => togglePianoDock(false));
+
+  document.getElementById('btn-nav-sync')?.addEventListener('click', () => { closeSettingsPopover(); openSyncModal(); });
   document.getElementById('btn-mobile-sync')?.addEventListener('click', openSyncModal);
-  document.getElementById('btn-theme-toggle')?.addEventListener('click', toggleTheme);
+  document.getElementById('btn-theme-toggle')?.addEventListener('click', () => { toggleTheme(); closeSettingsPopover(); });
   document.getElementById('btn-mobile-theme')?.addEventListener('click', toggleTheme);
   document.getElementById('btn-logo-home')?.addEventListener('click', () => navigate('view-today'));
   document.getElementById('btn-mobile-home')?.addEventListener('click', () => navigate('view-today'));
 
+  document.getElementById('btn-settings-export')?.addEventListener('click', () => {
+    closeSettingsPopover();
+    const blob = new Blob([exportStateJSON()], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `sonata-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Backup exported', 'success');
+  });
+
+  const globalImport = document.getElementById('global-import-file');
+  document.getElementById('btn-settings-import')?.addEventListener('click', () => {
+    closeSettingsPopover();
+    globalImport?.click();
+  });
+  globalImport?.addEventListener('change', async () => {
+    const file = globalImport.files?.[0];
+    if (!file) return;
+    try {
+      importStateJSON(await file.text());
+      showToast('Backup restored!', 'success');
+      navigate(currentView);
+    } catch {
+      showToast('Invalid backup file', 'info');
+    }
+    globalImport.value = '';
+  });
+
   document.getElementById('btn-reset-all')?.addEventListener('click', () => {
+    closeSettingsPopover();
     if (!window.confirm('Reset all Sonata progress, flashcards, and XP? This cannot be undone.')) return;
     stopAllAudio();
     resetLabView();
     resetRoadmapView();
     resetState();
     applyTheme(getState().theme || 'light');
+    syncTimbreSelectors(getState().timbre || 'piano');
     showToast('Progress reset', 'info');
     navigate('view-today');
   });

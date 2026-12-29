@@ -359,8 +359,8 @@ export function renderLab() {
   root.innerHTML = `
     <div class="view-head">
       <div>
-        <h2>Theory Lab</h2>
-        <p>Master intervals to unlock triads, 7ths, and progressions. Stage 2+ reviews transpose to new roots.</p>
+        <h2>Drills</h2>
+        <p>Master all 12 intervals to unlock triads, 7ths, and progressions. Stage 2+ reviews transpose to new roots.</p>
       </div>
       <div class="lab-head-pills">
         ${dueItems.length ? `<span class="pill-tag is-warm">${dueItems.length} due</span>` : ''}
@@ -377,16 +377,20 @@ export function renderLab() {
             <h3>${g.title}</h3>
             <span>${g.sub}</span>
           </div>
-          <div class="lab-grid">
+          <div class="lab-grid ${g.type === 'interval' ? 'is-4col' : ''}">
             ${items.map(item => {
               const st = getStage(item, prog);
               const locked = st === 0;
               const due = isLabDue(item, prog);
+              const missingDeps = locked
+                ? (item.deps || []).filter(id => (prog[id]?.stage || 0) < 2).map(id => LAB_BY_ID.get(id)?.symbol).filter(Boolean).join(' + ')
+                : '';
+              const badge = due ? 'Due' : (locked ? '🔒' : (st >= 2 ? LAB_STAGES[st].short : ''));
               return `
-                <button type="button" class="lab-tile type-${item.type} ${locked ? 'is-locked' : (st >= 2 ? 'is-learned' : 'is-ready')} ${due ? 'is-due' : ''}" data-lab-id="${esc(item.id)}">
-                  <span class="lab-tile-badge ${due ? 'is-due' : ''}">${due ? 'Due' : esc(LAB_STAGES[st].short)}</span>
+                <button type="button" class="lab-tile type-${item.type} ${locked ? 'is-locked' : (st >= 2 ? 'is-learned' : 'is-ready')} ${due ? 'is-due' : ''}" data-lab-id="${esc(item.id)}" ${locked ? `title="Complete ${esc(missingDeps)} to unlock"` : ''}>
+                  ${badge ? `<span class="lab-tile-badge ${due ? 'is-due' : (locked ? 'is-lock-icon' : '')}">${esc(badge)}</span>` : ''}
                   <span class="lab-tile-sym">${esc(item.symbol)}</span>
-                  <span class="lab-tile-name">${esc(locked ? 'Locked' : item.name)}</span>
+                  <span class="lab-tile-name">${esc(item.name)}</span>
                 </button>
               `;
             }).join('')}

@@ -1030,3 +1030,229 @@ button.deck-card.is-selected { border-color: var(--accent); box-shadow: 0 0 0 2p
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
+
+
+/* ==========================================================================
+   UI & Product Polish: Settings Popover, Piano Dock, Focus Mode,
+   Hero Audio, DAW Piano Roll, 4-col Drills Grid & Ear Speed UX
+   ========================================================================== */
+
+/* Sidebar Settings Popover */
+.nav-footer { position: relative; }
+.nav-footer-btn.is-icon { flex: 0 0 36px; font-size: 15px; padding: 0; }
+.kbd-mini {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-3);
+  border: 1px solid var(--border-strong);
+}
+.settings-anchor { position: relative; }
+.settings-popover {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  width: 212px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 8px;
+  box-shadow: var(--shadow-lg);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.settings-label {
+  font-size: 11px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-3);
+  padding: 4px 8px 2px;
+}
+.settings-select {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 550;
+  margin-bottom: 4px;
+}
+.settings-sep { height: 1px; background: var(--border); margin: 4px 0; }
+.settings-item {
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.settings-item:hover { background: var(--surface-2); }
+.settings-item.is-danger { color: var(--warm); }
+.settings-item.is-danger:hover { background: var(--warm-soft); }
+
+/* Distraction-Free Lesson Focus Mode */
+body.is-in-lesson .nav { display: none; }
+body.is-in-lesson .content { margin-left: 0; padding-top: 28px; }
+body.is-in-lesson .lp-wrap { max-width: 720px; width: 100%; }
+
+/* Global Collapsible Piano Dock */
+body.has-piano-dock .content { padding-bottom: 220px; }
+.piano-dock {
+  position: fixed;
+  left: 228px;
+  right: 0;
+  bottom: 0;
+  z-index: 120;
+  background: var(--surface);
+  border-top: 1px solid var(--border-strong);
+  box-shadow: 0 -8px 28px rgba(25, 25, 24, 0.12);
+  padding: 10px 20px max(12px, env(safe-area-inset-bottom));
+}
+body.is-in-lesson .piano-dock { left: 0; }
+.piano-dock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.piano-dock-left { display: flex; align-items: baseline; gap: 8px; }
+.piano-dock-hint { font-size: 12px; color: var(--text-3); }
+.piano-dock-controls { display: flex; align-items: center; gap: 8px; }
+.dock-select {
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 550;
+}
+.dock-close-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* Lesson Player: Hero Audio & Minimal Footer */
+.btn-audio-hero {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1.5px solid var(--accent);
+  font-weight: 650;
+  padding: 10px 18px;
+  border-radius: 11px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.14s ease, transform 0.1s ease;
+}
+.btn-audio-hero:hover { background: var(--accent); color: #FFFFFF; }
+.lp-hint { font-size: 12px; color: var(--text-3); font-weight: 500; }
+.lp-visual-head { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+.segmented-bar.is-mini-toggle { padding: 2px; border-radius: 9px; margin-bottom: 0; }
+.segmented-bar.is-mini-toggle .seg-btn { font-size: 11.5px; padding: 4px 10px; min-height: 26px; }
+
+/* DAW Piano Roll Grid */
+.pr-grid {
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.pr-row {
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  height: 18px;
+  border-bottom: 1px solid var(--border);
+}
+.pr-row:last-child { border-bottom: none; }
+.pr-row.is-black-row { background: rgba(25, 25, 24, 0.05); }
+html[data-theme="dark"] .pr-row.is-black-row { background: rgba(255, 255, 255, 0.04); }
+.pr-label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+.pr-label.is-black-label { color: var(--text-3); background: var(--surface-2); }
+.pr-track { display: grid; }
+.pr-cell {
+  border-right: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pr-cell:last-child { border-right: none; }
+.pr-cell.is-note {
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 9.5px;
+  font-weight: 700;
+  border-radius: 3px;
+  margin: 1px;
+}
+.pr-cell.is-root { background: var(--lab-chord); }
+
+/* Theory Lab / Drills balanced 4-col grid & subtle lock badge */
+.lab-grid.is-4col { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.lab-tile-badge.is-lock-icon { background: transparent; color: var(--text-3); font-size: 12px; padding: 0; }
+
+/* Ear Training speed & keyboard UX */
+.ear-play-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-bottom: 12px; }
+.ear-play-row .ear-play-btn { margin: 0; }
+.ear-opt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.opt-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 650;
+  color: var(--text-3);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+}
+.kbd-hint-light {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.22);
+}
+.ear-reveal-piano { margin-top: 14px; }
+
+/* Actionable Empty State in Cards */
+.empty-msg.is-actionable { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 28px 18px; }
+.empty-msg.is-actionable p { margin: 0; }
+
+@media (max-width: 819px) {
+  .piano-dock { left: 0; bottom: calc(58px + env(safe-area-inset-bottom)); padding: 8px 12px; }
+  .piano-dock-hint, .kbd-hint-light, .opt-kbd, .kbd-mini { display: none; }
+  .lab-grid.is-4col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

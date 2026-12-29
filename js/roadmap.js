@@ -9,6 +9,7 @@ import { calculateXP } from './xp.js';
 import { getState, saveState, showToast, isCardUnlocked } from './store.js';
 import { playItemAudio, stopAllAudio } from './audio.js';
 import { renderPiano } from './piano.js';
+import { renderPianoRoll } from './pianoroll.js';
 import { renderStaffSVG } from './staff.js';
 import { esc } from './utils.js';
 
@@ -19,11 +20,27 @@ let query = '';
 
 let activeTopic = null;
 let slideIdx = 0;
+let visualMode = 'piano'; // 'piano' | 'roll'
 let quizPickedBySlide = new Map();
 let pianoSelected = new Set();
 let pianoResultBySlide = new Map();
 
 const LEVEL_NAMES = { L1: 'Foundations', L2: 'Intermediate', L3: 'Advanced', LR: 'Reading', ALL: 'All' };
+
+export function isInLesson() {
+  return Boolean(activeTopic);
+}
+
+export function handleLessonKeydown(e) {
+  if (!activeTopic) return;
+  const lesson = getLessonForTopic(activeTopic);
+  const slide = lesson?.slides?.[slideIdx];
+  if (!slide) return;
+  if (e.code === 'Space' && slide.audio?.length) {
+    e.preventDefault();
+    playItemAudio(slide.audio[0].play);
+  }
+}
 
 export function resetRoadmapView() {
   activeTopic = null;
@@ -31,6 +48,7 @@ export function resetRoadmapView() {
   quizPickedBySlide = new Map();
   pianoSelected.clear();
   pianoResultBySlide = new Map();
+  document.body?.classList?.remove('is-in-lesson');
 }
 
 export function openTopicLesson(topicId) {
@@ -42,6 +60,7 @@ export function openTopicLesson(topicId) {
   quizPickedBySlide = new Map();
   pianoSelected = new Set();
   pianoResultBySlide = new Map();
+  document.body?.classList?.add('is-in-lesson');
   renderRoadmap();
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
@@ -70,6 +89,7 @@ function completeTopic(item) {
     showToast(`Reviewed ${item.title}`, 'info');
   }
   activeTopic = null;
+  document.body?.classList?.remove('is-in-lesson');
   renderRoadmap();
 }
 
@@ -136,21 +156,27 @@ function renderLessonPlayer(root) {
 
         ${slide.audio?.length ? `
           <div class="lp-audio-row">
-            ${slide.audio.map((a, i) => `<button type="button" class="btn btn-secondary btn-sm" data-lp-audio="${i}">${esc(a.label)}</button>`).join('')}
+            ${slide.audio.map((a, i) => `<button type="button" class="btn ${i === 0 ? 'btn-audio-hero' : 'btn-secondary btn-sm'}" data-lp-audio="${i}">${esc(a.label)}</button>`).join('')}
           </div>
         ` : ''}
 
         ${slide.staff ? `<div class="lab-staff">${renderStaffSVG(slide.staff.midis, { stacked: slide.staff.stacked, width: 280, height: slide.staff.clef === 'grand' ? 156 : 112, clef: slide.staff.clef || 'treble', preferFlats: Boolean(slide.staff.preferFlats) })}</div>` : ''}
-        ${slide.piano ? `<div class="lp-piano-wrap" id="lp-piano"></div>` : ''}
+        ${slide.piano ? `
+          <div class="lp-visual-head">
+            <div class="segmented-bar is-mini-toggle" role="group" aria-label="Visual mode">
+              <button type="button" class="seg-btn ${visualMode === 'piano' ? 'active' : ''}" data-lp-vmode="piano">Keyboard</button>
+              <button type="button" class="seg-btn ${visualMode === 'roll' ? 'active' : ''}" data-lp-vmode="roll">Piano Roll</button>
+            </div>
+          </div>
+          <div class="lp-piano-wrap" id="lp-piano"></div>
+        ` : ''}
         ${slide.tip ? `<div class="lp-tip">${slide.tip}</div>` : ''}
         ${quizHtml}
         ${pianoQuizHtml}
 
         <div class="lp-footer">
           <button type="button" class="btn btn-secondary" id="btn-lp-prev" ${slideIdx === 0 ? 'disabled' : ''}>← Back</button>
-          <div class="lp-dots" role="tablist" aria-label="Lesson pages">
-            ${lesson.slides.map((s, i) => `<button type="button" class="lp-dot ${i === slideIdx ? 'active' : (i < slideIdx ? 'done' : '')}" data-lp-dot="${i}" role="tab" aria-selected="${i === slideIdx}" aria-label="Go to slide ${i + 1}: ${esc(s.title)}"></button>`).join('')}
-          </div>
+          <span class="lp-hint">${slide.audio?.length ? 'Press Space to replay audio' : `Step ${slideIdx + 1} of ${total}`}</span>
           <button type="button" class="btn btn-primary" id="btn-lp-next" ${needsCheck ? 'disabled' : ''}>${isLast ? `Complete (+${xpVal} XP)` : 'Continue →'}</button>
         </div>
       </article>
@@ -160,6 +186,7 @@ function renderLessonPlayer(root) {
   root.querySelector('#btn-lp-exit')?.addEventListener('click', () => {
     stopAllAudio();
     activeTopic = null;
+    document.body?.classList?.remove('is-in-lesson');
     renderRoadmap();
   });
   root.querySelector('#btn-lp-prev')?.addEventListener('click', () => {
@@ -206,7 +233,18 @@ function renderLessonPlayer(root) {
     });
   });
 
-  if (slide.piano) renderPiano(root.querySelector('#lp-piano'), slide.piano);
+  root.querySelectorAll('[data-lp-vmode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      visualMode = btn.getAttribute('data-lp-vmode');
+      renderRoadmap();
+    });
+  });
+
+  if (slide.piano) {
+    const mount = root.querySelector('#lp-piano');
+    if (visualMode === 'roll') renderPianoRoll(mount, slide.piano);
+    else renderPiano(mount, slide.piano);
+  }
 
   if (slide.pianoQuiz) {
     const preferFlats = Boolean(slide.pianoQuiz.preferFlats);

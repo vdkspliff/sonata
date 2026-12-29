@@ -6,13 +6,14 @@ import {
   INTERVALS, CHORD_TYPES, SCALES, SCALE_DEGREES,
   buildInterval, buildChord, buildScale, canonicalNoteName, transposeMidis
 } from './theory.js';
-import { playInterval, playChord, playScale, playProgression, playScaleDegree, playRhythm, playClick, stopAllAudio } from './audio.js';
+import { playInterval, playChord, playScale, playProgression, playScaleDegree, playRhythm, playClick, playNote, stopAllAudio } from './audio.js';
+import { renderPiano } from './piano.js';
 import { getState, saveState, showToast } from './store.js';
 import { XP_REWARDS } from './xp.js';
 import { pickNoRepeat } from './utils.js';
 
 let category = 'intervals';
-let tier = 2; // 1 = Starter, 2 = Core, 3 = All
+let tier = 1; // Default to Starter (friendly symmetrical 2x2 / 3x2 grid)
 let intervalDir = 'asc'; // 'asc' | 'desc' | 'harm'
 let allKeys = false;
 let question = null;
@@ -78,6 +79,7 @@ function nextQuestion() {
       label: target.name,
       hint: `${target.feel} · ${target.song}`,
       rootMidi,
+      revealMidis: midis,
       play: () => playInterval(midis, { melodic: intervalDir !== 'harm', descending: intervalDir === 'desc' })
     };
   } else if (category === 'degrees') {
@@ -110,6 +112,7 @@ function nextQuestion() {
       label: `${canonicalNoteName(rootMidi)} ${target.name}`,
       hint: target.feel,
       rootMidi,
+      revealMidis: midis,
       play: () => playChord(midis)
     };
   } else if (category === 'scales') {
@@ -127,6 +130,7 @@ function nextQuestion() {
       label: `${canonicalNoteName(rootMidi)} ${target.name}`,
       hint: target.feel,
       rootMidi,
+      revealMidis: midis,
       play: () => playScale(midis, { step: 0.2 })
     };
   } else if (category === 'progressions') {
@@ -185,7 +189,7 @@ export function renderEar() {
     <div class="view-head">
       <div>
         <h2>Ear Training</h2>
-        <p>Train functional audiation, harmony, and rhythm. Every right answer earns +${XP_REWARDS.EAR_CORRECT} XP.</p>
+        <p>Train your ear to recognize intervals, chords, and grooves. Every right answer earns +${XP_REWARDS.EAR_CORRECT} XP.</p>
       </div>
     </div>
 
@@ -218,24 +222,33 @@ export function renderEar() {
     </div>
 
     <article class="ear-card">
-      <button type="button" class="ear-play-btn" id="btn-ear-play">
-        <span class="ear-play-icon">♪</span>
-        <span>Play ${playWord}</span>
-      </button>
+      <div class="ear-play-row">
+        <button type="button" class="ear-play-btn" id="btn-ear-play">
+          <span class="ear-play-icon">♪</span>
+          <span>Play ${playWord}</span>
+          <kbd class="kbd-hint-light">Space</kbd>
+        </button>
+        ${question.rootMidi !== null ? `
+          <button type="button" class="btn btn-secondary" id="btn-ear-root" title="Play anchor root">
+            ♪ Root (${canonicalNoteName(question.rootMidi)})
+          </button>
+        ` : ''}
+      </div>
       <p class="ear-prompt">
         ${category === 'degrees'
           ? `Listen to the home tone (${canonicalNoteName(question.rootMidi)}) and feel which scale degree pulls against it.`
-          : 'Listen carefully and choose what you heard.'}
+          : 'Listen carefully and choose what you heard (keys 1–9 to answer).'}
       </p>
 
       <div class="ear-options-grid ${options.length >= 10 ? 'is-dense' : ''}">
-        ${options.map(opt => {
+        ${options.map((opt, idx) => {
           let cls = '';
           if (answered) {
             if (opt.id === question.id) cls = 'is-correct';
             else if (opt.id === answered) cls = 'is-wrong';
           }
-          return `<button type="button" class="ear-opt-btn ${cls}" data-ear-opt="${opt.id}" ${answered ? 'disabled' : ''}>${opt.name}</button>`;
+          const keyBadge = idx < 9 ? `<kbd class="opt-kbd">${idx + 1}</kbd>` : '';
+          return `<button type="button" class="ear-opt-btn ${cls}" data-ear-opt="${opt.id}" ${answered ? 'disabled' : ''}>${keyBadge}<span>${opt.name}</span></button>`;
         }).join('')}
       </div>
 
@@ -247,6 +260,7 @@ export function renderEar() {
             <button type="button" class="btn btn-primary btn-sm" id="btn-ear-next">Next →</button>
           </div>
         </div>
+        ${question.revealMidis?.length ? `<div class="ear-reveal-piano" id="ear-reveal-mount"></div>` : ''}
       ` : ''}
 
       ${category === 'rhythm' ? `
@@ -297,12 +311,27 @@ export function renderEar() {
   });
 
   root.querySelector('#btn-ear-play')?.addEventListener('click', () => { stopAllAudio(); question?.play(); });
+  root.querySelector('#btn-ear-root')?.addEventListener('click', () => {
+    if (question?.rootMidi !== null && question?.rootMidi !== undefined) {
+      stopAllAudio();
+      playNote(question.rootMidi, { duration: 0.9, velocity: 0.8 });
+    }
+  });
   root.querySelector('#btn-ear-compare')?.addEventListener('click', () => { stopAllAudio(); wrongOpt?.play(); });
   root.querySelector('#btn-ear-next')?.addEventListener('click', () => {
     nextQuestion();
     renderEar();
     question.play();
   });
+
+  if (answered && question?.revealMidis?.length) {
+    const mount = root.querySelector('#ear-reveal-mount');
+    if (mount) {
+      const startMidi = Math.min(...question.revealMidis) < 60 ? 48 : 60;
+      const octaves = Math.max(...question.revealMidis) < startMidi + 12 ? 1 : 2;
+      renderPiano(mount, { startMidi, octaves, highlights: question.revealMidis, rootMidi: question.rootMidi });
+    }
+  }
 
   root.querySelector('#btn-tap-pad')?.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -351,10 +380,22 @@ export function renderEar() {
 
 export function handleEarKeydown(e) {
   if (!question) return;
-  if (e.key === 'r' || e.key === 'R') {
+  if (e.key === 'r' || e.key === 'R' || e.code === 'Space') {
+    e.preventDefault();
     stopAllAudio();
     question.play();
-  } else if (answered && (e.key === 'Enter' || e.key === 'ArrowRight')) {
+    return;
+  }
+  if (!answered && /^[1-9]$/.test(e.key)) {
+    const idx = Number(e.key) - 1;
+    const opt = options[idx];
+    if (opt) {
+      e.preventDefault();
+      document.querySelector(`[data-ear-opt="${opt.id}"]`)?.click();
+    }
+    return;
+  }
+  if (answered && (e.key === 'Enter' || e.key === 'ArrowRight')) {
     e.preventDefault();
     nextQuestion();
     renderEar();
