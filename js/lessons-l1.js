@@ -43,7 +43,7 @@ export const LESSONS_L1 = {
         title: 'The 4-count grid: home is always Beat 1',
         body: 'Most modern songs bundle the pulse into looping groups of four beats called a <strong>bar</strong>: <strong>1 – 2 – 3 – 4</strong>.<br><br>Not all four beats carry the same weight:<br>• <strong>Beat 1 (downbeat)</strong> feels like gravity pulling you back home.<br>• <strong>Beats 2 &amp; 4 (backbeat)</strong> give rock, pop, and shoegaze their forward snap — that’s where the snare lives.<br>• <strong>Beat 3</strong> leans gently forward to set up the turn back to 1.',
         audio: [
-          { label: '♪ Bar of 4: heavy 1, lighter 2–3–4', play: { kind: 'rhythm', pattern: [3, 1, 2, 1], bpm: 100, subdivision: 1 } }
+          { label: '♪ Bar of 4: heavy 1, backbeat on 2 &amp; 4', play: { kind: 'rhythm', pattern: [3, 2, 1, 2], bpm: 100, subdivision: 1 } }
         ]
       },
       {
@@ -51,7 +51,7 @@ export const LESSONS_L1 = {
         body: 'Hear what happens when every click is identical versus when Beat 1 carries weight and Beats 2 &amp; 4 crack back. The notes didn’t change — only the <strong>weight</strong> did, and suddenly the grid breathes like a real drummer.',
         audio: [
           { label: '♪ A: Flat clicks (no home base)', play: { kind: 'rhythm', pattern: [1, 1, 1, 1, 1, 1, 1, 1], bpm: 104, subdivision: 1 } },
-          { label: '♪ B: Weighted 4-count (1 &amp; backbeat)', play: { kind: 'rhythm', pattern: [3, 1, 2, 1, 3, 1, 2, 1], bpm: 104, subdivision: 1 } }
+          { label: '♪ B: Weighted 4-count (1 &amp; backbeat)', play: { kind: 'rhythm', pattern: [3, 2, 1, 2, 3, 2, 1, 2], bpm: 104, subdivision: 1 } }
         ]
       },
       {
@@ -93,7 +93,7 @@ export const LESSONS_L1 = {
         title: 'Between the beats is where the groove lives',
         body: 'If you only ever land on 1, 2, 3, and 4, your parts sound stiff and robotic. The magic happens when you split each beat in half — and even more when you leave <strong>empty air</strong> inside the grid.<br><br>Press play and hear how adding quiet steps <em>between</em> the main beats turns a stomp into a driving guitar chug.',
         audio: [
-          { label: '♪ Feel the forward momentum', play: { kind: 'rhythm', pattern: [3, 1, 2, 1, 3, 1, 2, 1], bpm: 112, subdivision: 2 } }
+          { label: '♪ Feel the forward momentum', play: { kind: 'rhythm', pattern: [3, 1, 1, 1, 2, 1, 1, 1], bpm: 112, subdivision: 2 } }
         ],
         tip: 'Count out loud as <strong>“1 &amp; 2 &amp; 3 &amp; 4 &amp;”</strong> — the word “&amp;” lands right halfway between two main beats.'
       },
@@ -109,7 +109,7 @@ export const LESSONS_L1 = {
         title: 'Compare: wall of sound vs. pocket with air',
         body: 'Notice how completely the mood transforms when you mute just two tiny slots. One feels relentless and motoric; the other bounces, leans, and leaves room for a vocal hook or bass line to poke through.',
         audio: [
-          { label: '♪ A: Continuous drive (all slots full)', play: { kind: 'rhythm', pattern: [3, 1, 2, 1, 3, 1, 2, 1], bpm: 114, subdivision: 2 } },
+          { label: '♪ A: Continuous drive (all slots full)', play: { kind: 'rhythm', pattern: [3, 1, 1, 1, 2, 1, 1, 1], bpm: 114, subdivision: 2 } },
           { label: '♪ B: Syncopated pocket (off-beat hits + air)', play: { kind: 'rhythm', pattern: [3, 0, 0, 2, 0, 1, 2, 0], bpm: 114, subdivision: 2 } }
         ]
       },
@@ -342,7 +342,7 @@ export const LESSONS_L1 = {
       },
       {
         title: 'Loud vs. soft &amp; texture density',
-        body: 'Heavy songs rarely stay heavy by staying loud the whole time. You shape emotional weight with two dials:<br>• <strong>Dynamics (velocity)</strong>: how soft (<em>p</em>) or hard (<em>f</em>) you strike each note. A gradual swell up is a <strong>crescendo</strong>.<br>• <strong>Texture</strong>: how <em>thin</em> (one lonely vocal or clean guitar) or <em>thick</em> (drums, bass, and fuzz stacked together) the sound feels.',
+        body: 'Heavy songs rarely stay heavy by staying loud the whole time. You shape emotional weight with two dials:<br>• <strong>Dynamics (velocity)</strong>: how soft or hard you strike each note. A gradual swell up is a <strong>crescendo</strong>.<br>• <strong>Texture</strong>: how <em>thin</em> (one lonely vocal or clean guitar) or <em>thick</em> (drums, bass, and fuzz stacked together) the sound feels.',
         audio: [
           { label: '♪ Soft single line (thin texture)', play: { kind: 'scale', midis: [64, 67, 69, 71], velocity: 0.38 } },
           { label: '♪ Hard hit (thick weight)', play: { kind: 'chord', midis: [48, 55, 60, 67], velocity: 0.92 } }
@@ -365,15 +365,15 @@ export const LESSONS_L1 = {
         tip: '<strong>Vocal tip:</strong> Pull back physically to sing softer on intimate lines — breathy restraint pulls the listener closer than shouting every bar.'
       },
       {
-        title: 'Check 1: Naming the slow build',
+        title: 'Check 1: Blind ear check — Dynamic shape',
         audio: [
-          { label: '♪ Hear the volume climb', play: { kind: 'scale', midis: [60, 62, 64, 65, 67, 69], crescendo: true } }
+          { label: '♪ Listen to the clip', play: { kind: 'scale', midis: [60, 62, 64, 65, 67, 69], crescendo: true } }
         ],
         quiz: {
-          prompt: 'What do musicians call a gradual build from quiet to loud?',
-          options: ['Syncopation', 'Crescendo', 'Octave', 'Backbeat'],
-          answer: 1,
-          explain: 'A crescendo gradually raises volume and intensity, building tension straight into a release or chorus drop.'
+          prompt: 'Listen to the clip — what dynamic shape did you just hear?',
+          options: ['Flat quiet', 'Flat loud', 'Crescendo swell', 'Sudden silence'],
+          answer: 2,
+          explain: 'That gradual climb from soft to loud is a crescendo swell, building tension straight into a release or chorus drop.'
         }
       },
       {
@@ -443,12 +443,15 @@ export const LESSONS_L1 = {
         tip: '<strong>Quick ear cues:</strong> m2 = <em>Jaws</em> theme · M2 = <em>Happy Birthday</em> (first two notes).'
       },
       {
-        title: 'Check 1: Spot the tense pull',
+        title: 'Check 1: Blind ear check — Spot the step',
+        audio: [
+          { label: '♪ Listen to this step', play: { kind: 'interval', midis: [60, 61], melodic: true } }
+        ],
         quiz: {
-          prompt: 'Which interval spans exactly <strong>1 half step</strong> and creates tight, restless tension?',
+          prompt: 'Listen carefully — which step interval did you just hear?',
           options: ['Major 2nd (M2)', 'Minor 2nd (m2)', 'Octave', 'Whole step'],
           answer: 1,
-          explain: 'The minor 2nd (m2) is 1 half step wide — the closest, most tense step between two pitches.'
+          explain: 'That tight, tense 1-half-step pull is the minor 2nd (m2) — the closest step between two pitches.'
         }
       },
       {
@@ -554,7 +557,7 @@ export const LESSONS_L1 = {
         body: '<strong>Try singing this:</strong> Drone a steady low root note (or play it on one finger). First slide up 3 half steps (m3) and notice the melancholy ache. Then slide up just <em>one more half step</em> to the Major 3rd (M3) — feel your chest literally brighten?<br><br>Many classic alt-rock vocals float right on the 3rd over a neutral power chord, letting the singer bend the mood on a dime.',
         piano: { startMidi: 60, octaves: 1, highlights: [60, 63, 64, 67], rootMidi: 60 },
         audio: [
-          { label: '♪ Power chord (1–5) then flip m3 → M3', play: { kind: 'scale', midis: [60, 67, 63, 64] } }
+          { label: '♪ C5 shell flipping m3 → M3', play: { kind: 'progression', chords: [[60, 63, 67], [60, 64, 67]] } }
         ],
         tip: '<strong>Ear cues:</strong> m3 = heavy opening riff of <em>Smoke on the Water</em> · M3 = first two notes of <em>When the Saints Go Marching In</em>.'
       },
@@ -564,7 +567,7 @@ export const LESSONS_L1 = {
           { label: '♪ Listen to this interval', play: { kind: 'interval', midis: [60, 63], melodic: false } }
         ],
         quiz: {
-          prompt: 'Listen carefully — which 3rd did you just hear?',
+          prompt: 'Listen carefully — which interval did you just hear?',
           options: ['Major 2nd (M2)', 'Minor 3rd (m3)', 'Major 3rd (M3)', 'Perfect 5th (P5)'],
           answer: 1,
           explain: 'That dark, moody interval is the minor 3rd (3 half steps) — it gives melodies and harmonies their melancholic shade.'

@@ -95,11 +95,11 @@ export const ROADMAP_CHAPTERS = [
     id: 'p1-pulse', level: 'L1', title: 'Phase 1 · Pulse, Space & The 12 Notes',
     items: [
       { id: 'rm-pulse', title: 'Pulse & The 4-Count Grid', form: '1 – 2 – 3 – 4 (backbeat on 2 & 4)', desc: 'Feel the steady pulse, strong downbeat, and rock/indie backbeat before touching pitch.', play: { kind: 'rhythm', pattern: [3, 1, 2, 1, 3, 1, 2, 1], bpm: 100 } },
-      { id: 'rm-subdivisions', title: 'Subdivisions & Silence', form: 'Quarters (1) · Eighths (½) · Sixteenths (¼) · Rests', desc: 'Split beats into crisp grooves and use silence as tension.', play: { kind: 'rhythm', pattern: [3, 0, 1, 1, 2, 0, 1, 1], bpm: 102, subdivision: 2 } },
+      { id: 'rm-subdivisions', title: 'Subdivisions & Silence', form: 'Quarters (1) · Eighths (½) · Rests', desc: 'Split beats into crisp grooves and use silence as tension.', play: { kind: 'rhythm', pattern: [3, 0, 1, 1, 2, 0, 1, 1], bpm: 102, subdivision: 2 } },
       { id: 'rm-notes', title: 'The 12-Note Map', form: '2-black & 3-black landmarks · A–G', desc: 'Navigate the entire keyboard instantly using black-key groups (C before 2, F before 3).', play: { kind: 'scale', midis: [60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72] } },
       { id: 'rm-half-whole', title: 'Half Steps, Whole Steps & Sharps/Flats', form: 'H = 1 semitone · W = 2 semitones', desc: 'Learn the two physical step sizes, name black keys, and spot natural half-steps E–F & B–C.', play: { kind: 'interval', midis: [60, 61] } },
       { id: 'rm-octaves', title: 'Octaves & Register', form: 'Same letter, 12 semitones apart', desc: 'Place bass weight, vocal body, and high shimmer cleanly across registers.', play: { kind: 'interval', midis: [60, 72] } },
-      { id: 'rm-dynamics', title: 'Dynamics & Texture', form: 'p / mf / f · swells · staccato / sustained', desc: 'Shape quiet-verse / explosive-chorus contrast with volume, decay, and space.', play: { kind: 'scale', midis: [60, 62, 64, 67, 69], crescendo: true } }
+      { id: 'rm-dynamics', title: 'Dynamics & Texture', form: 'Quiet vs. loud · swells · thin vs. thick', desc: 'Shape quiet-verse / explosive-chorus contrast with volume, decay, and space.', play: { kind: 'scale', midis: [60, 62, 64, 67, 69], crescendo: true } }
     ]
   },
   {
