@@ -34,6 +34,24 @@ function migrateState(parsed) {
     earStats: { ...defaultEarStats(), ...(parsed.earStats || {}), byMode: { ...(parsed.earStats?.byMode || {}) } }
   };
 
+  // 4-ID legacy progress migration shim (v1.2 bundled IDs -> v2.0 single-topic IDs)
+  const LEGACY_MAP = {
+    'rm-groove-feels': ['rm-triple-compound', 'rm-half-time'],
+    'rm-maj7-min7':    ['rm-maj7', 'rm-min7'],
+    'rm-dim-pass':     ['rm-dim-chords', 'rm-passing-dim'],
+    'rm-dorian-mixo':  ['rm-dorian', 'rm-mixolydian']
+  };
+  merged.roadmapDone = { ...(merged.roadmapDone || {}) };
+  for (const [oldId, newIds] of Object.entries(LEGACY_MAP)) {
+    if (merged.roadmapDone[oldId]) {
+      const ts = merged.roadmapDone[oldId];
+      for (const nid of newIds) {
+        if (!merged.roadmapDone[nid]) merged.roadmapDone[nid] = ts;
+      }
+      delete merged.roadmapDone[oldId];
+    }
+  }
+
   // Merge any newly added starter cards without reviving explicitly deleted ones
   const deleted = new Set(merged.deletedStarterIds || []);
   const byId = new Map((merged.cards || []).map(c => [c.id, c]));

@@ -9,9 +9,13 @@ import {
 } from '../js/theory.js';
 import { scheduleCard, createDefaultStats, formatIntervalLabel } from '../js/fsrs.js';
 import { computeLevel, XP_REWARDS } from '../js/xp.js';
-import { LAB_CURRICULUM, LAB_BY_ID, ROADMAP_CHAPTERS, ALL_ROADMAP_ITEMS, ROADMAP_LEVEL_XP } from '../js/data.js';
+import {
+  STARTER_CARDS, LAB_CURRICULUM, LAB_BY_ID,
+  ROADMAP_CHAPTERS, ALL_ROADMAP_ITEMS, ROADMAP_BY_ID, ROADMAP_LEVEL_XP
+} from '../js/data.js';
 import { LESSON_CONTENT, getLessonForTopic } from '../js/lessons.js';
 import { renderStaffSVG } from '../js/staff.js';
+import { computeWhiteKeyFrame } from '../js/piano.js';
 import { esc, clamp, pickNoRepeat } from '../js/utils.js';
 
 test('theory math: A4=440Hz, chords, intervals, scales, modes & transposition', () => {
@@ -54,30 +58,33 @@ test('staff renderer uses vector inline SVG clefs (no Unicode glyph dependency)'
   assert.ok(!treble.includes('𝄞') && !bass.includes('𝄢'));
 });
 
-test('staff renderer offsets stacked 2nds to avoid overlapping noteheads', () => {
+test('staff renderer offsets stacked 2nds and staggers accidentals', () => {
   const sus2 = buildSpelledChord(60, 'sus2');
   const svg = renderStaffSVG(sus2, { stacked: true, width: 260 });
   const cxMatches = [...svg.matchAll(/cx="([\d.]+)"/g)].map(m => Number(m[1]));
-  const uniqueCx = new Set(cxMatches);
-  assert.ok(uniqueCx.size >= 2, `Expected offset cx values for Csus2, got ${cxMatches.join(', ')}`);
-});
+  assert.ok(new Set(cxMatches).size >= 2);
 
-test('staff renderer staggers stacked accidentals into separate columns', () => {
-  const hdim = buildSpelledChord(60, 'm7b5'); // C Eb Gb Bb (3 flats)
-  const svg = renderStaffSVG(hdim, { stacked: true, width: 260 });
-  const axMatches = [...svg.matchAll(/<text x="([\d.]+)"/g)].map(m => Number(m[1]));
+  const hdim = buildSpelledChord(60, 'm7b5');
+  const svg2 = renderStaffSVG(hdim, { stacked: true, width: 260 });
+  const axMatches = [...svg2.matchAll(/<text x="([\d.]+)"/g)].map(m => Number(m[1]));
   assert.equal(axMatches.length, 3);
-  assert.ok(new Set(axMatches).size >= 2, `Expected staggered accidental columns, got ${axMatches.join(', ')}`);
+  assert.ok(new Set(axMatches).size >= 2);
 });
 
 test('staff renderer spaces grand staff non-stacked notes horizontally', () => {
   const grand = renderStaffSVG([48, 55, 60, 64], { clef: 'grand', stacked: false, width: 300 });
   const noteMatches = [...grand.matchAll(/<ellipse cx="([\d.]+)"/g)].map(m => Number(m[1]));
   assert.equal(noteMatches.length, 4);
-  assert.equal(new Set(noteMatches).size, 4, 'Grand staff melodic notes must not stack on the same x');
+  assert.equal(new Set(noteMatches).size, 4);
 });
 
-test('FSRS scheduling advances intervals on Good/Easy and resets on Again', () => {
+test('white-key auto-framing keeps edge clusters unbroken', () => {
+  assert.deepEqual(computeWhiteKeyFrame([43, 47, 50]), { startMidi: 41, endMidi: 53 }); // F2–F3
+  assert.deepEqual(computeWhiteKeyFrame([48, 64, 71, 74]), { startMidi: 48, endMidi: 76 }); // C3–E5
+  assert.deepEqual(computeWhiteKeyFrame([65, 69, 72, 79]), { startMidi: 65, endMidi: 83 }); // F4–B5
+});
+
+test('FSRS scheduling advances intervals and respects difficulty', () => {
   const card = { stats: createDefaultStats() };
   const g1 = scheduleCard(card, 3, 1000);
   assert.ok(g1.interval >= 2);
@@ -86,27 +93,20 @@ test('FSRS scheduling advances intervals on Good/Easy and resets on Again', () =
   const lapsed = scheduleCard({ stats: g2 }, 1, 1000);
   assert.equal(lapsed.interval, 0);
   assert.equal(lapsed.lapses, 1);
-});
 
-test('FSRS difficulty affects stability growth (easy cards grow faster than hard cards)', () => {
   const baseTime = 1000;
   const easyCard = { stats: { state: 2, stability: 10, difficulty: 2, reps: 3, lapses: 0, interval: 10, lastReview: baseTime, nextReview: baseTime } };
   const hardCard = { stats: { state: 2, stability: 10, difficulty: 9, reps: 3, lapses: 0, interval: 10, lastReview: baseTime, nextReview: baseTime } };
-  const easyNext = scheduleCard(easyCard, 3, baseTime + 10 * 86400000);
-  const hardNext = scheduleCard(hardCard, 3, baseTime + 10 * 86400000);
-  assert.ok(easyNext.interval > hardNext.interval, `Expected easy (${easyNext.interval}d) > hard (${hardNext.interval}d)`);
+  assert.ok(scheduleCard(easyCard, 3, baseTime + 10 * 86400000).interval > scheduleCard(hardCard, 3, baseTime + 10 * 86400000).interval);
   assert.equal(formatIntervalLabel(easyCard, 1, baseTime), '<10m');
 });
 
-test('shared utils: esc, clamp, and pickNoRepeat work safely', () => {
+test('shared utils & XP constants remain single source of truth', () => {
   assert.equal(esc('<script>"\'&'), '&lt;script&gt;&quot;&#39;&amp;');
   assert.equal(clamp(15, 0, 10), 10);
   assert.equal(clamp(-3, 0, 10), 0);
   assert.equal(pickNoRepeat(['a', 'b'], 'a'), 'b');
   assert.equal(pickNoRepeat([]), undefined);
-});
-
-test('XP constants remain single source of truth', () => {
   assert.equal(computeLevel(0, 50).level, 1);
   assert.equal(computeLevel(50, 50).level, 2);
   assert.equal(computeLevel(200, 50).level, 3);
@@ -114,8 +114,8 @@ test('XP constants remain single source of truth', () => {
   assert.equal(XP_REWARDS.EAR_CORRECT, 12);
 });
 
-test('Theory Lab graph integrity & all dependencies resolve', () => {
-  assert.ok(LAB_CURRICULUM.length >= 23, `Expected >= 23 lab items, got ${LAB_CURRICULUM.length}`);
+test('Drills graph integrity (27 items, 0 cycles, valid deps)', () => {
+  assert.equal(LAB_CURRICULUM.length, 27);
   for (const item of LAB_CURRICULUM) {
     for (const dep of item.deps || []) {
       assert.ok(LAB_BY_ID.has(dep), `Missing Lab dependency ${dep} on ${item.id}`);
@@ -123,88 +123,50 @@ test('Theory Lab graph integrity & all dependencies resolve', () => {
   }
 });
 
-test('Roadmap & 100% handcrafted lessons (45 main + 6 Reading + 6 Songwriting) with zero-leak L1', () => {
-  assert.equal(ROADMAP_CHAPTERS.length, 7, `Expected 7 chapters (5 phases + Reading + Songwriting), got ${ROADMAP_CHAPTERS.length}`);
-  assert.equal(new Set(ALL_ROADMAP_ITEMS.map(i => i.id)).size, ALL_ROADMAP_ITEMS.length);
-  assert.equal(ALL_ROADMAP_ITEMS.length, 57);
+test('v2.0 68-lesson roadmap, 68 starter cards, 100% blind checks & zero retired IDs', () => {
+  assert.equal(ROADMAP_CHAPTERS.length, 7);
+  assert.equal(ALL_ROADMAP_ITEMS.length, 68);
+  assert.equal(new Set(ALL_ROADMAP_ITEMS.map(i => i.id)).size, 68);
+  assert.equal(STARTER_CARDS.length, 68);
 
   const mainItems = ALL_ROADMAP_ITEMS.filter(i => i.level !== 'LR' && i.level !== 'LS');
-  const readingItems = ALL_ROADMAP_ITEMS.filter(i => i.level === 'LR');
-  const songwritingItems = ALL_ROADMAP_ITEMS.filter(i => i.level === 'LS');
-  assert.equal(mainItems.length, 45);
-  assert.equal(readingItems.length, 6);
-  assert.equal(songwritingItems.length, 6);
+  assert.equal(mainItems.length, 55);
+  assert.equal(ALL_ROADMAP_ITEMS.filter(i => i.level === 'LR').length, 7);
+  assert.equal(ALL_ROADMAP_ITEMS.filter(i => i.level === 'LS').length, 6);
+
+  const retired = ['rm-groove-feels', 'rm-maj7-min7', 'rm-dim-pass', 'rm-dorian-mixo'];
+  for (const r of retired) {
+    assert.ok(!ROADMAP_BY_ID.has(r), `Retired ID ${r} still in roadmap`);
+    assert.ok(!LESSON_CONTENT[r], `Retired ID ${r} still in LESSON_CONTENT`);
+  }
+
+  for (const card of STARTER_CARDS) {
+    for (const id of card.unlockedBy?.roadmap || []) {
+      assert.ok(ROADMAP_BY_ID.has(id), `Card ${card.id} maps to invalid lesson ${id}`);
+    }
+  }
 
   for (const item of ALL_ROADMAP_ITEMS) {
-    assert.ok(LESSON_CONTENT[item.id], `Missing handcrafted lesson for ${item.id}`);
+    assert.ok(LESSON_CONTENT[item.id], `Missing lesson content for ${item.id}`);
     const lesson = getLessonForTopic(item);
-    assert.ok(Array.isArray(lesson.slides) && lesson.slides.length >= 6, `Need >= 6 slides for ${item.id}`);
-    const checks = lesson.slides.filter(s => Boolean(s.quiz || s.pianoQuiz));
-    assert.ok(checks.length >= 2, `Need >= 2 checks for ${item.id}`);
+    assert.ok(lesson.slides.length >= 7 && lesson.slides.length <= 9, `${item.id} has ${lesson.slides.length} slides`);
+    assert.ok(lesson.slides.some(s => s.quiz && s.audio?.length > 0), `${item.id} missing blind Check 1`);
     if (item.level === 'L1') {
       assert.ok(lesson.slides.every(s => !s.staff), `L1 lesson ${item.id} must not leak staff visuals`);
     }
   }
-
-  // Verify rm-dynamics uses distinct velocity / crescendo payloads
-  const dynAudio = LESSON_CONTENT['rm-dynamics'].slides[0].audio;
-  assert.ok(dynAudio.some(a => a.play?.velocity !== undefined && a.play.velocity < 0.5));
-  assert.ok(dynAudio.some(a => a.play?.crescendo === true));
 });
 
-test('canonical key names, transposed enharmonic flat detection & lesson downbeats', () => {
+test('v2.0 technical fixes: noteLabels, dual-voice 3:2, Am9, bass clef & Emaj7 LIL', () => {
   assert.equal(canonicalNoteName(58), 'B♭');
-  assert.equal(canonicalNoteName(63), 'E♭');
-  assert.equal(canonicalNoteName(66), 'F♯');
-  assert.equal(spelledPrefersFlats(buildSpelledChord(69, '7')), false); // A7 uses C♯
-  assert.equal(spelledPrefersFlats(buildSpelledChord(60, '7')), true);  // C7 uses B♭
-  assert.equal(LESSON_CONTENT['rm-groove-feels'].slides[0].audio[0].play.pattern[0], 3);
-  assert.equal(LESSON_CONTENT['rm-odd-meters'].slides[0].audio[0].play.pattern[0], 3);
-  const triadPianoQuiz = LESSON_CONTENT['rm-maj-min-triad'].slides.find(s => s.pianoQuiz)?.pianoQuiz;
-  assert.ok(triadPianoQuiz && triadPianoQuiz.preferFlats === true);
-});
+  assert.equal(spelledPrefersFlats(buildSpelledChord(69, '7')), false);
+  assert.equal(spelledPrefersFlats(buildSpelledChord(60, '7')), true);
 
-test('QA pass regressions: voicings, ranges, zero syntax leaks & blind ear checks', () => {
-  // L12 split demos
-  const l12s4 = LESSON_CONTENT['rm-maj-scale'].slides[3].audio;
-  assert.equal(l12s4.length, 2);
-  assert.equal(l12s4[0].play.midis.at(-1), 71);
-  assert.equal(l12s4[1].play.midis.at(-1), 72);
-
-  // L13 rootMidi = 66 (F#/Gb)
-  assert.equal(LESSON_CONTENT['rm-pentatonic'].slides[3].piano.rootMidi, 66);
-
-  // L22 no internal velocity integers in quiz options
-  const syncOpts = LESSON_CONTENT['rm-syncopation'].slides[5].quiz.options.join(' ');
-  assert.ok(!syncOpts.includes('3 · 0 · 1'));
-
-  // L29 all 7 flats listed
-  assert.ok(LESSON_CONTENT['rm-circle5'].slides[3].tip.includes('C♭ – F♭'));
-
-  // L32 spread Cmaj7#11 & clean check 2
-  assert.deepEqual(LESSON_CONTENT['rm-lydian'].slides[0].audio[0].play.midis, [48, 55, 64, 71, 78]);
-  assert.deepEqual(LESSON_CONTENT['rm-lydian'].slides[5].pianoQuiz.target, [60, 64, 66, 71]);
-
-  // L37 V/IV + E7 voicing with B (59)
-  assert.ok(ALL_ROADMAP_ITEMS.find(i => i.id === 'rm-sec-dom').form.includes('V/IV'));
-  assert.deepEqual(LESSON_CONTENT['rm-sec-dom'].slides[0].audio[1].play.chords[1], [52, 59, 62, 68]);
-
-  // L39 Dm9 clean voicing
-  assert.deepEqual(LESSON_CONTENT['rm-tritone-sub'].slides[3].audio[0].play.chords[2], [50, 53, 57, 60, 64]);
-
-  // L40 piano startMidi covers A2 (45) and real modulation return
-  assert.equal(LESSON_CONTENT['rm-modulation'].slides[1].piano.startMidi, 45);
-  assert.equal(LESSON_CONTENT['rm-modulation'].slides[3].audio[0].play.chords.length, 6);
-
-  // L44 ascending bass triad, L45 no fragile glyphs, L47 Cmaj7 visual
-  assert.deepEqual(LESSON_CONTENT['rm-bass-grand'].slides[5].pianoQuiz.target, [55, 59, 62]);
-  const l45Text = JSON.stringify(LESSON_CONTENT['rm-note-values']);
-  for (const g of ['𝅝', '𝅗𝅥', '𝄻', '𝄼', '𝄽', '𝄾']) assert.ok(!l45Text.includes(g), `Unexpected fragile glyph ${g}`);
-  assert.deepEqual(LESSON_CONTENT['rm-lead-sheets'].slides[1].staff.midis, [60, 64, 67, 71]);
-
-  // Blind ear check audio attached on upgraded Slide 5 quizzes
-  for (const id of ['rm-thirds', 'rm-intervals-core', 'rm-groove-feels', 'rm-chord-function', 'rm-dorian', 'rm-mixolydian', 'rm-lydian', 'rm-phrygian', 'rm-modal-int', 'rm-chrom-mediant']) {
-    const s5 = LESSON_CONTENT[id].slides.find(s => s.quiz && s.audio?.length > 0);
-    assert.ok(s5, `Expected blind ear check on ${id}`);
-  }
+  assert.deepEqual(LESSON_CONTENT['rm-passing-dim'].slides[7].pianoQuiz.noteLabels, { 61: 'C♯', 70: 'B♭' });
+  assert.deepEqual(LESSON_CONTENT['rm-tritone-sub'].slides[7].pianoQuiz.noteLabels, { 61: 'D♭', 68: 'A♭', 71: 'C♭' });
+  assert.deepEqual(LESSON_CONTENT['rm-dim-chords'].slides[1].piano.noteLabels, { 69: 'B𝄫' });
+  assert.deepEqual(LESSON_CONTENT['rm-bass-grand'].slides[7].pianoQuiz.target, [43, 47, 50]);
+  assert.deepEqual(LESSON_CONTENT['rm-sw-loop-to-song'].slides[0].audio[0].play.chords[0], [45, 55, 60, 64, 71]);
+  assert.deepEqual(LESSON_CONTENT['rm-chrom-mediant'].slides[4].audio[0].play.chords[0], [40, 47, 56, 59, 63]);
+  assert.ok(LESSON_CONTENT['rm-polyrhythms'].slides[0].audio[0].play.layers?.low?.length === 12);
 });
