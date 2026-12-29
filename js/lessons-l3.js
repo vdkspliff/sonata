@@ -162,17 +162,20 @@ export const LESSONS_L3 = {
         tip: '<strong>Mixing & writing trick:</strong> Want to lift a moody minor verse into a glowing chorus <em>without changing keys</em>? Flip your verse’s minor <strong>iv</strong> chord into a major <strong>IV</strong> chord — instant Dorian daylight!'
       },
       {
-        title: 'Check 1: Spot the Dorian Signature Chord',
+        title: 'Check 1: Blind ear check — Dorian or Aeolian?',
+        audio: [
+          { label: '♪ Listen to this two-chord loop', play: { kind: 'progression', chords: [[50, 57, 60, 65], [55, 59, 62, 65], [50, 57, 60, 65], [55, 59, 62, 65]] } }
+        ],
         quiz: {
-          prompt: 'Which two-chord vamp immediately locks a groove into <strong>Dorian</strong> mode?',
+          prompt: 'Listen carefully — which mode drives this minor-rooted groove?',
           options: [
-            'i7 → iv7 (e.g., Dm7 → Gm7)',
-            'i7 → IV7 (e.g., Dm7 → G7)',
-            'i → ♭II (e.g., Dm → E♭)',
-            'I → V7 (e.g., D → A7)'
+            'Aeolian / Natural Minor (i7 → iv7)',
+            'Dorian (i7 → IV7, bright ♮6)',
+            'Phrygian (i → ♭II)',
+            'Major (I → V7)'
           ],
           answer: 1,
-          explain: 'The major IV (or dominant IV7) chord carries the raised natural 6th (♮6) — the unmistakable bright soul of Dorian over a minor tonic.'
+          explain: 'The bright major IV7 chord (G7 over Dm7) carries the raised natural 6th (B♮) — the unmistakable sunlit groove of Dorian.'
         }
       },
       {
@@ -195,7 +198,7 @@ export const LESSONS_L3 = {
         audio: [
           {
             label: '♪ Cmaj7♯11 (floating, sunlit shimmer)',
-            play: { kind: 'chord', midis: [48, 59, 64, 66, 67] }
+            play: { kind: 'chord', midis: [48, 55, 64, 71, 78] }
           },
           {
             label: '♪ Classic Lydian lift: C → D/C → C',
@@ -239,31 +242,34 @@ export const LESSONS_L3 = {
         audio: [
           {
             label: '♪ Lush F Lydian wall: Fmaj7♯11 → G/F',
-            play: { kind: 'progression', chords: [[41, 52, 57, 59, 60], [41, 55, 59, 62], [41, 52, 57, 59, 60]] }
+            play: { kind: 'progression', chords: [[41, 52, 57, 60, 71], [41, 55, 59, 62], [41, 52, 57, 60, 71]] }
           }
         ],
         tip: '<strong>Common trap:</strong> Don’t accidentally lean on a <strong>G → C</strong> or <strong>F → C</strong> cadence too hard — it yanks your listener back to plain C major. Stay glued to <strong>I and II</strong> (with the bass anchored on 1) to stay floating.'
       },
       {
-        title: 'Check 1: Identify the Lydian Progression',
+        title: 'Check 1: Blind ear check — Major or Lydian?',
+        audio: [
+          { label: '♪ Listen to this two-chord shift', play: { kind: 'progression', chords: [[48, 60, 64, 67], [48, 62, 66, 69], [48, 60, 64, 67]] } }
+        ],
         quiz: {
-          prompt: 'Which chord move instantly signals <strong>Lydian</strong> while keeping your bass anchored on C?',
+          prompt: 'Listen carefully — which flavor did you just hear over the held C bass?',
           options: [
-            'C → Dm/C (I → ii)',
-            'C → D/C (I → II, introducing F♯)',
-            'C → D♭/C (I → ♭II)',
-            'C → Fm/C (I → iv)'
+            'Plain Major (I → ii/I)',
+            'Lydian (I → II/I, floating ♯4)',
+            'Phrygian (i → ♭II)',
+            'Borrowed minor (I → iv)'
           ],
           answer: 1,
-          explain: 'D major over a C bass brings in F♯ — the raised ♯4 that turns grounded major into hovering Lydian.'
+          explain: 'D major floating over a C bass introduces F♯ — the radiant ♯4 that turns grounded major into hovering Lydian.'
         }
       },
       {
         title: 'Check 2: Voice Cmaj7♯11 on the Keyboard',
         pianoQuiz: {
-          prompt: 'Build the glowing upper sparkle of <strong>Cmaj7♯11</strong> by tapping its 4 color tones: <strong>E – F♯ – G – B</strong>.',
-          target: [64, 66, 67, 71],
-          explain: 'Playing E–F♯–G–B over a low C bass produces a crystalline Cmaj7♯11 without any low-end clutter.'
+          prompt: 'Build the glowing upper sparkle of <strong>Cmaj7♯11</strong> (leaving out the 5th so ♯11 breathes cleanly): <strong>C – E – F♯ – B</strong>.',
+          target: [60, 64, 66, 71],
+          explain: 'Skipping G lets F♯ ring cleanly between E and B, producing a crystalline Cmaj7♯11 with zero muddy half-step rub.'
         }
       }
     ]
@@ -332,17 +338,20 @@ export const LESSONS_L3 = {
         tip: '<strong>Mixing note:</strong> Low <strong>♭2</strong> intervals (like E2 and F2 played simultaneously) beat violently in distortion. Alternate them in rhythm rather than strumming both notes together at the same time — unless you want pure industrial chaos.'
       },
       {
-        title: 'Check 1: Name the Defining Phrygian Note',
+        title: 'Check 1: Blind ear check — Aeolian or Phrygian?',
+        audio: [
+          { label: '♪ Listen to this dark riff', play: { kind: 'progression', chords: [[40, 52, 55, 59], [41, 53, 57, 60], [40, 52, 55, 59]] } }
+        ],
         quiz: {
-          prompt: 'Which single note separates <strong>Phrygian</strong> from Natural Minor (Aeolian) and powers the brutal <strong>i ↔ ♭II</strong> crush?',
+          prompt: 'Listen carefully — which dark mode creates this crushing half-step pull?',
           options: [
-            'Raised ♯4',
-            'Lowered ♭2 (minor 2nd above the tonic)',
-            'Raised natural 6 (♮6)',
-            'Raised leading tone (♮7)'
+            'Dorian (raised ♮6)',
+            'Phrygian (lowered ♭2 half-step crush)',
+            'Aeolian / Natural Minor (i → ♭VII)',
+            'Lydian (raised ♯4)'
           ],
           answer: 1,
-          explain: 'The ♭2 sits just a single half-step above the root (F above E), creating Phrygian’s unmistakable claustrophobic pull.'
+          explain: 'That cold, heavy drop down one half-step (F → E, ♭II → i) is the unmistakable signature of Phrygian.'
         }
       },
       {
@@ -502,17 +511,20 @@ export const LESSONS_L3 = {
         tip: '<strong>Vocal / melody pitfall:</strong> When your track drops onto a borrowed <strong>iv (Fm)</strong> in C major, bend or move your vocal note from <strong>A♮ down to A♭</strong>! Leaving an A♮ hanging against A♭ creates an unintended harsh clash.'
       },
       {
-        title: 'Check 1: Identify the Heroic Borrowed Lift',
+        title: 'Check 1: Blind ear check — Diatonic or borrowed?',
+        audio: [
+          { label: '♪ Listen to this 4-chord progression', play: { kind: 'progression', chords: [[48, 60, 64, 67], [44, 56, 60, 63], [46, 58, 62, 65], [48, 60, 64, 67]], preferFlats: true } }
+        ],
         quiz: {
-          prompt: 'In the key of C major, which progression borrows from parallel C minor to create the dramatic “heroic lift” back into C?',
+          prompt: 'Listen carefully — which progression did you just hear?',
           options: [
-            'Dm → G7 → C',
-            'A♭ → B♭ → C (♭VI → ♭VII → I)',
-            'Em → Am → C',
-            'F → G → C'
+            'ii → V → I (Dm → G7 → C)',
+            'Borrowed lift: ♭VI → ♭VII → I (A♭ → B♭ → C)',
+            'Diatonic circle: Em → Am → C',
+            'Plain F → G → C'
           ],
           answer: 1,
-          explain: 'A♭ (♭VI) and B♭ (♭VII) both come straight from parallel C minor, stacking upward by whole steps right into a massive C major arrival.'
+          explain: 'Those dramatic whole-step climbs back into C major are A♭ (♭VI) and B♭ (♭VII), borrowed directly from parallel C minor.'
         }
       },
       {
@@ -594,17 +606,20 @@ export const LESSONS_L3 = {
         tip: '<strong>Vocal pitfall:</strong> Because the scale shifts under your feet, don’t keep noodling on old key notes without checking! Lock onto the <strong>shared common tone</strong> first, then step cleanly into the new chord’s 3rd.'
       },
       {
-        title: 'Check 1: Find the Secret Common Tone',
+        title: 'Check 1: Blind ear check — Diatonic 3rd or Chromatic Mediant?',
+        audio: [
+          { label: '♪ Listen to this two-chord shift', play: { kind: 'progression', chords: [[48, 60, 64, 67], [51, 58, 63, 67], [48, 60, 64, 67]], preferFlats: true } }
+        ],
         quiz: {
-          prompt: 'Which single note acts as the glowing <strong>shared anchor (common tone)</strong> linking the chromatic mediant pair <strong>C major → E♭ major</strong>?',
+          prompt: 'Listen carefully — what kind of chord shift did you just hear?',
           options: [
-            'C',
-            'E',
-            'G',
-            'F'
+            'Diatonic 3rd (C → Em, shares 2 notes)',
+            'Chromatic mediant (C → E♭, shares only G)',
+            'Plagal cadence (F → C)',
+            'Authentic cadence (G → C)'
           ],
-          answer: 2,
-          explain: 'C major (C–E–G) and E♭ major (E♭–G–B♭) share G. Holding G steady lets the other voices glide sideways seamlessly.'
+          answer: 1,
+          explain: 'That sudden neon portal shift is a chromatic mediant: C major (C–E–G) and E♭ major (E♭–G–B♭) share only G while the other voices bend.'
         }
       },
       {
@@ -631,7 +646,7 @@ export const LESSONS_L3 = {
           },
           {
             label: '♪ V/vi lunge: C → E7 → Am → F',
-            play: { kind: 'progression', chords: [[48, 60, 64, 67], [52, 56, 62, 68], [45, 60, 64, 69], [53, 60, 65, 69]] }
+            play: { kind: 'progression', chords: [[48, 60, 64, 67], [52, 59, 62, 68], [45, 60, 64, 69], [53, 60, 65, 69]] }
           }
         ],
         tip: 'Instant formula in any key: pick any major or minor chord you want to hit harder, go up a <strong>Perfect 5th</strong> (7 semitones), and drop a <strong>major or dominant 7th chord</strong> right before it.'
@@ -845,7 +860,7 @@ export const LESSONS_L3 = {
         audio: [
           {
             label: '♪ Subbing V/ii: Cmaj7 → E♭7 → Dm9 → D♭9 → Cmaj9',
-            play: { kind: 'progression', chords: [[48, 59, 64, 67], [51, 58, 61, 67], [50, 57, 60, 64, 65], [49, 59, 63, 65], [48, 59, 62, 64, 67]], preferFlats: true }
+            play: { kind: 'progression', chords: [[48, 59, 64, 67], [51, 58, 61, 67], [50, 53, 57, 60, 64], [49, 59, 63, 65], [48, 59, 62, 64, 67]], preferFlats: true }
           }
         ],
         tip: '<strong>Mixing & bass pitfall:</strong> A tritone sub’s whole magic lives in the <strong>bass line dropping by half-steps</strong> (D → D♭ → C). Don’t bury the D♭ root behind noisy chords — give it a clear bass note!'
@@ -897,7 +912,7 @@ export const LESSONS_L3 = {
       {
         title: 'Three Key-Change Doors Explained',
         body: '1. <strong>Pivot Chord (Smoothest):</strong> Pick one chord that exists in <em>both</em> keys. Going <strong>C → G major</strong>, <strong>Am</strong> is <strong>vi</strong> in C and <strong>ii</strong> in G. Step onto Am, follow it with <strong>D7 (V in G)</strong>, and suddenly you’re living in G.<br>2. <strong>Common-Tone Shift (Dreamiest):</strong> Hold one single ringing pitch (like <strong>G</strong>) while every chord beneath it morphs from <strong>C major</strong> into <strong>E♭ major</strong> — instant movie-trailer awe.<br>3. <strong>Direct / Half-Step Lift (Highest Energy):</strong> Zero prep — jump the entire chorus straight up <strong>1 semitone</strong> (C → D♭) or <strong>2 semitones</strong> (C → D) for raw goosebumps.',
-        piano: { startMidi: 48, octaves: 2, highlights: [45, 57, 60, 64, 50, 54, 60, 69], rootMidi: 55 },
+        piano: { startMidi: 45, octaves: 2, highlights: [45, 57, 60, 64, 50, 54, 60, 69], rootMidi: 55 },
         audio: [
           {
             label: '♪ Common-tone warp (hold G): C → E♭ → A♭ → E♭',
@@ -928,8 +943,8 @@ export const LESSONS_L3 = {
         body: '• <strong>Bridge Escape Hatch:</strong> Use a pivot chord heading into a bridge so the harmony feels genuinely fresh, then drop a <strong>V7 of your original key</strong> at the end of the bridge to snap right back home.<br>• <strong>Vocal Energy Check:</strong> Moving up a half-step or whole step pushes your singer’s tone slightly brighter and more strained — huge for final-chorus emotion, just check your top note doesn’t blow out their range.<br>• <strong>Common-Tone Pad:</strong> Let a shimmering synth or guitar sustain the shared note across the exact barline of the modulation to erase any seam.',
         audio: [
           {
-            label: '♪ Bridge-and-return: C → F → Fm → C (quick shadow)',
-            play: { kind: 'progression', chords: [[48, 60, 64, 67], [53, 57, 60, 65], [53, 56, 60, 65], [48, 60, 64, 67]], preferFlats: true }
+            label: '♪ Bridge-and-return: C → Am → D7 → G → G7 → C',
+            play: { kind: 'progression', chords: [[48, 60, 64, 67], [45, 57, 60, 64], [50, 54, 60, 69], [55, 59, 62, 67], [55, 59, 62, 65], [48, 60, 64, 67]] }
           }
         ],
         tip: '<strong>Mixing pitfall:</strong> A sudden key change works best when the <strong>arrangement changes with it</strong> — pull instruments back for one bar, add a drum fill, or widen the guitars on beat 1 of the new key.'

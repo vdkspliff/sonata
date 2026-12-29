@@ -19,15 +19,18 @@ export function renderPiano(container, {
   selected = new Set(),
   showLabels = true,
   preferFlats = false,
+  includeTop = false,
   onKeyPress = null
 } = {}) {
   if (!container) return;
   const endMidi = startMidi + octaves * 12;
   const highlightSet = new Set(highlights);
+  const needTop = includeTop || highlightSet.has(endMidi) || selected.has(endMidi) || rootMidi === endMidi;
+  const loopEnd = needTop ? endMidi + 1 : endMidi;
   const whites = [];
   const blacks = [];
 
-  for (let m = startMidi; m < endMidi; m++) {
+  for (let m = startMidi; m < loopEnd; m++) {
     if (isBlackKey(m)) blacks.push(m);
     else whites.push(m);
   }

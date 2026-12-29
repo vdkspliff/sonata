@@ -561,13 +561,13 @@ export const LESSONS_L1 = {
       {
         title: 'Check 1: Hearing the dark 3rd',
         audio: [
-          { label: '♪ Hear the interval from C', play: { kind: 'interval', midis: [60, 63], melodic: false } }
+          { label: '♪ Listen to this interval', play: { kind: 'interval', midis: [60, 63], melodic: false } }
         ],
         quiz: {
-          prompt: 'Which interval is <strong>3 half steps</strong> above the root and creates a darker, moodier sound?',
+          prompt: 'Listen carefully — which 3rd did you just hear?',
           options: ['Major 2nd (M2)', 'Minor 3rd (m3)', 'Major 3rd (M3)', 'Perfect 5th (P5)'],
           answer: 1,
-          explain: 'The minor 3rd (3 half steps) gives melodies and harmonies their unmistakable melancholic shade.'
+          explain: 'That dark, moody interval is the minor 3rd (3 half steps) — it gives melodies and harmonies their melancholic shade.'
         }
       },
       {
@@ -622,12 +622,15 @@ export const LESSONS_L1 = {
         tip: '<strong>Quick semitone trick:</strong> P4 = <strong>5</strong> · Tritone = <strong>6</strong> · P5 = <strong>7</strong>. Three neighbors, three wildly different worlds.'
       },
       {
-        title: 'Check 1: Identify the haunted center',
+        title: 'Check 1: Blind ear check — Rest or danger?',
+        audio: [
+          { label: '♪ Listen to this interval', play: { kind: 'interval', midis: [60, 66], melodic: false } }
+        ],
         quiz: {
-          prompt: 'Which tense interval sits dead center in the octave at <strong>6 half steps</strong>?',
+          prompt: 'Listen carefully — which interval did you just hear?',
           options: ['Perfect 4th (P4)', 'Tritone (TT)', 'Perfect 5th (P5)', 'Major 7th (M7)'],
           answer: 1,
-          explain: 'The tritone spans exactly 6 half steps — splitting the 12-key octave cleanly in half and creating maximum instability.'
+          explain: 'That tense, unstable buzz is the tritone (6 half steps) — splitting the 12-key octave dead in half.'
         }
       },
       {
@@ -655,7 +658,7 @@ export const LESSONS_L1 = {
       },
       {
         title: 'The minor blueprint: W – H – W – W – H – W – W',
-        body: 'Every minor scale on any starting note follows the exact same step recipe:<br><strong>W – H – W – W – H – W – W</strong><br><br>On <strong>A</strong>, that gives you <strong>A – B – C – D – E – F – G – A</strong>. Notice where the dark magic lives: that early <strong>half step (B → C)</strong> creates a brooding <strong>minor 3rd</strong> (A → C) right away, and the soft <strong>F → E</strong> drop feels like sighing at the end of a line.',
+        body: 'Every minor scale on any starting note follows the exact same step recipe:<br><strong>W – H – W – W – H – W – W</strong> <em>(degrees: 1 – 2 – ♭3 – 4 – 5 – ♭6 – ♭7)</em><br><br>On <strong>A</strong>, that gives you <strong>A – B – C – D – E – F – G – A</strong>. Notice where the dark magic lives: that early <strong>half step (B → C)</strong> creates a brooding <strong>minor 3rd</strong> (A → C) right away, and the soft <strong>F → E</strong> drop feels like sighing at the end of a line.',
         piano: { startMidi: 57, octaves: 1, highlights: [57, 59, 60, 62, 64, 65, 67], rootMidi: 57 },
         audio: [
           { label: '♪ Slow climb: A–B–C–D–E–F–G–A', play: { kind: 'scale', midis: [57, 59, 60, 62, 64, 65, 67, 69] } }
@@ -736,7 +739,8 @@ export const LESSONS_L1 = {
         body: '<strong>Try this:</strong> Climb straight up C Major (C–D–E–F–G–A–B) and <em>freeze</em> right on <strong>B</strong> without finishing on C. Feel that floating, unresolved daydream? That’s why indie and dream-pop songs love hanging on the top half step right before resolving home.',
         piano: { startMidi: 60, octaves: 1, highlights: [60, 64, 67, 71], rootMidi: 60 },
         audio: [
-          { label: '♪ Climb and freeze on B (floating!) then home', play: { kind: 'scale', midis: [60, 62, 64, 65, 67, 69, 71, 72] } }
+          { label: '♪ A: Climb and freeze on B (floating!)', play: { kind: 'scale', midis: [60, 62, 64, 65, 67, 69, 71] } },
+          { label: '♪ B: Same climb resolved home to C', play: { kind: 'scale', midis: [60, 62, 64, 65, 67, 69, 71, 72] } }
         ],
         tip: 'The final note just one half step below home is called the <strong>leading tone</strong> — it literally leads your ear straight back to the root.'
       },
@@ -802,9 +806,9 @@ export const LESSONS_L1 = {
       {
         title: 'Instant jam: the 5 black keys shortcut',
         body: '<strong>Zero-effort improvisation hack:</strong> Remember the 5 black keys from Phase 1? Together they form a complete <strong>major pentatonic scale</strong> (G♭/F♯)!<br><br>Press the black keys in <em>any random order</em>, add a couple of rests, and repeat your favorite two-note shape — congrats, you just wrote a catchy synth riff in ten seconds.',
-        piano: { startMidi: 60, octaves: 1, highlights: [61, 63, 66, 68, 70], rootMidi: 61 },
+        piano: { startMidi: 60, octaves: 1, highlights: [61, 63, 66, 68, 70], rootMidi: 66 },
         audio: [
-          { label: '♪ Black-key pentatonic phrase', play: { kind: 'scale', midis: [61, 66, 68, 66, 63, 61] } }
+          { label: '♪ Black-key G♭/F♯ pentatonic phrase', play: { kind: 'scale', midis: [66, 68, 70, 68, 66, 61, 66] } }
         ],
         tip: '<strong>Vocalist trick:</strong> Sing a short 3-note pentatonic phrase, leave one full beat of silence, then answer it higher. Instant chorus melody.'
       },
@@ -870,15 +874,15 @@ export const LESSONS_L1 = {
         tip: '<strong>Quick ear test:</strong> Count “ONE-two-three, TWO-two-three.” If Beat 4 feels like a big warm second wave, you’re in <strong>6/8</strong>.'
       },
       {
-        title: 'Check 1: Spotting the 6/8 sway',
+        title: 'Check 1: Blind ear check — Name the groove feel',
         audio: [
-          { label: '♪ Listen to the swaying pattern', play: { kind: 'rhythm', pattern: [3, 1, 1, 2, 1, 1], bpm: 90, subdivision: 2 } }
+          { label: '♪ Listen to the groove pattern', play: { kind: 'rhythm', pattern: [3, 1, 1, 2, 1, 1], bpm: 90, subdivision: 2 } }
         ],
         quiz: {
-          prompt: 'Which feel groups each bar into <strong>two big waves of three pulses</strong> (“ONE-two-three, FOUR-five-six”)?',
-          options: ['4/4 straight rock', 'Half-time', '6/8 sway', 'Syncopated rest'],
+          prompt: 'Listen carefully — which groove feel did you just hear?',
+          options: ['4/4 straight rock', 'Half-time', '6/8 sway', '3/4 waltz'],
           answer: 2,
-          explain: '6/8 creates that towering, sweeping two-wave sway beloved in indie ballads, post-rock, and slow-burn alt-rock.'
+          explain: 'That sweeping two-wave feel (“ONE-two-three, FOUR-five-six”) is 6/8 — beloved in indie ballads, post-rock, and slow-burn alt-rock.'
         }
       },
       {

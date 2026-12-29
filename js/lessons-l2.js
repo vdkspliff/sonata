@@ -47,7 +47,7 @@ export const LESSONS_L2 = {
       },
       {
         title: 'Modern writing: Borrow the dark switch',
-        body: 'In indie, shoegaze, and alt-rock, one of the most devastating harmonic tricks is the <strong>minor iv</strong> — playing a bright major chord, then immediately turning it minor right before going home (like <strong>C → F → Fm → C</strong>). Heavy guitar bands also lean on the root and 5th alone (a <em>power chord</em>) so distortion stays crushing and neutral, letting the <em>vocal melody</em> reveal whether the moment is major or minor.<br><br><strong>Practice drill:</strong> Play any major triad in your right hand, then lower the middle finger by one key. Sing all three notes top-to-bottom on “ah” to internalize the color of 3 vs. ♭3.',
+        body: 'In indie, shoegaze, and alt-rock, one of the most devastating harmonic tricks is turning a bright major chord minor right before going home (like <strong>C → F → Fm → C</strong>). Heavy guitar bands also lean on the root and 5th alone (a <em>power chord</em>) so distortion stays crushing and neutral, letting the <em>vocal melody</em> reveal whether the moment is major or minor.<br><br><strong>Practice drill:</strong> Play any major triad in your right hand, then lower the middle finger by one key. Sing all three notes top-to-bottom on “ah” to internalize the color of 3 vs. ♭3.',
         audio: [
           { label: '♪ C → F → Fm → C (bittersweet pull)', play: { kind: 'progression', chords: [[60, 64, 67], [65, 69, 72], [65, 68, 72], [60, 64, 67]] } }
         ],
@@ -224,7 +224,7 @@ export const LESSONS_L2 = {
       },
       {
         title: 'A/B Ear Contrast: Natural v vs. Raised V',
-        body: 'In natural minor, the 5 chord is <strong>minor (v)</strong> — moody, cool, and hazy (think post-punk or ambient rock). Borrow the raised leading tone from harmonic minor to turn it <strong>major (V)</strong>, and suddenly it grabs your collar with sharp, dramatic urgency.',
+        body: 'In natural minor, the 5 chord is <strong>minor (v)</strong> — moody, cool, and hazy (think post-punk or ambient rock). Raise its middle note one half-step (G → G♯) to turn it <strong>major (V)</strong>, and suddenly it grabs your collar with sharp, dramatic urgency.',
         audio: [
           { label: '♪ Cool & hazy: Am → Em → Am (i → v → i)', play: { kind: 'progression', chords: [[57, 60, 64], [64, 67, 71], [57, 60, 64]] } },
           { label: '♪ Sharp & dramatic: Am → E → Am (i → V → i)', play: { kind: 'progression', chords: [[57, 60, 64], [64, 68, 71], [57, 60, 64]] } },
@@ -259,7 +259,7 @@ export const LESSONS_L2 = {
           prompt: 'Tap the 3 keys of <strong>Em (the natural v chord in A minor)</strong>: E – G – B.',
           target: [64, 67, 71],
           preferFlats: true,
-          explain: 'Using only the natural notes of A minor gives E–G–B (a minor triad, v). Raising G to G♯ turns it into the sharper harmonic-minor V.'
+          explain: 'Using only the natural notes of A minor gives E–G–B (a minor triad, v). Raising G to G♯ turns it into the sharper major V chord.'
         }
       }
     ]
@@ -303,17 +303,20 @@ export const LESSONS_L2 = {
         tip: '<strong>Quick substitution:</strong> Anytime a loop feels stale, swap <strong>I</strong> for <strong>vi</strong> (both Tonic) or swap <strong>IV</strong> for <strong>ii</strong> (both Subdominant). Same function, fresher shade.'
       },
       {
-        title: 'Check 1: Name the warm “sigh” landing',
+        title: 'Check 1: Blind ear check — Which landing?',
+        audio: [
+          { label: '♪ Listen to the cadence', play: { kind: 'progression', chords: [[65, 69, 72], [60, 64, 67]] } }
+        ],
         quiz: {
-          prompt: 'Which progression is the warm, nostalgic <strong>plagal cadence</strong> that avoids the sharp pull of the leading tone?',
+          prompt: 'Listen carefully — which cadence did you just hear?',
           options: [
-            'V → I (G → C)',
-            'IV → I (F → C)',
-            'I → V (C → G)',
-            'ii → V (Dm → G)'
+            'Authentic (V → I)',
+            'Plagal (IV → I)',
+            'Half cadence (ends on V)',
+            'Minor turnaround (i → v)'
           ],
           answer: 1,
-          explain: 'IV → I is the plagal cadence — softer and more reflective than V → I, making it a staple of indie, dream-pop, and folk endings.'
+          explain: 'That warm, nostalgic sigh is the plagal cadence (IV → I, F → C) — softer and more reflective than V → I.'
         }
       },
       {
@@ -503,13 +506,13 @@ export const LESSONS_L2 = {
         quiz: {
           prompt: 'In an eighth-note count (<code>1 & 2 & 3 & 4 &</code>), which pattern clearly shows a rest on beat 4 followed by an early push on the <strong>“& of 4”</strong>?',
           options: [
-            '3 · 0 · 1 · 0 · 2 · 0 · 1 · 0',
-            '3 · 0 · 1 · 0 · 2 · 0 · 0 · 1',
-            '3 · 1 · 1 · 1 · 2 · 1 · 1 · 1',
-            '0 · 0 · 0 · 0 · 3 · 0 · 0 · 0'
+            '1 · _ · 2 · _ · 3 · _ · 4 · _',
+            '1 · _ · 2 · _ · 3 · _ · _ · &',
+            '1 · & · 2 · & · 3 · & · 4 · &',
+            '_ · _ · _ · _ · 3 · _ · _ · _'
           ],
           answer: 1,
-          explain: 'The last two slots represent “4” and “&”. A 0 on beat 4 followed by 1 on the “&” creates the unmistakable pushed anticipation.'
+          explain: 'The last two slots represent beat 4 and its “&”. Leaving beat 4 empty (_) and hitting the “&” creates the unmistakable pushed anticipation.'
         }
       }
     ]
@@ -692,17 +695,20 @@ export const LESSONS_L2 = {
         }
       },
       {
-        title: 'Check 2: Hear the deceptive dodge',
+        title: 'Check 2: Blind ear check — Resolved or deceptive?',
+        audio: [
+          { label: '♪ Listen to the ending', play: { kind: 'progression', chords: [[55, 59, 62, 65], [57, 60, 64]] } }
+        ],
         quiz: {
-          prompt: 'In the key of C major, you play <strong>G7 (V7)</strong> to build massive expectation for C — but you dodge to <strong>Am (vi)</strong> instead. What is this move called?',
+          prompt: 'Listen carefully — how did that <strong>G7 (V7)</strong> resolve?',
           options: [
-            'Plagal cadence',
-            'Deceptive cadence',
-            'Pedal bass drone',
-            'Open power chord'
+            'Resolved home (V7 → I)',
+            'Deceptive twist (V7 → vi)',
+            'Plagal sigh (IV → I)',
+            'Pedal bass drone'
           ],
           answer: 1,
-          explain: 'Resolving V7 → vi (or V7 → ♭VI) instead of home (I) is a deceptive cadence — a classic tool for emotional plot twists.'
+          explain: 'G7 dodged sideways to Am (vi) instead of landing home on C — the classic bittersweet deceptive cadence.'
         }
       }
     ]
@@ -721,7 +727,7 @@ export const LESSONS_L2 = {
       },
       {
         title: 'The formula: 1 – ♭3 – ♭5 (symmetric stacks)',
-        body: 'A diminished triad squeezes <em>both</em> the 3rd and the 5th down into back-to-back minor 3rds (3 + 3 semitones):<br>• <strong>Diminished triad (°): 1 – ♭3 – ♭5</strong> (e.g., <strong>B° = B – D – F</strong>).<br>• <strong>Diminished 7th (°7): 1 – ♭3 – ♭5 – 𝄫7</strong> (all minor 3rds: <strong>3 + 3 + 3</strong>!).<br>For <strong>C♯°7</strong>, that gives <strong>C♯ – E – G – B♭</strong> — notice every note climbs cleanly toward Dm7.',
+        body: 'A diminished triad squeezes <em>both</em> the 3rd and the 5th down into back-to-back minor 3rds (3 + 3 semitones):<br>• <strong>Diminished triad (°): 1 – ♭3 – ♭5</strong> (e.g., <strong>B° = B – D – F</strong>).<br>• <strong>Diminished 7th (°7): 1 – ♭3 – ♭5 – 𝄫7</strong> <em>(double-flat 7 — same key as the 6th)</em> (all minor 3rds: <strong>3 + 3 + 3</strong>!).<br>For <strong>C♯°7</strong>, that gives <strong>C♯ – E – G – B♭</strong> — notice every note climbs cleanly toward Dm7.',
         piano: { startMidi: 60, octaves: 1, highlights: [61, 64, 67, 70], rootMidi: 61, preferFlats: true },
         audio: [
           { label: '♪ C♯°7 stacked (C♯–E–G–B♭)', play: { kind: 'chord', midis: [61, 64, 67, 70] } }
@@ -932,7 +938,7 @@ export const LESSONS_L2 = {
         audio: [
           { label: '♪ Key of G: G → D → Em → C (I–V–vi–IV)', play: { kind: 'progression', chords: [[55, 59, 62], [62, 66, 69], [64, 67, 71], [60, 64, 67]] } }
         ],
-        tip: '<strong>Quick sharps order:</strong> Sharps always arrive in the exact order <strong>F♯ – C♯ – G♯ – D♯ – A♯ – E♯ – B♯</strong>. Flats arrive strictly backward: <strong>B♭ – E♭ – A♭ – D♭ – G♭</strong>.'
+        tip: '<strong>Quick sharps order:</strong> Sharps always arrive in the exact order <strong>F♯ – C♯ – G♯ – D♯ – A♯ – E♯ – B♯</strong>. Flats arrive strictly backward: <strong>B♭ – E♭ – A♭ – D♭ – G♭ – C♭ – F♭</strong>.'
       },
       {
         title: 'Check 1: Transpose to fit a singer',

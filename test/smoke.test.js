@@ -161,3 +161,48 @@ test('canonical key names, transposed enharmonic flat detection & lesson downbea
   const triadPianoQuiz = LESSON_CONTENT['rm-maj-min-triad'].slides.find(s => s.pianoQuiz)?.pianoQuiz;
   assert.ok(triadPianoQuiz && triadPianoQuiz.preferFlats === true);
 });
+
+test('QA pass regressions: voicings, ranges, zero syntax leaks & blind ear checks', () => {
+  // L12 split demos
+  const l12s4 = LESSON_CONTENT['rm-maj-scale'].slides[3].audio;
+  assert.equal(l12s4.length, 2);
+  assert.equal(l12s4[0].play.midis.at(-1), 71);
+  assert.equal(l12s4[1].play.midis.at(-1), 72);
+
+  // L13 rootMidi = 66 (F#/Gb)
+  assert.equal(LESSON_CONTENT['rm-pentatonic'].slides[3].piano.rootMidi, 66);
+
+  // L22 no internal velocity integers in quiz options
+  const syncOpts = LESSON_CONTENT['rm-syncopation'].slides[5].quiz.options.join(' ');
+  assert.ok(!syncOpts.includes('3 · 0 · 1'));
+
+  // L29 all 7 flats listed
+  assert.ok(LESSON_CONTENT['rm-circle5'].slides[3].tip.includes('C♭ – F♭'));
+
+  // L32 spread Cmaj7#11 & clean check 2
+  assert.deepEqual(LESSON_CONTENT['rm-lydian'].slides[0].audio[0].play.midis, [48, 55, 64, 71, 78]);
+  assert.deepEqual(LESSON_CONTENT['rm-lydian'].slides[5].pianoQuiz.target, [60, 64, 66, 71]);
+
+  // L37 V/IV + E7 voicing with B (59)
+  assert.ok(ALL_ROADMAP_ITEMS.find(i => i.id === 'rm-sec-dom').form.includes('V/IV'));
+  assert.deepEqual(LESSON_CONTENT['rm-sec-dom'].slides[0].audio[1].play.chords[1], [52, 59, 62, 68]);
+
+  // L39 Dm9 clean voicing
+  assert.deepEqual(LESSON_CONTENT['rm-tritone-sub'].slides[3].audio[0].play.chords[2], [50, 53, 57, 60, 64]);
+
+  // L40 piano startMidi covers A2 (45) and real modulation return
+  assert.equal(LESSON_CONTENT['rm-modulation'].slides[1].piano.startMidi, 45);
+  assert.equal(LESSON_CONTENT['rm-modulation'].slides[3].audio[0].play.chords.length, 6);
+
+  // L44 ascending bass triad, L45 no fragile glyphs, L47 Cmaj7 visual
+  assert.deepEqual(LESSON_CONTENT['rm-bass-grand'].slides[5].pianoQuiz.target, [55, 59, 62]);
+  const l45Text = JSON.stringify(LESSON_CONTENT['rm-note-values']);
+  for (const g of ['𝅝', '𝅗𝅥', '𝄻', '𝄼', '𝄽', '𝄾']) assert.ok(!l45Text.includes(g), `Unexpected fragile glyph ${g}`);
+  assert.deepEqual(LESSON_CONTENT['rm-lead-sheets'].slides[1].staff.midis, [60, 64, 67, 71]);
+
+  // Blind ear check audio attached on upgraded Slide 5 quizzes
+  for (const id of ['rm-thirds', 'rm-intervals-core', 'rm-groove-feels', 'rm-chord-function', 'rm-dorian-mixo', 'rm-lydian', 'rm-phrygian', 'rm-modal-int', 'rm-chrom-mediant']) {
+    const s5 = LESSON_CONTENT[id].slides[4];
+    assert.ok(s5.audio?.length > 0 && s5.quiz, `Expected blind ear check on ${id} slide 5`);
+  }
+});

@@ -248,12 +248,20 @@ function renderLessonPlayer(root) {
 
   if (slide.pianoQuiz) {
     const preferFlats = Boolean(slide.pianoQuiz.preferFlats);
+    const target = slide.pianoQuiz.target || [60];
+    const minT = Math.min(...target);
+    const maxT = Math.max(...target);
+    const qStart = slide.pianoQuiz.startMidi ?? (Math.floor(minT / 12) * 12);
+    const span = maxT - qStart;
+    const qOctaves = slide.pianoQuiz.octaves ?? (span <= 12 ? 1 : Math.ceil((span + 1) / 12));
+    const qIncludeTop = span === qOctaves * 12;
     renderPiano(root.querySelector('#lp-quiz-piano'), {
-      startMidi: 60,
-      octaves: 1,
+      startMidi: qStart,
+      octaves: qOctaves,
+      includeTop: qIncludeTop,
       interactive: true,
       selected: pianoSelected,
-      rootMidi: 60,
+      rootMidi: target.includes(qStart) ? qStart : null,
       preferFlats,
       onKeyPress: () => {
         const el = root.querySelector('#lp-selected-text');

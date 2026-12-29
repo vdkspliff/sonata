@@ -132,7 +132,7 @@ export const LESSONS_LR = {
         title: 'Check 2: Build the bottom three bass lines',
         pianoQuiz: {
           prompt: 'Tap the pitch classes for the <strong>bottom three lines</strong> of the bass clef (<strong>G, B, and D</strong>).',
-          target: [67, 71, 62],
+          target: [55, 59, 62],
           explain: 'Spot on! G2 (Line 1), B2 (Line 2), and D3 (Line 3) spell a G major triad across the bottom three bass lines.'
         }
       }
@@ -144,7 +144,7 @@ export const LESSONS_LR = {
     slides: [
       {
         title: 'The note-value tree: splitting beats in half',
-        body: 'In <strong>4/4 time</strong> (four quarter-note beats per measure), every rhythmic symbol has a clean 2-to-1 ratio to the next smaller symbol:<br>• <strong>Whole note (𝅝):</strong> Open oval, no stem = <strong>4 beats</strong>.<br>• <strong>Half note (𝅗𝅥):</strong> Open oval + stem = <strong>2 beats</strong>.<br>• <strong>Quarter note (♩):</strong> Filled oval + stem = <strong>1 beat</strong>.<br>• <strong>Eighth note (♪):</strong> Filled oval + stem + flag/beam = <strong>½ beat</strong>.<br><br>Tap your foot steadily while comparing all four speeds against the same 4-beat bar.',
+        body: 'In <strong>4/4 time</strong> (four quarter-note beats per measure), every rhythmic symbol has a clean 2-to-1 ratio to the next smaller symbol:<br>• <strong>Whole note (open oval, no stem):</strong> <strong>4 beats</strong>.<br>• <strong>Half note (open oval + stem):</strong> <strong>2 beats</strong>.<br>• <strong>Quarter note (filled oval + stem):</strong> <strong>1 beat</strong>.<br>• <strong>Eighth note (filled oval + stem + flag/beam):</strong> <strong>½ beat</strong>.<br><br>Tap your foot steadily while comparing all four speeds against the same 4-beat bar.',
         staff: { midis: [64, 64, 64, 64], stacked: false, clef: 'treble' },
         audio: [
           { label: '♪ Whole (4 beats): 1 . . .', play: { kind: 'rhythm', pattern: [3, 0, 0, 0], bpm: 96, subdivision: 1 } },
@@ -156,7 +156,7 @@ export const LESSONS_LR = {
       },
       {
         title: 'Rests: reading intentional silence',
-        body: 'Every note value has a matching <strong>rest symbol</strong> that tells you how many beats to stay silent:<br>• <strong>Whole rest (𝄻):</strong> Hangs <em>down</em> from Line 4 (full measure silent; “whole” hole in the ceiling).<br>• <strong>Half rest (𝄼):</strong> Sits <em>on top</em> of Line 3 (2 beats; looks like a “hat”).<br>• <strong>Quarter rest (𝄽):</strong> Squiggly lightning bolt (1 beat).<br>• <strong>Eighth rest (𝄾):</strong> Diagonal slash with a single flag (½ beat).<br><br>Compare the solid groove below against the airy version with rests carved out.',
+        body: 'Every note value has a matching <strong>rest symbol</strong> that tells you how many beats to stay silent:<br>• <strong>Whole rest (hanging block):</strong> Hangs <em>down</em> from Line 4 (full measure silent; “whole” hole in the ceiling).<br>• <strong>Half rest (sitting block):</strong> Sits <em>on top</em> of Line 3 (2 beats; looks like a “hat”).<br>• <strong>Quarter rest (zigzag mark):</strong> Squiggly lightning bolt (1 beat).<br>• <strong>Eighth rest (flagged slash):</strong> Diagonal slash with a single flag (½ beat).<br><br>Compare the solid groove below against the airy version with rests carved out.',
         staff: { midis: [60, 64, 67], stacked: false, clef: 'treble' },
         audio: [
           { label: '♪ No rests: steady 8ths', play: { kind: 'rhythm', pattern: [3, 1, 1, 1, 2, 1, 1, 1], bpm: 100, subdivision: 2 } },
@@ -166,7 +166,7 @@ export const LESSONS_LR = {
       },
       {
         title: 'Augmentation dots: add half the value',
-        body: 'A small dot placed <strong>directly to the right</strong> of a notehead increases its duration by <strong>50% (half of its own value)</strong>:<br>• <strong>Dotted half note (𝅗𝅥.):</strong> 2 + 1 = <strong>3 beats</strong>.<br>• <strong>Dotted quarter note (♩.):</strong> 1 + ½ = <strong>1½ beats</strong> (pair it with an eighth note to fill 2 full beats!).<br><br>Hear how the dotted quarter + eighth creates that classic sweeping, forward-leaning pulse.',
+        body: 'A small dot placed <strong>directly to the right</strong> of a notehead increases its duration by <strong>50% (half of its own value)</strong>:<br>• <strong>Dotted half note (half + dot):</strong> 2 + 1 = <strong>3 beats</strong>.<br>• <strong>Dotted quarter note (quarter + dot):</strong> 1 + ½ = <strong>1½ beats</strong> (pair it with an eighth note to fill 2 full beats!).<br><br>Hear how the dotted quarter + eighth creates that classic sweeping, forward-leaning pulse.',
         staff: { midis: [67, 67, 64, 64], stacked: false, clef: 'treble' },
         audio: [
           { label: '♪ Dotted half + quarter (3 + 1)', play: { kind: 'rhythm', pattern: [3, 0, 0, 1], bpm: 98, subdivision: 1 } },
@@ -291,8 +291,8 @@ export const LESSONS_LR = {
       {
         title: 'Decoding chord symbols fast',
         body: 'Read every chord symbol from <strong>left to right</strong> in three quick chunks: <em>Root → Quality → Color</em>.<br>• <strong><code>Cmaj7</code>:</strong> C major triad + major 7th (<strong>C–E–G–B</strong>). Bright, lush shimmer.<br>• <strong><code>Dm7</code>:</strong> D minor triad + minor 7th (<strong>D–F–A–C</strong>). Warm and velvet.<br>• <strong><code>G7</code>:</strong> G major triad + minor 7th (<strong>G–B–D–F</strong>). Strong dominant pull.<br>• <strong><code>Fadd9</code>:</strong> F major triad + the 9th/2nd on top (<strong>F–A–C–G</strong>) — <em>no 7th</em>!',
-        staff: { midis: [60, 64, 67, 71, 74], stacked: true, clef: 'treble' },
-        piano: { startMidi: 60, octaves: 2, highlights: [60, 64, 67, 71, 74], rootMidi: 60 },
+        staff: { midis: [60, 64, 67, 71], stacked: true, clef: 'treble' },
+        piano: { startMidi: 60, octaves: 1, highlights: [60, 64, 67, 71], rootMidi: 60 },
         audio: [
           { label: '♪ Cmaj7 (1–3–5–7)', play: { kind: 'chord', midis: [60, 64, 67, 71] } },
           { label: '♪ Fadd9 (1–3–5–9, no 7th)', play: { kind: 'chord', midis: [65, 69, 72, 79] } },
