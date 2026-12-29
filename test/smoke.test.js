@@ -16,7 +16,7 @@ import {
 import { LESSON_CONTENT, getLessonForTopic } from '../js/lessons.js';
 import { renderStaffSVG } from '../js/staff.js';
 import { computeWhiteKeyFrame } from '../js/piano.js';
-import { DRUM_KITS, getDrumKit, setDrumKit, resolveRhythmStepVoice, playRhythm } from '../js/audio.js';
+import { DRUM_KITS, getDrumKit, setDrumKit, resolveRhythmStepVoice, playRhythm, computeNoteRegisterProfile } from '../js/audio.js';
 import { esc, clamp, pickNoRepeat } from '../js/utils.js';
 
 test('theory math: A4=440Hz, chords, intervals, scales, modes & transposition', () => {
@@ -334,6 +334,19 @@ test('drum kit engine: DRUM_KITS, deterministic voice mapping & safe dual-layer 
   playRhythm([], { bpm: 88, subdivision: 2, layers: { low: [3, 0, 0, 2, 0, 0], high: [] } });
   playRhythm([], { bpm: 136, subdivision: 2, layers: { low: [], high: [2, 0, 2, 0, 2, 0] } });
   playRhythm([3, 2, 1, 2], { bpm: 120, subdivision: 1, groups: [4] });
+});
+
+test('audio register trim prevents low-end pumping and high-octave harmonic aliasing', () => {
+  const low = computeNoteRegisterProfile(36, 'piano');   // C2
+  const mid = computeNoteRegisterProfile(60, 'piano');   // C4
+  const high = computeNoteRegisterProfile(96, 'epiano'); // C7
+  assert.equal(mid.gainScale, 1);
+  assert.ok(low.gainScale < mid.gainScale);
+  assert.ok(low.detuneScale < mid.detuneScale);
+  assert.ok(high.gainScale < mid.gainScale);
+  assert.equal(high.h2Scale, 0);
+  assert.equal(high.h3Scale, 0);
+  assert.ok(high.hammerScale < mid.hammerScale);
 });
 
 test('pre-tag sweep: L26 rhythmTap, L34 noteLabels > preferFlats, L60 unordered set, gradingMode & accentMidis', () => {

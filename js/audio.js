@@ -26,6 +26,7 @@ let currentTimbre = 'piano';
 let currentDrumKit = 'rock';
 let ctx = null;
 let masterBus = null;
+let outputLimiter = null;
 let drumBus = null;
 let drumRoomSend = null;
 let drumNoiseBuffer = null;
@@ -40,7 +41,24 @@ let recreateRequested = false;
 const activeVoices = new Set(); // Set<{ gain: GainNode, startTime: number, stop: () => void, disconnect: () => void }>
 
 function reverbGainForTimbre(id) {
-  return id === 'pad' ? 0.44 : (id === 'epiano' ? 0.28 : (id === 'guitar' ? 0.20 : 0.22));
+  return id === 'pad' ? 0.30 : (id === 'epiano' ? 0.22 : (id === 'guitar' ? 0.14 : 0.18));
+}
+
+/**
+ * Pure register-scaling curve so low octaves never pump/mud the compressor
+ * and high octaves stay silky without harsh aliasing harmonics.
+ */
+export function computeNoteRegisterProfile(midi, timbre = 'piano') {
+  const lowAmount = clamp((52 - midi) / 24, 0, 1);   // ramps in below E3 (MIDI 52)
+  const highAmount = clamp((midi - 72) / 24, 0, 1);  // ramps in above C5 (MIDI 72)
+  const gainScale = clamp(1 - lowAmount * 0.20 - highAmount * 0.16, 0.72, 1.0);
+  const detuneScale = 1 - lowAmount * 0.45;
+  const h2Scale = timbre === 'epiano'
+    ? clamp(1 - clamp((midi - 66) / 16, 0, 1), 0, 1)
+    : clamp(1 - clamp((midi - 76) / 18, 0, 1), 0.08, 1);
+  const h3Scale = clamp(1 - clamp((midi - 70) / 16, 0, 1), 0, 1);
+  const hammerScale = clamp(1 - lowAmount * 0.25 - highAmount * 0.42, 0.35, 1.0);
+  return { gainScale, detuneScale, h2Scale, h3Scale, hammerScale };
 }
 
 export function getTimbre() {
@@ -126,6 +144,7 @@ function resetAudioContext() {
   const old = ctx;
   ctx = null;
   masterBus = null;
+  outputLimiter = null;
   drumBus = null;
   drumRoomSend = null;
   drumNoiseBuffer = null;
@@ -178,43 +197,64 @@ function ensureContext() {
       }
     });
 
+    // Final gentle brickwall safety limiter prevents 0 dBFS clipping when melody + drums overlap
+    outputLimiter = ctx.createDynamicsCompressor();
+    outputLimiter.threshold.value = -2;
+    outputLimiter.knee.value = 0;
+    outputLimiter.ratio.value = 18;
+    outputLimiter.attack.value = 0.001;
+    outputLimiter.release.value = 0.06;
+    outputLimiter.connect(ctx.destination);
+
+    // Melodic bus compressor: slower attack preserves low-octave fundamentals without cycle-by-cycle distortion
     const compressor = ctx.createDynamicsCompressor();
-    compressor.threshold.value = -14;
-    compressor.knee.value = 18;
-    compressor.ratio.value = 4;
-    compressor.attack.value = 0.004;
-    compressor.release.value = 0.16;
+    compressor.threshold.value = -12;
+    compressor.knee.value = 20;
+    compressor.ratio.value = 2.5;
+    compressor.attack.value = 0.018;
+    compressor.release.value = 0.18;
+
+    // Sub-rumble high-pass prevents low-octave DC/sub build-up on laptop/phone speakers
+    const masterHp = ctx.createBiquadFilter();
+    masterHp.type = 'highpass';
+    masterHp.frequency.value = 42;
+    masterHp.Q.value = 0.707;
 
     masterBus = ctx.createGain();
-    masterBus.gain.value = 0.34;
-    masterBus.connect(compressor);
+    masterBus.gain.value = 0.30;
+    masterBus.connect(masterHp);
+    masterHp.connect(compressor);
 
-    // Subtle stereo room reverb bus (piano notes send here; metronome clicks stay dry)
+    // Subtle stereo room reverb bus (high-passed so low chords stay clean & mud-free)
     const convolver = ctx.createConvolver();
     convolver.buffer = createRoomImpulse(ctx);
+    const reverbHp = ctx.createBiquadFilter();
+    reverbHp.type = 'highpass';
+    reverbHp.frequency.value = 150;
     const reverbFilter = ctx.createBiquadFilter();
     reverbFilter.type = 'lowpass';
-    reverbFilter.frequency.value = 2600;
+    reverbFilter.frequency.value = 2400;
     reverbSend = ctx.createGain();
     reverbSend.gain.value = reverbGainForTimbre(currentTimbre);
-    reverbSend.connect(convolver);
+    reverbSend.connect(reverbHp);
+    reverbHp.connect(convolver);
     convolver.connect(reverbFilter);
     reverbFilter.connect(compressor);
 
     hammerBuffer = createHammerBuffer(ctx);
-    driveCurve = makeDriveCurve(22);
-    compressor.connect(ctx.destination);
+    driveCurve = makeDriveCurve(16);
+    compressor.connect(outputLimiter);
 
     // Dedicated drum bus (tight compressor + subtle short room, isolated from melodic tails)
     const drumComp = ctx.createDynamicsCompressor();
     drumComp.threshold.value = -10;
     drumComp.knee.value = 12;
-    drumComp.ratio.value = 3.5;
-    drumComp.attack.value = 0.003;
+    drumComp.ratio.value = 3.2;
+    drumComp.attack.value = 0.005;
     drumComp.release.value = 0.11;
 
     drumBus = ctx.createGain();
-    drumBus.gain.value = 0.92;
+    drumBus.gain.value = 0.78;
     drumBus.connect(drumComp);
 
     const drumRoom = ctx.createConvolver();
@@ -234,7 +274,7 @@ function ensureContext() {
     drumRoomLp.connect(drumComp);
 
     drumNoiseBuffer = createNoiseBuffer(ctx, 0.45);
-    drumComp.connect(ctx.destination);
+    drumComp.connect(outputLimiter);
   }
   if (ctx.state !== 'running') {
     const active = ctx;
@@ -360,51 +400,58 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
 
   const now = audio.currentTime + Math.max(0, delay);
   const freq = midiToFreq(midi);
-  const vel = clamp(velocity, 0.08, 1);
   const timbre = currentTimbre;
+  const reg = computeNoteRegisterProfile(midi, timbre);
+  const vel = clamp(velocity * reg.gainScale, 0.06, 0.95);
+  const maxSafeFreq = Math.min(7200, (audio.sampleRate || 48000) * 0.40);
 
-  // Per-note dynamic low-pass filter shaped by timbre
+  // Per-note dynamic low-pass filter shaped by timbre & safe Nyquist ceiling
   const filter = audio.createBiquadFilter();
   filter.type = 'lowpass';
   const brightCutoff = timbre === 'pad'
-    ? Math.min(4800, Math.max(900, freq * 3.2))
+    ? clamp(freq * 3.0, 750, Math.min(4400, maxSafeFreq))
     : timbre === 'guitar'
-      ? Math.min(3400, Math.max(700, freq * 4.2))
-      : Math.min(9500, freq * (3.8 + vel * 3.5));
+      ? clamp(freq * 3.8, 680, Math.min(3200, maxSafeFreq))
+      : clamp(freq * (3.6 + vel * 2.8), 650, maxSafeFreq);
   const warmCutoff = timbre === 'pad'
-    ? Math.min(2800, Math.max(600, freq * 2.0))
-    : Math.min(3400, Math.max(700, freq * 2.2));
+    ? clamp(freq * 1.9, 520, Math.min(2600, maxSafeFreq))
+    : clamp(freq * 2.1, 600, Math.min(3000, maxSafeFreq));
   filter.frequency.setValueAtTime(brightCutoff, now);
   filter.frequency.exponentialRampToValueAtTime(warmCutoff, now + Math.min(0.65, duration * 0.65));
-  filter.Q.value = timbre === 'pad' ? 1.4 : (timbre === 'guitar' ? 1.0 : 0.6);
+  filter.Q.value = timbre === 'pad' ? 1.1 : (timbre === 'guitar' ? 0.85 : 0.6);
+
+  // Normalize summed oscillator partials below 1.0 before envelope/waveshaper
+  const oscMix = audio.createGain();
+  oscMix.gain.value = 0.64;
 
   const noteGain = audio.createGain();
   noteGain.gain.setValueAtTime(0.0001, now);
   if (timbre === 'pad') {
-    const atk = Math.min(0.18, duration * 0.25);
-    noteGain.gain.exponentialRampToValueAtTime(vel * 0.52, now + atk);
-    noteGain.gain.exponentialRampToValueAtTime(vel * 0.36, now + atk + 0.14);
+    const atk = sustain ? 0.05 : Math.min(0.075, duration * 0.2);
+    noteGain.gain.linearRampToValueAtTime(vel * 0.50, now + atk);
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.34, now + atk + 0.14);
   } else if (timbre === 'guitar') {
-    noteGain.gain.exponentialRampToValueAtTime(vel * 0.42, now + 0.01);
-    noteGain.gain.exponentialRampToValueAtTime(vel * 0.28, now + 0.14);
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.40, now + 0.012);
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.26, now + 0.14);
   } else if (timbre === 'epiano') {
-    noteGain.gain.exponentialRampToValueAtTime(vel * 0.64, now + 0.008);
-    noteGain.gain.exponentialRampToValueAtTime(vel * 0.32, now + 0.22);
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.58, now + 0.009);
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.30, now + 0.22);
   } else {
-    noteGain.gain.exponentialRampToValueAtTime(vel * 0.72, now + 0.012);
-    noteGain.gain.exponentialRampToValueAtTime(vel * 0.36, now + 0.16);
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.66, now + 0.012);
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.34, now + 0.16);
   }
 
+  const endDur = timbre === 'pad' ? Math.max(duration, 1.35) : duration;
   if (!sustain) {
-    const endDur = timbre === 'pad' ? Math.max(duration, 1.35) : duration;
     noteGain.gain.exponentialRampToValueAtTime(0.0001, now + endDur);
   }
 
   let shaper = null;
+  oscMix.connect(noteGain);
   if (timbre === 'guitar' && driveCurve) {
     shaper = audio.createWaveShaper();
     shaper.curve = driveCurve;
-    shaper.oversample = '2x';
+    shaper.oversample = '4x';
     noteGain.connect(shaper);
     shaper.connect(filter);
   } else {
@@ -417,42 +464,42 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
   osc1.type = timbre === 'pad' ? 'sawtooth' : (timbre === 'guitar' ? 'sawtooth' : (timbre === 'epiano' ? 'sine' : 'triangle'));
   osc1.frequency.setValueAtTime(freq, now);
 
-  // Subtle detuned unison string for warmth (wider on Shoegaze Pad)
+  // Subtle detuned unison string (calmer detune on low bass notes to avoid mud/beating)
   const osc1b = audio.createOscillator();
   osc1b.type = timbre === 'pad' ? 'triangle' : 'sine';
   osc1b.frequency.setValueAtTime(freq, now);
-  osc1b.detune.setValueAtTime(timbre === 'pad' ? 11 : (timbre === 'guitar' ? 5 : 3.5), now);
+  osc1b.detune.setValueAtTime((timbre === 'pad' ? 10 : (timbre === 'guitar' ? 4.5 : 3.2)) * reg.detuneScale, now);
   const g1b = audio.createGain();
-  g1b.gain.value = timbre === 'pad' ? 0.45 : (timbre === 'epiano' ? 0.22 : 0.28);
+  g1b.gain.value = timbre === 'pad' ? 0.38 : (timbre === 'epiano' ? 0.20 : 0.24);
 
   const osc2 = audio.createOscillator();
   osc2.type = 'sine';
-  osc2.frequency.setValueAtTime(freq * (timbre === 'epiano' ? 4 : 2), now);
+  osc2.frequency.setValueAtTime(Math.min(maxSafeFreq * 1.25, freq * (timbre === 'epiano' ? 4 : 2)), now);
   const g2 = audio.createGain();
-  g2.gain.value = timbre === 'epiano' ? 0.11 : (timbre === 'pad' ? 0.16 : 0.18);
+  g2.gain.value = (timbre === 'epiano' ? 0.10 : (timbre === 'pad' ? 0.14 : 0.16)) * reg.h2Scale;
 
   const osc3 = audio.createOscillator();
   osc3.type = 'sine';
-  osc3.frequency.setValueAtTime(freq * 3, now);
+  osc3.frequency.setValueAtTime(Math.min(maxSafeFreq * 1.25, freq * 3), now);
   const g3 = audio.createGain();
-  g3.gain.value = timbre === 'epiano' ? 0.08 : (timbre === 'guitar' ? 0.12 : 0.045);
+  g3.gain.value = (timbre === 'epiano' ? 0.06 : (timbre === 'guitar' ? 0.10 : 0.04)) * reg.h3Scale;
 
-  osc1.connect(noteGain);
-  osc1b.connect(g1b); g1b.connect(noteGain);
-  osc2.connect(g2); g2.connect(noteGain);
-  osc3.connect(g3); g3.connect(noteGain);
+  osc1.connect(oscMix);
+  osc1b.connect(g1b); g1b.connect(oscMix);
+  osc2.connect(g2); g2.connect(oscMix);
+  osc3.connect(g3); g3.connect(oscMix);
 
-  // Soft felt-hammer transient on attack (skip for slow-attack pad)
+  // Soft felt-hammer transient on attack (scaled gently down on extreme octaves)
   let hammer = null;
   if (hammerBuffer && timbre !== 'pad') {
     hammer = audio.createBufferSource();
     hammer.buffer = hammerBuffer;
     const hFilter = audio.createBiquadFilter();
     hFilter.type = 'bandpass';
-    hFilter.frequency.setValueAtTime(Math.min(4200, Math.max(450, freq * 3.0)), now);
+    hFilter.frequency.setValueAtTime(clamp(freq * 2.8, 420, 3600), now);
     hFilter.Q.value = 1.2;
     const hGain = audio.createGain();
-    hGain.gain.setValueAtTime(vel * (timbre === 'guitar' ? 0.14 : 0.11), now);
+    hGain.gain.setValueAtTime(vel * (timbre === 'guitar' ? 0.10 : 0.085) * reg.hammerScale, now);
     hammer.connect(hFilter);
     hFilter.connect(hGain);
     hGain.connect(filter);
@@ -471,7 +518,7 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
     gain: noteGain,
     startTime: now,
     stop: stopNodes,
-    disconnect: () => { try { noteGain.disconnect(); filter.disconnect(); if (shaper) shaper.disconnect(); } catch {} }
+    disconnect: () => { try { oscMix.disconnect(); noteGain.disconnect(); filter.disconnect(); if (shaper) shaper.disconnect(); } catch {} }
   };
   activeVoices.add(voice);
 
@@ -486,7 +533,7 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
   osc3.start(now);
 
   if (!sustain) {
-    stopNodes(now + duration + 0.05);
+    stopNodes(now + endDur + 0.05);
   } else {
     // Safety cap so a lost pointerup never leaks an infinite oscillator
     stopNodes(now + 6.0);
@@ -496,11 +543,13 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
     if (!ctx) return;
     const t = ctx.currentTime;
     try {
+      const fadeTau = timbre === 'pad' ? 0.14 : 0.055;
+      const stopDelay = timbre === 'pad' ? 0.55 : 0.25;
       noteGain.gain.cancelScheduledValues(t);
       noteGain.gain.setValueAtTime(Math.max(0.0001, noteGain.gain.value), t);
-      noteGain.gain.setTargetAtTime(0.0001, t, 0.055);
-      stopNodes(t + 0.25);
-      setTimeout(() => voice.disconnect(), 280);
+      noteGain.gain.setTargetAtTime(0.0001, t, fadeTau);
+      stopNodes(t + stopDelay);
+      setTimeout(() => voice.disconnect(), Math.round((stopDelay + 0.05) * 1000));
     } catch {
       voice.disconnect();
     }
@@ -627,7 +676,7 @@ export function playDrumHit(voice = 'kick', delay = 0, { velocity = 0.85, kit = 
     osc.frequency.setValueAtTime(dry ? 132 : 148, now);
     osc.frequency.exponentialRampToValueAtTime(dry ? 50 : 44, now + (dry ? 0.065 : 0.09));
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(vel * 0.95, now + 0.003);
+    gain.gain.exponentialRampToValueAtTime(vel * 0.88, now + 0.005);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + (dry ? 0.14 : 0.21));
     osc.connect(gain);
     gain.connect(drumBus);
