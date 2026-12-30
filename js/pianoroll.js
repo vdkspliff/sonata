@@ -3,7 +3,7 @@
  * Displays notes/chords/scales horizontally like a MIDI clip (semitone rows x step columns).
  */
 
-import { isBlackKey, midiToNoteName } from './theory.js';
+import { isBlackKey, midiToNoteName, pitchClass } from './theory.js';
 import { esc } from './utils.js';
 
 /**
@@ -58,7 +58,9 @@ export function renderPianoRoll(container, {
 
   const rowsHtml = rows.map(m => {
     const black = isBlackKey(m);
-    const label = m % 12 === 0 ? midiToNoteName(m, { preferFlats, withOctave: true }) : nameFor(m);
+    const label = (noteLabels && noteLabels[m] !== undefined)
+      ? noteLabels[m]
+      : (pitchClass(m) === 0 ? midiToNoteName(m, { preferFlats, withOctave: true }) : nameFor(m));
     const hits = hitsByMidi.get(m);
     const cells = Array.from({ length: cols }, (_, c) => {
       const isHit = hits?.has(c);

@@ -60,33 +60,7 @@
 
       <div class="nav-footer">
         <button type="button" class="nav-footer-btn" id="btn-dock-toggle" title="Toggle Free-Play Piano (P)">Piano <kbd class="kbd-mini">P</kbd></button>
-        <div class="settings-anchor">
-          <button type="button" class="nav-footer-btn is-icon" id="btn-settings-toggle" aria-label="Settings" aria-expanded="false" aria-controls="settings-popover" title="Settings">⚙</button>
-          <div class="settings-popover hidden" id="settings-popover" role="menu">
-            <div class="settings-label">Sound engine</div>
-            <select id="sel-timbre-global" class="settings-select" aria-label="Sound engine">
-              <option value="piano">Felt Piano</option>
-              <option value="epiano">Electric Piano</option>
-              <option value="pad">Shoegaze Pad</option>
-              <option value="guitar">Driven Guitar</option>
-            </select>
-            <div class="settings-label" style="margin-top:8px;">Cards per session</div>
-            <select id="sel-session-limit" class="settings-select" aria-label="Cards per session">
-              <option value="0">All cards (no limit)</option>
-              <option value="10">10 cards</option>
-              <option value="20">20 cards</option>
-              <option value="30">30 cards</option>
-              <option value="50">50 cards</option>
-            </select>
-            <div class="settings-sep"></div>
-            <button type="button" class="settings-item" id="btn-theme-toggle" role="menuitem">Dark mode</button>
-            <button type="button" class="settings-item" id="btn-nav-sync" role="menuitem">GitHub Sync…</button>
-            <button type="button" class="settings-item" id="btn-settings-export" role="menuitem">Export backup (.json)</button>
-            <button type="button" class="settings-item" id="btn-settings-import" role="menuitem">Import backup…</button>
-            <div class="settings-sep"></div>
-            <button type="button" class="settings-item is-danger" id="btn-reset-all" role="menuitem">Reset progress…</button>
-          </div>
-        </div>
+        <button type="button" class="nav-footer-btn is-icon" id="btn-settings-toggle" aria-label="Settings" aria-expanded="false" aria-controls="settings-popover" title="Settings">⚙</button>
       </div>
     </nav>
 
@@ -102,9 +76,9 @@
         <span>sonata<span class="brand-dot">.</span></span>
       </button>
       <div class="mobile-actions">
-        <button type="button" class="mobile-icon-btn" id="btn-mobile-piano" aria-label="Toggle piano dock" title="Piano">♪</button>
-        <button type="button" class="mobile-icon-btn" id="btn-mobile-sync" aria-label="GitHub Sync" title="Sync">☁</button>
-        <button type="button" class="mobile-icon-btn" id="btn-mobile-theme" aria-label="Toggle theme">☾</button>
+        <button type="button" class="mobile-icon-btn" id="btn-mobile-piano" aria-label="Toggle piano dock" aria-pressed="false" title="Piano">♪</button>
+        <button type="button" class="mobile-icon-btn" id="btn-mobile-theme" aria-label="Toggle theme" title="Theme">☾</button>
+        <button type="button" class="mobile-icon-btn" id="btn-mobile-settings" aria-label="Settings" aria-expanded="false" aria-controls="settings-popover" title="Settings">⚙</button>
       </div>
     </header>
 
@@ -142,6 +116,32 @@
     </div>
     <div id="dock-piano-mount"></div>
   </aside>
+
+  <!-- Shared Settings Menu (Desktop sidebar popover / Mobile top-right menu) -->
+  <div class="settings-popover hidden" id="settings-popover" role="menu">
+    <div class="settings-label">Sound engine</div>
+    <select id="sel-timbre-global" class="settings-select" aria-label="Sound engine">
+      <option value="piano">Felt Piano</option>
+      <option value="epiano">Electric Piano</option>
+      <option value="pad">Shoegaze Pad</option>
+      <option value="guitar">Driven Guitar</option>
+    </select>
+    <div class="settings-label" style="margin-top:8px;">Cards per session</div>
+    <select id="sel-session-limit" class="settings-select" aria-label="Cards per session">
+      <option value="0">All cards (no limit)</option>
+      <option value="10">10 cards</option>
+      <option value="20">20 cards</option>
+      <option value="30">30 cards</option>
+      <option value="50">50 cards</option>
+    </select>
+    <div class="settings-sep"></div>
+    <button type="button" class="settings-item" id="btn-theme-toggle" role="menuitem">Dark mode</button>
+    <button type="button" class="settings-item" id="btn-nav-sync" role="menuitem">GitHub Sync…</button>
+    <button type="button" class="settings-item" id="btn-settings-export" role="menuitem">Export backup (.json)</button>
+    <button type="button" class="settings-item" id="btn-settings-import" role="menuitem">Import backup…</button>
+    <div class="settings-sep"></div>
+    <button type="button" class="settings-item is-danger" id="btn-reset-all" role="menuitem">Reset progress…</button>
+  </div>
 
   <!-- Hidden file input for global Settings Import -->
   <input type="file" id="global-import-file" accept="application/json" class="hidden">

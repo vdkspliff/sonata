@@ -191,7 +191,15 @@ export function buildSpelledScale(rootMidi, scaleId = 'major') {
       const fb = CANONICAL_ROOTS[pitchClass(m)];
       const oct = Math.floor((m - fb.acc) / 12) - 1;
       const glyph = ACC_GLYPHS[String(fb.acc)] || '';
-      return { midi: m, letter: fb.letter, acc: glyph, octave: oct, step: oct * 7 + fb.letter, name: `${LETTERS[fb.letter]}${glyph}` };
+      return {
+        midi: m,
+        letter: fb.letter,
+        acc: glyph,
+        octave: oct,
+        step: oct * 7 + fb.letter,
+        name: `${LETTERS[fb.letter]}${glyph}`,
+        fullName: `${LETTERS[fb.letter]}${glyph}${oct}`
+      };
     });
   }
   return scale.intervals.map((semi, i) => spellRelativeNote(rootMidi, scale.steps[i], semi));
@@ -252,5 +260,5 @@ export function canonicalNoteName(midi, { withOctave = false } = {}) {
 }
 
 export function spelledPrefersFlats(spelled = []) {
-  return spelled.some(n => typeof n === 'object' && (n.acc === '♭' || n.acc === '𝄫'));
+  return spelled.some(n => n && typeof n === 'object' && (n.acc === '♭' || n.acc === '𝄫'));
 }

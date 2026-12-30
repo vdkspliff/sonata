@@ -3,7 +3,8 @@
  */
 
 import { isBlackKey, midiToNoteName, pitchClass } from './theory.js';
-import { playNote } from './audio.js';
+import { playNote, needsAudioUnlock, onAudioRunning } from './audio.js';
+import { esc } from './utils.js';
 
 // Desktop QWERTY mapping starting from C (1 octave + C5)
 const QWERTY_OFFSETS = {
@@ -21,10 +22,11 @@ export function computeWhiteKeyFrame(midis = []) {
   let lo = Math.min(...midis);
   let hi = Math.max(...midis);
 
-  // Snap lo down to a white key; pull D/G left onto C/F to keep black-key groups intact
+  // Snap lo down to a white key; pull D/G/A left onto C/F to keep black-key groups intact
   while (!WHITE_PCS.has(((lo % 12) + 12) % 12)) lo--;
   const loPc = ((lo % 12) + 12) % 12;
   if (loPc === 2 || loPc === 7) lo -= 2;
+  else if (loPc === 9) lo -= 4; // pull A left onto F to keep the F#-G#-A# group intact
 
   // Snap hi up to a white key with at least 12-semitone span
   if (hi - lo < 12) hi = lo + 12;
@@ -88,10 +90,12 @@ export function renderPiano(container, {
     return midiToNoteName(m, opts);
   };
 
+  const isScrollable = whites.length >= 14;
+
   const renderKeyLabel = (m, isRoot, isHi, isAcc, isHeld, isSel, isWhite) => {
     if (!showLabels) return '';
     const show = isWhite ? (pitchClass(m) === 0 || isHi || isAcc || isHeld || isRoot || isSel) : (isHi || isAcc || isHeld || isRoot || isSel);
-    return show ? `<span class="piano-key-label">${keyLabel(m, { preferFlats })}</span>` : '';
+    return show ? `<span class="piano-key-label">${esc(keyLabel(m, { preferFlats }))}</span>` : '';
   };
 
   const whiteHtml = whites.map(m => {
@@ -102,7 +106,8 @@ export function renderPiano(container, {
     const isHint = hintMidi !== null && m === hintMidi;
     const isSel = selected.has(m);
     const cls = ['piano-key', 'is-white', isRoot && 'is-root', isHi && 'is-highlight', isAcc && 'is-accent', isHeld && 'is-held', isHint && 'is-hint-pulse', isSel && 'is-selected'].filter(Boolean).join(' ');
-    return `<button type="button" class="${cls}" data-midi="${m}" aria-label="${midiToNoteName(m, { preferFlats, withOctave: true })}">${renderKeyLabel(m, isRoot, isHi, isAcc, isHeld, isSel, true)}</button>`;
+    const pressedAttr = interactive ? ` aria-pressed="${isSel ? 'true' : 'false'}"` : '';
+    return `<button type="button" class="${cls}" data-midi="${m}" aria-label="${midiToNoteName(m, { preferFlats, withOctave: true })}"${pressedAttr}>${renderKeyLabel(m, isRoot, isHi, isAcc, isHeld, isSel, true)}</button>`;
   }).join('');
 
   const blackHtml = safeBlacks.map(m => {
@@ -115,11 +120,12 @@ export function renderPiano(container, {
     const isHint = hintMidi !== null && m === hintMidi;
     const isSel = selected.has(m);
     const cls = ['piano-key', 'is-black', isRoot && 'is-root', isHi && 'is-highlight', isAcc && 'is-accent', isHeld && 'is-held', isHint && 'is-hint-pulse', isSel && 'is-selected'].filter(Boolean).join(' ');
-    return `<button type="button" class="${cls}" data-midi="${m}" style="left:${leftPct.toFixed(3)}%;width:${blackWidthPct.toFixed(3)}%;" aria-label="${midiToNoteName(m, { preferFlats, withOctave: true })}">${renderKeyLabel(m, isRoot, isHi, isAcc, isHeld, isSel, false)}</button>`;
+    const pressedAttr = interactive ? ` aria-pressed="${isSel ? 'true' : 'false'}"` : '';
+    return `<button type="button" class="${cls}" data-midi="${m}" style="left:${leftPct.toFixed(3)}%;width:${blackWidthPct.toFixed(3)}%;" aria-label="${midiToNoteName(m, { preferFlats, withOctave: true })}"${pressedAttr}>${renderKeyLabel(m, isRoot, isHi, isAcc, isHeld, isSel, false)}</button>`;
   }).join('');
 
   container.innerHTML = `
-    <div class="piano-scroll ${octaves >= 2 ? 'is-scrollable' : ''}">
+    <div class="piano-scroll ${isScrollable ? 'is-scrollable' : ''}">
       <div class="piano-shell" data-octaves="${octaves}" tabindex="0" role="group" aria-label="Interactive piano keyboard">
         <div class="piano-whites">${whiteHtml}</div>
         <div class="piano-blacks">${blackHtml}</div>
@@ -128,10 +134,12 @@ export function renderPiano(container, {
   `;
 
   const activeReleases = new Map();
+  let pendingTouchNote = null;
 
   const updateKeyVisual = (btn, midi) => {
     const isSel = selected.has(midi);
     btn.classList.toggle('is-selected', isSel);
+    if (interactive) btn.setAttribute('aria-pressed', isSel ? 'true' : 'false');
     const isRoot = rootMidi !== null && midi === rootMidi;
     const isHi = highlightSet.has(midi);
     const isAcc = accentSet.has(midi);
@@ -140,14 +148,19 @@ export function renderPiano(container, {
     btn.innerHTML = renderKeyLabel(midi, isRoot, isHi, isAcc, isHeld, isSel, isWhite);
   };
 
-  const pressKey = (btn, sustain = false) => {
+  const pressKey = (btn, sustain = false, { deferAudioToTouchend = false } = {}) => {
     const midi = Number(btn.getAttribute('data-midi'));
     if (activeReleases.has(midi)) {
       activeReleases.get(midi)();
       activeReleases.delete(midi);
     }
-    const release = playNote(midi, { duration: 0.9, velocity: 0.85, sustain });
-    if (sustain) activeReleases.set(midi, release);
+    if (deferAudioToTouchend) {
+      pendingTouchNote = { btn, midi };
+    } else {
+      pendingTouchNote = null;
+      const release = playNote(midi, { duration: 0.9, velocity: 0.85, sustain });
+      if (sustain) activeReleases.set(midi, release);
+    }
 
     btn.classList.add('is-pressed');
     if (!sustain) setTimeout(() => btn.classList.remove('is-pressed'), 150);
@@ -158,6 +171,13 @@ export function renderPiano(container, {
       updateKeyVisual(btn, midi);
     }
     if (typeof onKeyPress === 'function') onKeyPress(midi, selected);
+  };
+
+  const flushPendingTouchNote = (btn) => {
+    if (!pendingTouchNote || pendingTouchNote.btn !== btn) return;
+    const { midi } = pendingTouchNote;
+    pendingTouchNote = null;
+    playNote(midi, { duration: 0.9, velocity: 0.85, sustain: false });
   };
 
   const releaseKey = (btn) => {
@@ -192,32 +212,40 @@ export function renderPiano(container, {
       touchStarted = false;
       clearHoldTimer();
 
-      if (e.pointerType === 'touch' && octaves >= 2) {
+      const deferToTouchend = e.pointerType === 'touch' && needsAudioUnlock();
+      if (e.pointerType === 'touch' && isScrollable) {
         // Brief 40ms guard: swipes scroll cleanly, while holding sustains immediately
         holdTimer = setTimeout(() => {
           holdTimer = null;
           if (!moved) {
             touchStarted = true;
-            pressKey(btn, !interactive);
+            pressKey(btn, !interactive && !deferToTouchend, { deferAudioToTouchend: deferToTouchend });
           }
         }, 40);
         return;
       }
       touchStarted = true;
-      pressKey(btn, !interactive);
+      pressKey(btn, !interactive && !deferToTouchend, { deferAudioToTouchend: deferToTouchend });
     });
 
     btn.addEventListener('pointermove', e => {
       if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
         moved = true;
         clearHoldTimer();
+        if (pendingTouchNote?.btn === btn) pendingTouchNote = null;
         if (touchStarted) releaseKey(btn);
       }
     });
 
+    // Bubble-phase touchend runs AFTER window capture onGesture unlocks/recreates AudioContext on iOS
+    btn.addEventListener('touchend', () => {
+      flushPendingTouchNote(btn);
+    });
+
     btn.addEventListener('pointerup', e => {
       clearHoldTimer();
-      if (e.pointerType === 'touch' && octaves >= 2 && !touchStarted && !moved) {
+      flushPendingTouchNote(btn);
+      if (e.pointerType === 'touch' && isScrollable && !touchStarted && !moved) {
         pressKey(btn, false);
       } else {
         releaseKey(btn);
@@ -225,7 +253,12 @@ export function renderPiano(container, {
       touchStarted = false;
     });
 
-    btn.addEventListener('pointercancel', () => { clearHoldTimer(); touchStarted = false; releaseKey(btn); });
+    btn.addEventListener('pointercancel', () => {
+      clearHoldTimer();
+      if (pendingTouchNote?.btn === btn) pendingTouchNote = null;
+      touchStarted = false;
+      releaseKey(btn);
+    });
     btn.addEventListener('pointerleave', () => { clearHoldTimer(); touchStarted = false; releaseKey(btn); });
     btn.addEventListener('contextmenu', e => e.preventDefault());
 
@@ -257,4 +290,136 @@ export function highlightPianoPlaying(container, activeMidis = []) {
   for (const m of activeMidis) {
     container.querySelector(`.piano-key[data-midi="${m}"]`)?.classList.add('is-playing');
   }
+}
+
+const playbackTimersByEl = new WeakMap();
+const activePlaybackEntries = new Set();
+
+/**
+ * Converts a playback payload into timed note groups matching js/audio.js defaults.
+ */
+export function derivePlayEvents(play) {
+  if (!play) return [];
+  if (play.kind === 'chord' && Array.isArray(play.midis)) return [play.midis];
+  if (play.kind === 'interval' && Array.isArray(play.midis)) {
+    if (play.melodic === false) return [play.midis];
+    const seq = play.descending && play.midis.length === 2 ? [play.midis[1], play.midis[0]] : play.midis;
+    return seq.map(m => [m]);
+  }
+  if (play.kind === 'scale' && Array.isArray(play.midis)) return play.midis.map(m => [m]);
+  if (play.kind === 'progression' && Array.isArray(play.chords)) return play.chords;
+  if (play.kind === 'degree') {
+    const rootMidi = play.rootMidi ?? 60;
+    const semitones = play.semitones ?? 0;
+    return [[rootMidi - 12, rootMidi, rootMidi + 7], [rootMidi + semitones]];
+  }
+  return [];
+}
+
+/**
+ * Returns timed { offsetMs, group } frames synchronized to js/audio.js scheduling.
+ */
+export function buildPlaySchedule(play) {
+  const events = derivePlayEvents(play);
+  if (!events.length) return { frames: [], endMs: 0 };
+
+  if (play.kind === 'degree') {
+    return {
+      frames: [
+        { offsetMs: 80, group: events[0] },
+        { offsetMs: 950, group: events[1] }
+      ],
+      endMs: 2050
+    };
+  }
+
+  const stepMs = play.kind === 'progression'
+    ? (play.beat ?? 0.88) * 1000
+    : (play.kind === 'scale'
+      ? (play.step ?? 0.23) * 1000
+      : (play.kind === 'interval' && play.melodic !== false
+        ? (play.gap ?? 0.55) * 1000
+        : 0));
+  const tailMs = play.kind === 'progression'
+    ? (play.beat ?? 0.88) * 940
+    : (play.kind === 'scale'
+      ? Math.max(200, (play.step ?? 0.23) * 1150)
+      : (play.kind === 'interval' && play.melodic !== false
+        ? Math.max(280, (play.gap ?? 0.55) * 1000 - 30)
+        : 1200));
+
+  const frames = events.map((group, i) => ({
+    offsetMs: Math.round(i * stepMs),
+    group
+  }));
+  const endMs = Math.round((events.length - 1) * stepMs + tailMs);
+  return { frames, endMs };
+}
+
+export function clearPianoPlayback(container) {
+  if (!container) return;
+  const entry = playbackTimersByEl.get(container);
+  if (entry) {
+    entry.cancelWait?.();
+    for (const t of entry.timers) clearTimeout(t);
+    activePlaybackEntries.delete(entry);
+    playbackTimersByEl.delete(container);
+  }
+  highlightPianoPlaying(container, []);
+}
+
+export function clearAllPianoPlayback() {
+  for (const entry of activePlaybackEntries) {
+    entry.cancelWait?.();
+    for (const t of entry.timers) clearTimeout(t);
+    if (entry.onClear) entry.onClear();
+    else highlightPianoPlaying(entry.container, []);
+    playbackTimersByEl.delete(entry.container);
+  }
+  activePlaybackEntries.clear();
+}
+
+/**
+ * Animates piano keys (or custom `onStep`) in sync with `play`.
+ */
+export function syncPianoPlayback(container, play, { onStep = null, onClear = null } = {}) {
+  if (!container || !play) return;
+  clearPianoPlayback(container);
+  const { frames, endMs } = buildPlaySchedule(play);
+  if (!frames.length) return;
+
+  const entry = { container, timers: [], onClear, cancelWait: null };
+  playbackTimersByEl.set(container, entry);
+  activePlaybackEntries.add(entry);
+
+  const isDetached = () => container.isConnected === false;
+
+  const startSchedule = () => {
+    if (playbackTimersByEl.get(container) !== entry) return;
+    if (isDetached()) { clearPianoPlayback(container); return; }
+    entry.cancelWait = null;
+
+    frames.forEach(({ offsetMs, group }, i) => {
+      const run = () => {
+        if (playbackTimersByEl.get(container) !== entry) return;
+        if (isDetached()) { clearPianoPlayback(container); return; }
+        if (onStep) onStep(i, group);
+        else highlightPianoPlaying(container, group);
+      };
+      if (offsetMs === 0) run();
+      else entry.timers.push(setTimeout(run, offsetMs));
+    });
+
+    entry.timers.push(setTimeout(() => {
+      if (playbackTimersByEl.get(container) !== entry) return;
+      if (!isDetached()) {
+        if (onClear) onClear();
+        else highlightPianoPlaying(container, []);
+      }
+      activePlaybackEntries.delete(entry);
+      playbackTimersByEl.delete(container);
+    }, endMs));
+  };
+
+  entry.cancelWait = onAudioRunning(startSchedule);
 }

@@ -96,12 +96,15 @@ function createNoiseBuffer(audio, duration = 0.45) {
   return buf;
 }
 
-function makeDriveCurve(amount = 18) {
-  const n = 256;
+function makeDriveCurve(amount = 16) {
+  const n = 1025; // Odd length so center index 512 hits exact x = 0.0
   const curve = new Float32Array(n);
+  const peak = ((3 + amount) * 20 * (Math.PI / 180)) / (Math.PI + amount);
+  const makeup = 0.58 / Math.max(0.0001, peak); // ~1.67x so Driven Guitar matches Felt Piano level
   for (let i = 0; i < n; i++) {
-    const x = (i * 2) / n - 1;
-    curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+    const x = (i * 2) / (n - 1) - 1;
+    const y = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+    curve[i] = clamp(y * makeup, -1, 1);
   }
   return curve;
 }
@@ -114,8 +117,8 @@ function createRoomImpulse(audio, duration = 1.35, decay = 2.8) {
     const data = impulse.getChannelData(ch);
     for (let i = 0; i < length; i++) {
       const env = Math.pow(1 - i / length, decay);
-      // Warm gentle decay tail (skip extreme early spikes)
-      data[i] = (Math.random() * 2 - 1) * env * 0.45;
+      // ConvolverNode.normalize defaults to true, so peak scaling is applied automatically
+      data[i] = (Math.random() * 2 - 1) * env;
     }
   }
   return impulse;
@@ -267,13 +270,13 @@ function ensureContext({ autoResume = true } = {}) {
     reverbSend.connect(reverbHp);
     reverbHp.connect(convolver);
     convolver.connect(reverbFilter);
-    reverbFilter.connect(compressor);
+    reverbFilter.connect(outputLimiter); // Post-compressor so chord attacks don't duck the room tail
 
     hammerBuffer = createHammerBuffer(ctx);
     driveCurve = makeDriveCurve(16);
     compressor.connect(outputLimiter);
 
-    // Dedicated drum bus (tight compressor + subtle short room, isolated from melodic tails)
+    // Dedicated drum bus (tight compressor + subtle short room, balanced against melodic bus)
     const drumComp = ctx.createDynamicsCompressor();
     drumComp.threshold.value = -10;
     drumComp.knee.value = 12;
@@ -282,7 +285,7 @@ function ensureContext({ autoResume = true } = {}) {
     drumComp.release.value = 0.11;
 
     drumBus = ctx.createGain();
-    drumBus.gain.value = 0.78;
+    drumBus.gain.value = 0.42;
     drumBus.connect(drumComp);
 
     const drumRoom = ctx.createConvolver();
@@ -308,6 +311,41 @@ function ensureContext({ autoResume = true } = {}) {
     requestResume(ctx);
   }
   return ctx;
+}
+
+export function needsAudioUnlock() {
+  return typeof window !== 'undefined' && (!ctx || ctx.state !== 'running' || needsUnlock || wasBackgrounded || recreateRequested);
+}
+
+/**
+ * Runs `cb` immediately if AudioContext is running (or absent), or once it transitions
+ * to 'running' (with a short safety timeout so visual sync never stalls).
+ */
+export function onAudioRunning(cb) {
+  if (!ctx || ctx.state === 'running') {
+    cb();
+    return () => {};
+  }
+  const target = ctx;
+  let done = false;
+  let timer = null;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    if (timer) clearTimeout(timer);
+    target.removeEventListener?.('statechange', onState);
+    cb();
+  };
+  const onState = () => {
+    if (target.state === 'running' || ctx !== target) finish();
+  };
+  target.addEventListener?.('statechange', onState);
+  timer = setTimeout(finish, 250);
+  return () => {
+    done = true;
+    if (timer) clearTimeout(timer);
+    target.removeEventListener?.('statechange', onState);
+  };
 }
 
 export function unlockAudio() {
@@ -392,9 +430,14 @@ export function stopAllAudio() {
         voice.disconnect();
         voice.stop(voice.startTime);
       } else {
-        voice.gain.gain.cancelScheduledValues(now);
-        voice.gain.gain.setValueAtTime(Math.max(0.0001, voice.gain.gain.value), now);
-        voice.gain.gain.linearRampToValueAtTime(0.0001, now + 0.02);
+        const g = voice.gain.gain;
+        if (typeof g.cancelAndHoldAtTime === 'function') {
+          g.cancelAndHoldAtTime(now);
+        } else {
+          g.cancelScheduledValues(now);
+          g.setValueAtTime(Math.max(0.0001, g.value), now);
+        }
+        g.linearRampToValueAtTime(0.0001, now + 0.02);
         voice.stop(now + 0.025);
         // Disconnect after fade even if WebKit ignores a second stop() call
         setTimeout(() => voice.disconnect(), 35);
@@ -409,7 +452,7 @@ export function stopAllAudio() {
 /**
  * Plays a single felt-piano note. Returns a release() handle for interactive sustain.
  */
-export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, sustain = false } = {}) {
+export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, sustain = false, allowPadTail = true } = {}) {
   const audio = ensureContext();
   if (!audio || !masterBus) return () => {};
 
@@ -419,6 +462,7 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
   const reg = computeNoteRegisterProfile(midi, timbre);
   const vel = clamp(velocity * reg.gainScale, 0.06, 0.95);
   const maxSafeFreq = Math.min(7200, (audio.sampleRate || 48000) * 0.40);
+  const endDur = (timbre === 'pad' && allowPadTail) ? Math.max(duration, 1.35) : duration;
 
   // Per-note dynamic low-pass filter shaped by timbre & safe Nyquist ceiling
   const filter = audio.createBiquadFilter();
@@ -427,12 +471,12 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
     ? clamp(freq * 3.0, 750, Math.min(4400, maxSafeFreq))
     : timbre === 'guitar'
       ? clamp(freq * 3.8, 680, Math.min(3200, maxSafeFreq))
-      : clamp(freq * (3.6 + vel * 2.8), 650, maxSafeFreq);
+      : clamp(freq * (4.4 + vel * 2.8), 950, maxSafeFreq);
   const warmCutoff = timbre === 'pad'
     ? clamp(freq * 1.9, 520, Math.min(2600, maxSafeFreq))
-    : clamp(freq * 2.1, 600, Math.min(3000, maxSafeFreq));
+    : clamp(freq * 2.9, 880, Math.min(3800, maxSafeFreq));
   filter.frequency.setValueAtTime(brightCutoff, now);
-  filter.frequency.exponentialRampToValueAtTime(warmCutoff, now + Math.min(0.65, duration * 0.65));
+  filter.frequency.exponentialRampToValueAtTime(warmCutoff, now + Math.min(0.65, endDur * 0.65));
   filter.Q.value = timbre === 'pad' ? 1.1 : (timbre === 'guitar' ? 0.85 : 0.6);
 
   // Normalize summed oscillator partials below 1.0 before envelope/waveshaper
@@ -442,21 +486,27 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
   const noteGain = audio.createGain();
   noteGain.gain.setValueAtTime(0.0001, now);
   if (timbre === 'pad') {
-    const atk = sustain ? 0.05 : Math.min(0.075, duration * 0.2);
+    const atk = sustain ? 0.05 : Math.min(0.075, endDur * 0.2);
+    const decayEnd = sustain ? atk + 0.14 : Math.min(atk + 0.14, endDur * 0.65);
     noteGain.gain.linearRampToValueAtTime(vel * 0.50, now + atk);
-    noteGain.gain.exponentialRampToValueAtTime(vel * 0.34, now + atk + 0.14);
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.34, now + decayEnd);
   } else if (timbre === 'guitar') {
-    noteGain.gain.exponentialRampToValueAtTime(vel * 0.40, now + 0.012);
-    noteGain.gain.exponentialRampToValueAtTime(vel * 0.26, now + 0.14);
+    const atk = sustain ? 0.012 : Math.min(0.012, endDur * 0.2);
+    const decayEnd = sustain ? 0.14 : Math.min(0.14, endDur * 0.45);
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.40, now + atk);
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.26, now + decayEnd);
   } else if (timbre === 'epiano') {
-    noteGain.gain.exponentialRampToValueAtTime(vel * 0.58, now + 0.009);
-    noteGain.gain.exponentialRampToValueAtTime(vel * 0.30, now + 0.22);
+    const atk = sustain ? 0.009 : Math.min(0.009, endDur * 0.2);
+    const decayEnd = sustain ? 0.22 : Math.min(0.22, endDur * 0.45);
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.58, now + atk);
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.30, now + decayEnd);
   } else {
-    noteGain.gain.exponentialRampToValueAtTime(vel * 0.66, now + 0.012);
-    noteGain.gain.exponentialRampToValueAtTime(vel * 0.34, now + 0.16);
+    const atk = sustain ? 0.012 : Math.min(0.012, endDur * 0.2);
+    const decayEnd = sustain ? 0.16 : Math.min(0.16, endDur * 0.45);
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.66, now + atk);
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.34, now + decayEnd);
   }
 
-  const endDur = timbre === 'pad' ? Math.max(duration, 1.35) : duration;
   if (!sustain) {
     noteGain.gain.exponentialRampToValueAtTime(0.0001, now + endDur);
   }
@@ -466,7 +516,7 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
   if (timbre === 'guitar' && driveCurve) {
     shaper = audio.createWaveShaper();
     shaper.curve = driveCurve;
-    shaper.oversample = '4x';
+    shaper.oversample = '2x';
     noteGain.connect(shaper);
     shaper.connect(filter);
   } else {
@@ -475,34 +525,50 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
   filter.connect(masterBus);
   if (reverbSend) filter.connect(reverbSend);
 
+  // Amplitude-weighted unison detuning keeps perceived pitch center exact at 0.0¢ (A4=440 Hz 12-TET)
+  const detuneSpan = (timbre === 'pad' ? 9.0 : (timbre === 'guitar' ? 4.0 : (timbre === 'epiano' ? 1.6 : 2.2))) * reg.detuneScale;
+  const g1bVal = timbre === 'pad' ? 0.36 : (timbre === 'epiano' ? 0.16 : 0.18);
+  const d1 = (-detuneSpan * g1bVal) / (1 + g1bVal);
+  const d2 = detuneSpan / (1 + g1bVal);
+
   const osc1 = audio.createOscillator();
   osc1.type = timbre === 'pad' ? 'sawtooth' : (timbre === 'guitar' ? 'sawtooth' : (timbre === 'epiano' ? 'sine' : 'triangle'));
   osc1.frequency.setValueAtTime(freq, now);
+  osc1.detune.setValueAtTime(d1, now);
 
-  // Subtle detuned unison string (calmer detune on low bass notes to avoid mud/beating)
   const osc1b = audio.createOscillator();
   osc1b.type = timbre === 'pad' ? 'triangle' : 'sine';
   osc1b.frequency.setValueAtTime(freq, now);
-  osc1b.detune.setValueAtTime((timbre === 'pad' ? 10 : (timbre === 'guitar' ? 4.5 : 3.2)) * reg.detuneScale, now);
+  osc1b.detune.setValueAtTime(d2, now);
   const g1b = audio.createGain();
-  g1b.gain.value = timbre === 'pad' ? 0.38 : (timbre === 'epiano' ? 0.20 : 0.24);
-
-  const osc2 = audio.createOscillator();
-  osc2.type = 'sine';
-  osc2.frequency.setValueAtTime(Math.min(maxSafeFreq * 1.25, freq * (timbre === 'epiano' ? 4 : 2)), now);
-  const g2 = audio.createGain();
-  g2.gain.value = (timbre === 'epiano' ? 0.10 : (timbre === 'pad' ? 0.14 : 0.16)) * reg.h2Scale;
-
-  const osc3 = audio.createOscillator();
-  osc3.type = 'sine';
-  osc3.frequency.setValueAtTime(Math.min(maxSafeFreq * 1.25, freq * 3), now);
-  const g3 = audio.createGain();
-  g3.gain.value = (timbre === 'epiano' ? 0.06 : (timbre === 'guitar' ? 0.10 : 0.04)) * reg.h3Scale;
+  g1b.gain.value = g1bVal;
 
   osc1.connect(oscMix);
   osc1b.connect(g1b); g1b.connect(oscMix);
-  osc2.connect(g2); g2.connect(oscMix);
-  osc3.connect(g3); g3.connect(oscMix);
+
+  // Skip upper harmonics above Nyquist safety ceiling instead of clamping to an inharmonic pitch
+  const harmonicCeil = maxSafeFreq * 1.25;
+  const g2Val = (timbre === 'epiano' ? 0.18 : (timbre === 'pad' ? 0.14 : 0.24)) * reg.h2Scale;
+  let osc2 = null;
+  if (freq * 2 < harmonicCeil && g2Val > 0.0001) {
+    osc2 = audio.createOscillator();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(freq * 2, now);
+    const g2 = audio.createGain();
+    g2.gain.value = g2Val;
+    osc2.connect(g2); g2.connect(oscMix);
+  }
+
+  const g3Val = (timbre === 'epiano' ? 0.08 : (timbre === 'guitar' ? 0.10 : 0.11)) * reg.h3Scale;
+  let osc3 = null;
+  if (freq * 3 < harmonicCeil && g3Val > 0.0001) {
+    osc3 = audio.createOscillator();
+    osc3.type = 'sine';
+    osc3.frequency.setValueAtTime(freq * 3, now);
+    const g3 = audio.createGain();
+    g3.gain.value = g3Val;
+    osc3.connect(g3); g3.connect(oscMix);
+  }
 
   // Soft felt-hammer transient on attack (scaled gently down on extreme octaves)
   let hammer = null;
@@ -524,8 +590,8 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
   const stopNodes = (atTime) => {
     try { osc1.stop(atTime); } catch {}
     try { osc1b.stop(atTime); } catch {}
-    try { osc2.stop(atTime); } catch {}
-    try { osc3.stop(atTime); } catch {}
+    if (osc2) { try { osc2.stop(atTime); } catch {} }
+    if (osc3) { try { osc3.stop(atTime); } catch {} }
     if (hammer) { try { hammer.stop(atTime); } catch {} }
   };
 
@@ -544,8 +610,8 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
 
   osc1.start(now);
   osc1b.start(now);
-  osc2.start(now);
-  osc3.start(now);
+  if (osc2) osc2.start(now);
+  if (osc3) osc3.start(now);
 
   if (!sustain) {
     stopNodes(now + endDur + 0.05);
@@ -560,9 +626,14 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
     try {
       const fadeTau = timbre === 'pad' ? 0.14 : 0.055;
       const stopDelay = timbre === 'pad' ? 0.55 : 0.25;
-      noteGain.gain.cancelScheduledValues(t);
-      noteGain.gain.setValueAtTime(Math.max(0.0001, noteGain.gain.value), t);
-      noteGain.gain.setTargetAtTime(0.0001, t, fadeTau);
+      const g = noteGain.gain;
+      if (typeof g.cancelAndHoldAtTime === 'function') {
+        g.cancelAndHoldAtTime(t);
+      } else {
+        g.cancelScheduledValues(t);
+        g.setValueAtTime(Math.max(0.0001, g.value), t);
+      }
+      g.setTargetAtTime(0.0001, t, fadeTau);
       stopNodes(t + stopDelay);
       setTimeout(() => voice.disconnect(), Math.round((stopDelay + 0.05) * 1000));
     } catch {
@@ -582,18 +653,21 @@ export function playInterval(midis = [], { melodic = true, descending = false, g
   if (!midis.length) return;
   const seq = descending && midis.length === 2 ? [midis[1], midis[0]] : midis;
   if (melodic) {
-    seq.forEach((m, i) => playNote(m, { duration: 0.78, delay: i * gap, velocity }));
+    // End note 1 cleanly as note 2 enters so melodic intervals don't smear (even on Shoegaze Pad)
+    const noteDur = Math.max(0.28, gap - 0.03);
+    seq.forEach((m, i) => playNote(m, { duration: noteDur, delay: i * gap, velocity, allowPadTail: false }));
   } else {
     playChord(seq, { duration: 1.25, strum: 0.012, velocity });
   }
 }
 
 export function playScale(midis = [], { step = 0.23, velocity = 0.78, crescendo = false } = {}) {
+  const noteDur = Math.max(0.2, step * 1.15);
   midis.forEach((m, i) => {
     const vel = crescendo
       ? clamp(0.28 + (i / Math.max(1, midis.length - 1)) * 0.65, 0.2, 0.95)
       : velocity;
-    playNote(m, { duration: 0.46, delay: i * step, velocity: vel });
+    playNote(m, { duration: noteDur, delay: i * step, velocity: vel, allowPadTail: false });
   });
 }
 
@@ -868,10 +942,10 @@ export function playDrone(midi = 48, { duration = 2.6, volume = 0.18 } = {}) {
   osc1.frequency.setValueAtTime(freq, now);
 
   const osc2 = audio.createOscillator();
-  osc2.type = 'triangle';
+  osc2.type = 'sine'; // Strictly mode-neutral octave harmonic (no 10x major-3rd overtone)
   osc2.frequency.setValueAtTime(freq * 2, now);
   const g2 = audio.createGain();
-  g2.gain.value = 0.08;
+  g2.gain.value = 0.22; // Keeps low C3 drone clearly audible on small phone speakers
 
   osc1.connect(g);
   osc2.connect(g2); g2.connect(g);
@@ -908,10 +982,10 @@ export function playScaleDegree(rootMidi = 60, semitones = 0) {
 export function playItemAudio(play) {
   if (!play) return;
   stopAllAudio();
-  if (play.kind === 'interval') playInterval(play.midis, { melodic: play.melodic ?? true, descending: Boolean(play.descending), velocity: play.velocity ?? 0.85 });
+  if (play.kind === 'interval') playInterval(play.midis, { melodic: play.melodic ?? true, descending: Boolean(play.descending), gap: play.gap, velocity: play.velocity ?? 0.85 });
   else if (play.kind === 'chord') playChord(play.midis, { velocity: play.velocity ?? 0.72 });
-  else if (play.kind === 'scale') playScale(play.midis, { velocity: play.velocity ?? 0.78, crescendo: Boolean(play.crescendo) });
+  else if (play.kind === 'scale') playScale(play.midis, { step: play.step, velocity: play.velocity ?? 0.78, crescendo: Boolean(play.crescendo) });
   else if (play.kind === 'progression') playProgression(play.chords, { beat: play.beat ?? 0.88 });
   else if (play.kind === 'rhythm') playRhythm(play.pattern, { bpm: play.bpm || 108, subdivision: play.subdivision || 1, layers: play.layers || null, groups: play.groups || null });
-  else if (play.kind === 'degree') playScaleDegree(play.rootMidi || 60, play.semitones || 0);
+  else if (play.kind === 'degree') playScaleDegree(play.rootMidi ?? 60, play.semitones ?? 0);
 }

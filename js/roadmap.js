@@ -8,7 +8,7 @@ import { samePitchClassSet, sameExactMidiSet, pitchClass, formatMidiList } from 
 import { calculateXP } from './xp.js';
 import { getState, saveState, showToast, isCardUnlocked } from './store.js';
 import { playItemAudio, playClick, stopAllAudio, DRUM_KITS, getDrumKit, setDrumKit, resolveRhythmStepVoice } from './audio.js';
-import { renderPiano, highlightPianoPlaying, computeWhiteKeyFrame } from './piano.js';
+import { renderPiano, highlightPianoPlaying, computeWhiteKeyFrame, derivePlayEvents, syncPianoPlayback, clearAllPianoPlayback } from './piano.js';
 import { renderPianoRoll, highlightPianoRollStep } from './pianoroll.js';
 import { renderStaffSVG } from './staff.js';
 import { esc } from './utils.js';
@@ -31,7 +31,6 @@ let rhythmTapResultBySlide = new Map();
 let rhythmTapWrongBySlide = new Map();
 let activeAudioIdx = 0;
 let beatTimers = [];
-let visualTimers = [];
 
 function clearBeatTimers() {
   for (const t of beatTimers) clearTimeout(t);
@@ -39,40 +38,25 @@ function clearBeatTimers() {
 }
 
 function clearVisualTimers() {
-  for (const t of visualTimers) clearTimeout(t);
-  visualTimers = [];
+  clearAllPianoPlayback();
 }
 
 function deriveEventsFromPlay(play) {
-  if (!play) return [];
-  if (play.kind === 'chord' && Array.isArray(play.midis)) return [play.midis];
-  if (play.kind === 'interval' && Array.isArray(play.midis)) return play.melodic === false ? [play.midis] : play.midis.map(m => [m]);
-  if (play.kind === 'scale' && Array.isArray(play.midis)) return play.midis.map(m => [m]);
-  if (play.kind === 'progression' && Array.isArray(play.chords)) return play.chords;
-  return [];
+  return derivePlayEvents(play);
 }
 
 function runVisualSync(root, play) {
   clearVisualTimers();
   const mount = root.querySelector('#lp-piano');
   if (!mount || !play) return;
-  const events = deriveEventsFromPlay(play);
-  if (!events.length) return;
-  const stepMs = play.kind === 'progression'
-    ? (play.beat ?? 0.88) * 1000
-    : (play.kind === 'scale' ? 230 : (play.kind === 'interval' && play.melodic !== false ? 360 : 750));
-
-  events.forEach((group, i) => {
-    const t = setTimeout(() => {
-      if (visualMode === 'roll') highlightPianoRollStep(mount, i);
-      else highlightPianoPlaying(mount, group);
-    }, Math.round(i * stepMs));
-    visualTimers.push(t);
-  });
-  visualTimers.push(setTimeout(() => {
-    if (visualMode === 'roll') highlightPianoRollStep(mount, -1);
-    else highlightPianoPlaying(mount, []);
-  }, Math.round(events.length * stepMs + 180)));
+  if (visualMode === 'roll') {
+    syncPianoPlayback(mount, play, {
+      onStep: (i) => highlightPianoRollStep(mount, i),
+      onClear: () => highlightPianoRollStep(mount, -1)
+    });
+  } else {
+    syncPianoPlayback(mount, play);
+  }
 }
 
 function getSlideVisualConfig(slide, demoIdx = 0) {
@@ -460,6 +444,7 @@ function renderLessonPlayer(root) {
           <div class="mini-progress"><div style="width:${pct}%"></div></div>
         </div>
         <span class="pill-tag is-sage">+${xpVal} XP</span>
+        <button type="button" class="icon-btn lp-piano-toggle ${document.body.classList.contains('has-piano-dock') ? 'is-active' : ''}" id="btn-lp-piano" aria-label="Toggle piano dock" aria-pressed="${document.body.classList.contains('has-piano-dock')}" title="Free-Play Piano">♪</button>
       </div>
 
       <article class="lp-card">
@@ -528,6 +513,9 @@ function renderLessonPlayer(root) {
     activeTopic = null;
     document.body?.classList?.remove('is-in-lesson');
     renderRoadmap();
+  });
+  root.querySelector('#btn-lp-piano')?.addEventListener('click', () => {
+    window.dispatchEvent(new CustomEvent('sonata:toggle-piano'));
   });
   root.querySelector('#btn-lp-prev')?.addEventListener('click', () => {
     if (slideIdx > 0) {

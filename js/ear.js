@@ -7,7 +7,7 @@ import {
   buildInterval, buildChord, buildScale, canonicalNoteName, transposeMidis
 } from './theory.js';
 import { playInterval, playChord, playScale, playProgression, playScaleDegree, playRhythm, playClick, playNote, stopAllAudio } from './audio.js';
-import { renderPiano } from './piano.js';
+import { renderPiano, computeWhiteKeyFrame, syncPianoPlayback, clearAllPianoPlayback } from './piano.js';
 import { getState, saveState, showToast } from './store.js';
 import { XP_REWARDS } from './xp.js';
 import { pickNoRepeat } from './utils.js';
@@ -61,25 +61,55 @@ function getRootMidi() {
   return lastRootMidi;
 }
 
+function getPlayMidis(play) {
+  if (!play) return [];
+  if (play.kind === 'progression' && Array.isArray(play.chords)) return [...new Set(play.chords.flat())];
+  if (play.kind === 'degree') return [play.rootMidi - 12, play.rootMidi, play.rootMidi + 7, play.rootMidi + play.semitones];
+  if (Array.isArray(play.midis)) return play.midis;
+  return [];
+}
+
+function renderAndSyncReveal(mount, play, { rootMidi = null, staticHighlights = true } = {}) {
+  if (!mount || !play) return;
+  const allMidis = getPlayMidis(play);
+  if (!allMidis.length) return;
+  const frame = computeWhiteKeyFrame(allMidis);
+  const octaves = Math.max(1, Math.round((frame.endMidi - frame.startMidi) / 12));
+  renderPiano(mount, {
+    startMidi: frame.startMidi,
+    endMidi: frame.endMidi,
+    octaves,
+    highlights: staticHighlights && play.kind !== 'progression' && play.kind !== 'degree' ? allMidis : [],
+    rootMidi: play.kind === 'progression' ? null : rootMidi
+  });
+  syncPianoPlayback(mount, play);
+}
+
 function nextQuestion() {
   stopAllAudio();
+  clearAllPianoPlayback();
   const rootMidi = getRootMidi();
 
   if (category === 'intervals') {
     const pool = INTERVALS.filter(i => i.tier <= tier);
     const target = pickNoRepeat(pool, lastQuestionId, x => x.id);
     const midis = buildInterval(rootMidi, target.id);
-    options = pool.map(i => ({
-      id: i.id,
-      name: i.name,
-      play: () => playInterval(buildInterval(rootMidi, i.id), { melodic: intervalDir !== 'harm', descending: intervalDir === 'desc' })
-    }));
+    options = pool.map(i => {
+      const m = buildInterval(rootMidi, i.id);
+      return {
+        id: i.id,
+        name: i.name,
+        revealPlay: { kind: 'interval', midis: m, melodic: intervalDir !== 'harm', descending: intervalDir === 'desc', gap: 0.55 },
+        play: () => playInterval(m, { melodic: intervalDir !== 'harm', descending: intervalDir === 'desc' })
+      };
+    });
     question = {
       id: target.id,
       label: target.name,
       hint: `${target.feel} · ${target.song}`,
       rootMidi,
       revealMidis: midis,
+      revealPlay: { kind: 'interval', midis, melodic: intervalDir !== 'harm', descending: intervalDir === 'desc', gap: 0.55 },
       play: () => playInterval(midis, { melodic: intervalDir !== 'harm', descending: intervalDir === 'desc' })
     };
   } else if (category === 'degrees') {
@@ -88,6 +118,7 @@ function nextQuestion() {
     options = pool.map(d => ({
       id: d.id,
       name: d.label,
+      revealPlay: { kind: 'degree', rootMidi, semitones: d.semitones },
       play: () => playScaleDegree(rootMidi, d.semitones)
     }));
     question = {
@@ -95,6 +126,8 @@ function nextQuestion() {
       label: `${target.label} in ${canonicalNoteName(rootMidi)}`,
       hint: target.feel,
       rootMidi,
+      revealMidis: [rootMidi, rootMidi + target.semitones],
+      revealPlay: { kind: 'degree', rootMidi, semitones: target.semitones },
       play: () => playScaleDegree(rootMidi, target.semitones)
     };
   } else if (category === 'chords') {
@@ -102,17 +135,22 @@ function nextQuestion() {
     const pool = CHORD_TYPES.filter(c => allowed.includes(c.id) && c.tier <= tier);
     const target = pickNoRepeat(pool, lastQuestionId, x => x.id);
     const midis = buildChord(rootMidi, target.id);
-    options = pool.map(c => ({
-      id: c.id,
-      name: c.name,
-      play: () => playChord(buildChord(rootMidi, c.id))
-    }));
+    options = pool.map(c => {
+      const m = buildChord(rootMidi, c.id);
+      return {
+        id: c.id,
+        name: c.name,
+        revealPlay: { kind: 'chord', midis: m },
+        play: () => playChord(m)
+      };
+    });
     question = {
       id: target.id,
       label: `${canonicalNoteName(rootMidi)} ${target.name}`,
       hint: target.feel,
       rootMidi,
       revealMidis: midis,
+      revealPlay: { kind: 'chord', midis },
       play: () => playChord(midis)
     };
   } else if (category === 'scales') {
@@ -120,17 +158,22 @@ function nextQuestion() {
     const pool = SCALES.filter(s => allowed.includes(s.id) && s.tier <= tier);
     const target = pickNoRepeat(pool, lastQuestionId, x => x.id);
     const midis = buildScale(rootMidi, target.id);
-    options = pool.map(s => ({
-      id: s.id,
-      name: s.name.replace(' Mode', ''),
-      play: () => playScale(buildScale(rootMidi, s.id), { step: 0.2 })
-    }));
+    options = pool.map(s => {
+      const m = buildScale(rootMidi, s.id);
+      return {
+        id: s.id,
+        name: s.name.replace(' Mode', ''),
+        revealPlay: { kind: 'scale', midis: m, step: 0.2 },
+        play: () => playScale(m, { step: 0.2 })
+      };
+    });
     question = {
       id: target.id,
       label: `${canonicalNoteName(rootMidi)} ${target.name}`,
       hint: target.feel,
       rootMidi,
       revealMidis: midis,
+      revealPlay: { kind: 'scale', midis, step: 0.2 },
       play: () => playScale(midis, { step: 0.2 })
     };
   } else if (category === 'progressions') {
@@ -138,16 +181,22 @@ function nextQuestion() {
     const pool = PROGRESSIONS.filter(p => p.tier <= tier);
     const target = pickNoRepeat(pool, lastQuestionId, x => x.id);
     const chords = target.chords.map(c => transposeMidis(c, shift));
-    options = pool.map(p => ({
-      id: p.id,
-      name: p.name,
-      play: () => playProgression(p.chords.map(c => transposeMidis(c, shift)), { beat: 0.78 })
-    }));
+    options = pool.map(p => {
+      const ch = p.chords.map(c => transposeMidis(c, shift));
+      return {
+        id: p.id,
+        name: p.name,
+        revealPlay: { kind: 'progression', chords: ch, beat: 0.78 },
+        play: () => playProgression(ch, { beat: 0.78 })
+      };
+    });
     question = {
       id: target.id,
       label: `${target.name} (in ${canonicalNoteName(rootMidi)})`,
       hint: target.hint,
       rootMidi,
+      revealMidis: [...new Set(chords.flat())],
+      revealPlay: { kind: 'progression', chords, beat: 0.78 },
       play: () => playProgression(chords, { beat: 0.78 })
     };
   } else {
@@ -307,30 +356,68 @@ export function renderEar() {
   root.querySelector('#btn-ear-dir')?.addEventListener('click', () => {
     const order = ['asc', 'desc', 'harm'];
     intervalDir = order[(order.indexOf(intervalDir) + 1) % order.length];
+    if (question?.revealPlay?.kind === 'interval') {
+      question.revealPlay.melodic = intervalDir !== 'harm';
+      question.revealPlay.descending = intervalDir === 'desc';
+    }
+    options.forEach(o => {
+      if (o.revealPlay?.kind === 'interval') {
+        o.revealPlay.melodic = intervalDir !== 'harm';
+        o.revealPlay.descending = intervalDir === 'desc';
+      }
+    });
     renderEar();
     question?.play();
+    if (answered && question?.revealPlay) {
+      const m = document.getElementById('ear-reveal-mount');
+      if (m) renderAndSyncReveal(m, question.revealPlay, { rootMidi: question.rootMidi });
+    }
   });
 
-  root.querySelector('#btn-ear-play')?.addEventListener('click', () => { stopAllAudio(); question?.play(); });
+  root.querySelector('#btn-ear-play')?.addEventListener('click', () => {
+    stopAllAudio();
+    clearAllPianoPlayback();
+    question?.play();
+    if (answered && question?.revealPlay) {
+      const m = document.getElementById('ear-reveal-mount');
+      if (m) renderAndSyncReveal(m, question.revealPlay, { rootMidi: question.rootMidi });
+    }
+  });
   root.querySelector('#btn-ear-root')?.addEventListener('click', () => {
     if (question?.rootMidi !== null && question?.rootMidi !== undefined) {
       stopAllAudio();
+      clearAllPianoPlayback();
       playNote(question.rootMidi, { duration: 0.9, velocity: 0.8 });
     }
   });
-  root.querySelector('#btn-ear-compare')?.addEventListener('click', () => { stopAllAudio(); wrongOpt?.play(); });
+  root.querySelector('#btn-ear-compare')?.addEventListener('click', () => {
+    stopAllAudio();
+    clearAllPianoPlayback();
+    wrongOpt?.play();
+    if (wrongOpt?.revealPlay) {
+      const m = document.getElementById('ear-reveal-mount');
+      if (m) renderAndSyncReveal(m, wrongOpt.revealPlay, { rootMidi: question.rootMidi });
+    }
+  });
   root.querySelector('#btn-ear-next')?.addEventListener('click', () => {
     nextQuestion();
     renderEar();
     question.play();
   });
 
-  if (answered && question?.revealMidis?.length) {
+  if (answered && question?.revealPlay) {
     const mount = root.querySelector('#ear-reveal-mount');
     if (mount) {
-      const startMidi = Math.min(...question.revealMidis) < 60 ? 48 : 60;
-      const octaves = Math.max(...question.revealMidis) < startMidi + 12 ? 1 : 2;
-      renderPiano(mount, { startMidi, octaves, highlights: question.revealMidis, rootMidi: question.rootMidi });
+      const allMidis = getPlayMidis(question.revealPlay);
+      const frame = computeWhiteKeyFrame(allMidis);
+      const octaves = Math.max(1, Math.round((frame.endMidi - frame.startMidi) / 12));
+      renderPiano(mount, {
+        startMidi: frame.startMidi,
+        endMidi: frame.endMidi,
+        octaves,
+        highlights: question.revealPlay.kind === 'progression' || question.revealPlay.kind === 'degree' ? [] : allMidis,
+        rootMidi: question.revealPlay.kind === 'progression' ? null : question.rootMidi
+      });
     }
   }
 
@@ -375,6 +462,13 @@ export function renderEar() {
       }
       saveState({ silent: true });
       renderEar();
+      if (question?.revealPlay) {
+        const m = document.getElementById('ear-reveal-mount');
+        if (m) {
+          question.play();
+          syncPianoPlayback(m, question.revealPlay);
+        }
+      }
     });
   });
 }
@@ -384,7 +478,12 @@ export function handleEarKeydown(e) {
   if (e.code === 'Space') {
     e.preventDefault();
     stopAllAudio();
+    clearAllPianoPlayback();
     question.play();
+    if (answered && question.revealPlay) {
+      const m = document.getElementById('ear-reveal-mount');
+      if (m) renderAndSyncReveal(m, question.revealPlay, { rootMidi: question.rootMidi });
+    }
     return;
   }
   if ((e.key === 'r' || e.key === 'R') && question.rootMidi !== null && question.rootMidi !== undefined) {

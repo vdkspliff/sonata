@@ -8,7 +8,7 @@ import {
   samePitchClassSet, formatMidiList, buildSpelledChord, buildSpelledInterval,
   canonicalNoteName, spelledPrefersFlats
 } from './theory.js';
-import { renderPiano } from './piano.js';
+import { renderPiano, computeWhiteKeyFrame, syncPianoPlayback, clearAllPianoPlayback } from './piano.js';
 import { renderStaffSVG } from './staff.js';
 import { playItemAudio } from './audio.js';
 import { esc, pickNoRepeat } from './utils.js';
@@ -22,12 +22,20 @@ let progOptions = [];
 let progPicked = null;
 
 export function resetLabView() {
+  clearAllPianoPlayback();
   mode = 'grid';
   activeItem = null;
   selectedKeys.clear();
   quizResult = null;
   progOptions = [];
   progPicked = null;
+}
+
+function getPlayMidis(play) {
+  if (!play) return [];
+  if (play.kind === 'progression' && Array.isArray(play.chords)) return [...new Set(play.chords.flat())];
+  if (Array.isArray(play.midis)) return play.midis;
+  return [];
 }
 
 export function isUnlocked(item, prog = getState().labProgress) {
@@ -136,12 +144,16 @@ export function renderLab() {
             ${spelled.length && item.type !== 'progression' ? `<span class="lab-notes-label">${formatMidiList(spelled)}</span>` : ''}
           </div>
 
-          ${spelled.length && item.type !== 'progression' ? `
+          ${item.type === 'progression' ? `
+            <div class="lab-visuals">
+              <div id="lab-piano-mount"></div>
+            </div>
+          ` : (spelled.length ? `
             <div class="lab-visuals">
               <div class="lab-staff">${renderStaffSVG(spelled, { stacked: item.type !== 'interval', width: 250, height: 108 })}</div>
               <div id="lab-piano-mount"></div>
             </div>
-          ` : ''}
+          ` : '')}
 
           <div class="lab-lesson-actions">
             <button type="button" class="btn btn-primary btn-cta-full" id="btn-lab-quiz">
@@ -152,9 +164,16 @@ export function renderLab() {
       </div>
     `;
 
-    root.querySelector('#btn-lab-back')?.addEventListener('click', () => { mode = 'grid'; renderLab(); });
-    root.querySelector('#btn-lab-play')?.addEventListener('click', () => playItemAudio(item.play));
+    const playLessonWithVisual = () => {
+      playItemAudio(item.play);
+      const m = document.getElementById('lab-piano-mount');
+      if (m && item.play) syncPianoPlayback(m, item.play);
+    };
+
+    root.querySelector('#btn-lab-back')?.addEventListener('click', () => { clearAllPianoPlayback(); mode = 'grid'; renderLab(); });
+    root.querySelector('#btn-lab-play')?.addEventListener('click', playLessonWithVisual);
     root.querySelector('#btn-lab-quiz')?.addEventListener('click', () => {
+      clearAllPianoPlayback();
       if (item.type === 'progression') {
         progOptions = buildProgOptions(item);
         progPicked = null;
@@ -175,9 +194,18 @@ export function renderLab() {
     });
 
     const mount = root.querySelector('#lab-piano-mount');
-    if (mount && midis.length) {
-      const octaves = Math.max(...midis) < 72 ? 1 : 2;
-      renderPiano(mount, { startMidi: 60, octaves, highlights: midis, rootMidi: midis[0], preferFlats });
+    const frameNotes = item.type === 'progression' ? getPlayMidis(item.play) : midis;
+    if (mount && frameNotes.length) {
+      const frame = computeWhiteKeyFrame(frameNotes);
+      const octaves = Math.max(1, Math.round((frame.endMidi - frame.startMidi) / 12));
+      renderPiano(mount, {
+        startMidi: frame.startMidi,
+        endMidi: frame.endMidi,
+        octaves,
+        highlights: item.type === 'progression' ? [] : midis,
+        rootMidi: item.type === 'progression' ? null : midis[0],
+        preferFlats: Boolean(preferFlats || item.preferFlats)
+      });
     }
     return;
   }
@@ -219,6 +247,7 @@ export function renderLab() {
           ` : ''}
 
           ${progPicked !== null ? `
+            <div class="ear-reveal-piano" id="lab-prog-reveal-piano"></div>
             <div class="lab-quiz-actions">
               <button type="button" class="btn btn-primary" id="btn-lab-prog-done">
                 ${quizResult === 'correct' ? 'Back to Drills →' : 'Try again'}
@@ -229,9 +258,14 @@ export function renderLab() {
       </div>
     `;
 
-    root.querySelector('#btn-lab-back')?.addEventListener('click', () => { mode = 'lesson'; renderLab(); });
-    root.querySelector('#btn-lab-hear')?.addEventListener('click', () => playItemAudio(item.play));
+    root.querySelector('#btn-lab-back')?.addEventListener('click', () => { clearAllPianoPlayback(); mode = 'lesson'; renderLab(); });
+    root.querySelector('#btn-lab-hear')?.addEventListener('click', () => {
+      playItemAudio(item.play);
+      const revMount = document.getElementById('lab-prog-reveal-piano');
+      if (progPicked !== null && revMount) syncPianoPlayback(revMount, item.play);
+    });
     root.querySelector('#btn-lab-prog-done')?.addEventListener('click', () => {
+      clearAllPianoPlayback();
       if (quizResult === 'correct') {
         mode = 'grid';
         renderLab();
@@ -254,8 +288,28 @@ export function renderLab() {
           quizResult = 'wrong';
         }
         renderLab();
+        const revMount = document.getElementById('lab-prog-reveal-piano');
+        if (revMount) {
+          playItemAudio(item.play);
+          syncPianoPlayback(revMount, item.play);
+        }
       });
     });
+    if (progPicked !== null) {
+      const revMount = root.querySelector('#lab-prog-reveal-piano');
+      const frameNotes = getPlayMidis(item.play);
+      if (revMount && frameNotes.length) {
+        const frame = computeWhiteKeyFrame(frameNotes);
+        const octaves = Math.max(1, Math.round((frame.endMidi - frame.startMidi) / 12));
+        renderPiano(revMount, {
+          startMidi: frame.startMidi,
+          endMidi: frame.endMidi,
+          octaves,
+          highlights: [],
+          preferFlats: Boolean(item.preferFlats)
+        });
+      }
+    }
     return;
   }
 
@@ -305,12 +359,20 @@ export function renderLab() {
       </div>
     `;
 
-    const playTarget = () => playItemAudio({ kind: item.type === 'interval' ? 'interval' : 'chord', midis: targetMidis });
-    root.querySelector('#btn-lab-back')?.addEventListener('click', () => { mode = 'lesson'; renderLab(); });
+    const targetPlay = { kind: item.type === 'interval' ? 'interval' : 'chord', midis: targetMidis };
+    const playTarget = () => {
+      playItemAudio(targetPlay);
+      if (quizResult === 'correct') {
+        const qMount = document.getElementById('lab-quiz-piano');
+        if (qMount) syncPianoPlayback(qMount, targetPlay);
+      }
+    };
+    root.querySelector('#btn-lab-back')?.addEventListener('click', () => { clearAllPianoPlayback(); mode = 'lesson'; renderLab(); });
     root.querySelector('#btn-lab-hear')?.addEventListener('click', playTarget);
     root.querySelector('#btn-lab-clear')?.addEventListener('click', () => { selectedKeys.clear(); quizResult = null; renderLab(); });
     root.querySelector('#btn-lab-check')?.addEventListener('click', () => {
       if (quizResult === 'correct') {
+        clearAllPianoPlayback();
         mode = 'grid';
         renderLab();
         return;
@@ -318,12 +380,15 @@ export function renderLab() {
       if (samePitchClassSet([...selectedKeys], targetMidis)) {
         quizResult = 'correct';
         const { nextStage, advanced } = advanceLab(item);
-        playTarget();
         showToast(advanced ? `${item.symbol} → ${LAB_STAGES[nextStage].name}!` : 'Practice complete!', 'success');
+        renderLab();
+        playItemAudio(targetPlay);
+        const qMount = document.getElementById('lab-quiz-piano');
+        if (qMount) syncPianoPlayback(qMount, targetPlay);
       } else {
         quizResult = 'wrong';
+        renderLab();
       }
-      renderLab();
     });
 
     const mount = root.querySelector('#lab-quiz-piano');
@@ -424,6 +489,8 @@ export function renderLab() {
       mode = 'lesson';
       renderLab();
       playItemAudio(item.play);
+      const lessonMount = document.getElementById('lab-piano-mount');
+      if (lessonMount && item.play) syncPianoPlayback(lessonMount, item.play);
     });
   });
 }

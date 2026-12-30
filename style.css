@@ -521,8 +521,8 @@ input:focus, textarea:focus, select:focus {
 .piano-key.is-black.is-held { background: #334155; color: #FFFFFF; box-shadow: inset 0 0 0 2px #94A3B8; }
 .piano-key.is-white.is-accent { background: #FEF3C7; color: #92400E; box-shadow: inset 0 -4px 0 #F59E0B; }
 .piano-key.is-black.is-accent { background: #D97706; color: #FFFFFF; box-shadow: inset 0 -4px 0 #FDE68A; }
-.piano-key.is-white.is-playing { background: #2F54EB !important; color: #FFFFFF !important; }
-.piano-key.is-black.is-playing { background: #4F75FF !important; color: #FFFFFF !important; }
+.piano-key.is-white.is-playing { background: #2F54EB !important; color: #FFFFFF !important; box-shadow: inset 0 0 0 2px #93C5FD, 0 0 10px rgba(47, 84, 235, 0.38); }
+.piano-key.is-black.is-playing { background: #4F75FF !important; color: #FFFFFF !important; box-shadow: inset 0 0 0 2px #BFDBFE, 0 0 10px rgba(79, 117, 255, 0.45); }
 @keyframes keyHintPulse {
   0%, 100% { box-shadow: inset 0 0 0 2px rgba(47, 84, 235, 0.35); }
   50% { box-shadow: inset 0 0 0 4px rgba(47, 84, 235, 0.95); }
@@ -940,7 +940,7 @@ html[data-theme="dark"] .lv-pill.lv-ls { color: #A5B4FC; }
    iPhone 15 & Mobile Optimization (393x852, Dynamic Island, Home Indicator)
    ========================================================================== */
 @media (max-width: 819px) {
-  input[type="text"], input[type="search"], textarea, select {
+  input[type="text"], input[type="search"], input[type="password"], textarea, select {
     font-size: 16px !important;
   }
 
@@ -1026,13 +1026,18 @@ html[data-theme="dark"] .lv-pill.lv-ls { color: #A5B4FC; }
   .track-head { flex-direction: column; align-items: flex-start; gap: 2px; font-size: 11px; margin-bottom: 6px; }
   .track-head strong { font-size: 10px; color: var(--text-3); }
   .track-meta { flex-direction: column; gap: 1px; font-size: 10px; }
-  .rm-levels { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .rm-levels { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .rm-lv-card { padding: 9px 9px; }
+  .rm-lv-card > div:first-child { flex-direction: column; gap: 1px; }
+  .rm-lv-card strong { font-size: 11.5px; line-height: 1.2; }
+  .rm-lv-card span { font-size: 10.5px; }
   .rm-toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
   .rm-toolbar input { min-width: 0; }
   .rm-toolbar .segmented-bar { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
   .rm-toolbar .seg-btn { justify-content: center; text-align: center; }
   .rm-chapter { grid-template-columns: 1fr; }
   .rm-rail { display: none; }
+  .rm-chapter-head { flex-wrap: wrap; gap: 6px; }
   .rm-row-main { padding: 8px 12px; gap: 10px; min-height: 50px; }
   .rm-check { position: relative; }
   .rm-check::after { content: ''; position: absolute; inset: -10px; }
@@ -1059,11 +1064,13 @@ html[data-theme="dark"] .lv-pill.lv-ls { color: #A5B4FC; }
   .piano-scroll.is-scrollable::-webkit-scrollbar { display: none; }
   .piano-shell { height: 124px; }
   .piano-shell[data-octaves="2"] { min-width: 530px; }
+  .piano-shell[data-octaves="3"] { min-width: 790px; }
+  .piano-shell[data-octaves="4"] { min-width: 1040px; }
   .piano-scroll.is-scrollable .piano-shell { touch-action: pan-x manipulation; }
   .modal-overlay { align-items: flex-start; padding: max(20px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom)); }
   .modal-card { padding: 18px; max-height: calc(100dvh - max(38px, env(safe-area-inset-top) + env(safe-area-inset-bottom))); }
   .modal-card textarea { resize: none; }
-  .toast-container { top: auto; bottom: calc(74px + env(safe-area-inset-bottom)); left: 14px; right: 14px; }
+  .toast-container { top: auto; bottom: calc(74px + max(10px, env(safe-area-inset-bottom))); left: 14px; right: 14px; }
 }
 
 :is(button, a, select, input, textarea):focus-visible {
@@ -1108,18 +1115,17 @@ button.deck-card.is-selected { border-color: var(--accent); box-shadow: 0 0 0 2p
   color: var(--text-3);
   border: 1px solid var(--border-strong);
 }
-.settings-anchor { position: relative; }
 .settings-popover {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  right: 0;
-  width: 212px;
+  position: fixed;
+  left: 12px;
+  bottom: 58px;
+  width: 218px;
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: 12px;
   padding: 8px;
   box-shadow: var(--shadow-lg);
-  z-index: 200;
+  z-index: 300;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1186,17 +1192,27 @@ body.is-in-lesson .piano-dock { left: 0; }
   gap: 10px;
   margin-bottom: 8px;
 }
-.piano-dock-left { display: flex; align-items: baseline; gap: 8px; }
+.piano-dock-left { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .piano-dock-hint { font-size: 12px; color: var(--text-3); }
-.piano-dock-controls { display: flex; align-items: center; gap: 8px; }
+.piano-dock-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .dock-select {
-  padding: 5px 8px;
+  width: auto;
+  min-height: 30px;
+  padding: 4px 8px;
   border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text);
   font-size: 12px;
   font-weight: 550;
+}
+.lp-piano-toggle { display: none; }
+.nav-footer-btn.is-active,
+.mobile-icon-btn.is-active,
+.lp-piano-toggle.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
 }
 .dock-close-btn {
   width: 28px;
@@ -1472,7 +1488,108 @@ html[data-theme="dark"] .pr-row.is-black-row { background: rgba(255, 255, 255, 0
 .empty-msg.is-actionable p { margin: 0; }
 
 @media (max-width: 819px) {
-  .piano-dock { left: 0; bottom: calc(58px + env(safe-area-inset-bottom)); padding: 8px 12px; }
-  .piano-dock-hint, .kbd-hint-light, .kbd-hint-subtle, .opt-kbd, .kbd-mini { display: none; }
+  .piano-dock {
+    left: 0;
+    bottom: calc(52px + max(10px, env(safe-area-inset-bottom)));
+    padding: 8px 12px 10px;
+  }
+  body.has-piano-dock .content {
+    padding-bottom: calc(256px + max(10px, env(safe-area-inset-bottom)));
+  }
+  body.is-in-lesson .mobile-header { display: none; }
+  body.is-in-lesson .content {
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+  body.is-in-lesson.has-piano-dock .content {
+    padding-bottom: calc(210px + env(safe-area-inset-bottom));
+  }
+  body.is-in-lesson .piano-dock {
+    bottom: 0;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .piano-dock-left { display: none; }
+  .piano-dock-controls {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .dock-oct-btn { width: 32px; height: 32px; font-size: 16px; }
+  .dock-oct-val { min-width: 30px; font-size: 12px; }
+  .dock-select {
+    flex: 1;
+    min-width: 0;
+    max-width: 170px;
+    min-height: 34px;
+    padding: 4px 8px;
+    font-size: 16px !important;
+  }
+  .dock-close-btn { width: 34px; height: 34px; font-size: 18px; flex-shrink: 0; }
+  .piano-dock-hint, .kbd-hint-light, .kbd-hint-subtle, .opt-kbd, .kbd-mini, .compare-kbd, .lp-hint { display: none; }
   .lab-grid.is-4col, .lab-grid.is-5col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lab-tile-sym { font-size: 16px; overflow-wrap: anywhere; text-align: center; }
+  .lab-tile-name { font-size: 10.5px; }
+  .lab-card-body { padding: 16px; }
+
+  /* Mobile Settings dropdown anchored below mobile header */
+  .settings-popover {
+    top: calc(56px + env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    left: auto;
+    bottom: auto;
+    width: min(264px, calc(100vw - 24px));
+    padding: 10px;
+  }
+  .settings-item { min-height: 40px; display: flex; align-items: center; font-size: 14px; }
+  .settings-select { min-height: 38px; font-size: 16px !important; }
+  #sel-timbre-dock { width: auto; }
+
+  /* Lesson Player mobile ergonomics */
+  .lp-piano-toggle { display: inline-flex; width: 34px; height: 34px; flex-shrink: 0; font-size: 16px; }
+  .lp-top { gap: 8px; }
+  .lp-top .btn-text { flex-shrink: 0; padding: 6px 4px; white-space: nowrap; }
+  .lp-top .pill-tag { flex-shrink: 0; padding: 3px 8px; font-size: 11px; }
+  .lp-card { min-height: 300px; padding: 18px 16px 16px; }
+  .lp-audio-row .btn { min-height: 42px; flex: 1 1 auto; }
+  .lp-footer { gap: 10px; padding-top: 16px; }
+  .lp-footer .btn { flex: 1; min-height: 44px; }
+  .compare-grid { grid-template-columns: 1fr; gap: 8px; }
+  .compare-card { min-height: 46px; padding: 11px 14px; font-size: 13.5px; }
+  .segmented-bar.is-mini-toggle .seg-btn { min-height: 32px; padding: 5px 10px; }
+
+  /* Drum Kit, Beat Visualizer & Rhythm Tap on mobile */
+  .drum-viz-head { gap: 6px; }
+  .drum-legend { gap: 8px; font-size: 10.5px; }
+  .beat-viz { padding: 12px 10px; gap: 8px; }
+  .beat-lane { gap: 8px; }
+  .beat-group { gap: 4px; }
+  .rhythm-tap-grid { gap: 8px; }
+  .rhythm-tap-group { min-width: 108px; gap: 5px; }
+  .rhythm-tap-pad { min-height: 48px; padding: 8px 4px; font-size: 13.5px; }
+  .svg-notation-row { gap: 12px; padding: 10px 8px; }
+
+  /* DAW Piano Roll on mobile */
+  .pr-grid { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .pr-row { grid-template-columns: 36px 1fr; height: 20px; min-width: 280px; }
+  .pr-cell.is-note { font-size: 8.5px; overflow: hidden; white-space: nowrap; }
+
+  /* Study Session, Today & Ear on mobile */
+  .study-top { gap: 8px; }
+  .study-top .btn-text, .study-top .icon-btn { flex-shrink: 0; white-space: nowrap; }
+  .study-progress-wrap { min-width: 0; }
+  .study-progress-wrap span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .study-card { padding: 18px 18px 22px; min-height: 260px; }
+  .study-card-meta { flex-wrap: wrap; gap: 8px; }
+  .study-card-meta button.pill-tag { min-height: 32px; padding: 4px 11px; border: 1px solid var(--border-strong); cursor: pointer; }
+  .calm-footer { flex-wrap: wrap; row-gap: 4px; }
+  .ear-card { padding: 20px 16px; }
+  .ear-play-row { gap: 8px; }
+  .ear-play-btn { padding: 12px 22px; font-size: 15px; }
+  .feedback-actions { width: 100%; justify-content: flex-end; }
+  .feedback-actions .btn { flex: 1; }
+
+  /* Toast clears mobile nav & optional piano dock */
+  body.has-piano-dock .toast-container { bottom: calc(252px + max(10px, env(safe-area-inset-bottom))); }
+  body.is-in-lesson .toast-container { bottom: max(18px, env(safe-area-inset-bottom)); }
+  body.is-in-lesson.has-piano-dock .toast-container { bottom: calc(202px + max(10px, env(safe-area-inset-bottom))); }
 }

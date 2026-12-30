@@ -9,7 +9,7 @@ import { getState, saveState, getTodayKey, recordReviewCount, calculateStreak, s
 import { isCardDue, isCardNew, scheduleCard, formatIntervalLabel } from './fsrs.js';
 import { playItemAudio, stopAllAudio } from './audio.js';
 import { renderStaffSVG } from './staff.js';
-import { renderPiano } from './piano.js';
+import { renderPiano, computeWhiteKeyFrame, syncPianoPlayback, clearAllPianoPlayback } from './piano.js';
 import { getNextUnfinishedTopic } from './roadmap.js';
 import { esc } from './utils.js';
 
@@ -77,8 +77,27 @@ export function startStudy(practice = false) {
   renderToday();
 }
 
+function getPlayMidis(play) {
+  if (!play) return [];
+  if (play.kind === 'progression' && Array.isArray(play.chords)) return [...new Set(play.chords.flat())];
+  if (Array.isArray(play.midis)) return play.midis;
+  return [];
+}
+
+function isPianoPlayable(play) {
+  if (!play) return false;
+  return ['chord', 'interval', 'scale', 'progression'].includes(play.kind) && getPlayMidis(play).length > 0;
+}
+
+function replayCardVisual(card) {
+  if (!flipped || !card?.play || !isPianoPlayable(card.play)) return;
+  const mount = document.getElementById('study-piano-mount');
+  if (mount) syncPianoPlayback(mount, card.play);
+}
+
 export function exitStudy() {
   stopAllAudio();
+  clearAllPianoPlayback();
   studying = false;
   practiceMode = false;
   practiceCommitToReview = false;
@@ -89,6 +108,7 @@ export function exitStudy() {
 }
 
 function gradeCurrentCard(rating) {
+  clearAllPianoPlayback();
   const card = sessionCards[idx];
   if (!card) return;
   const st = getState();
@@ -122,11 +142,13 @@ export function handleStudyKeydown(e) {
   if (!card) return;
   if (e.key === 'r' || e.key === 'R') {
     playItemAudio(card.play);
+    replayCardVisual(card);
   } else if (!flipped && (e.key === ' ' || e.key === 'Enter')) {
     e.preventDefault();
     flipped = true;
     renderToday();
     playItemAudio(card.play);
+    replayCardVisual(card);
   } else if (flipped && ['1', '2', '3', '4'].includes(e.key)) {
     gradeCurrentCard(Number(e.key));
   }
@@ -146,7 +168,7 @@ export function renderToday() {
     const card = sessionCards[idx];
     const pct = Math.round((idx / Math.max(1, sessionCards.length)) * 100);
     const hasNotes = card.play?.midis?.length > 0;
-    const isChordOrInterval = card.play?.kind === 'chord' || card.play?.kind === 'interval';
+    const showBackPiano = isPianoPlayable(card.play);
     const showFrontStaff = hasNotes && card.play.kind !== 'scale' && !card.hideFrontStaff;
 
     root.innerHTML = `
@@ -175,7 +197,7 @@ export function renderToday() {
             ` : `
               <div class="study-back-text">${esc(card.back)}</div>
               ${card.desc ? `<p class="study-desc">${esc(card.desc)}</p>` : ''}
-              ${hasNotes && isChordOrInterval ? `<div class="study-piano-mini" id="study-piano-mount"></div>` : ''}
+              ${showBackPiano ? `<div class="study-piano-mini" id="study-piano-mount"></div>` : ''}
             `}
           </div>
         </article>
@@ -202,11 +224,15 @@ export function renderToday() {
       showToast(practiceCommitToReview ? 'Grades now move cards into FSRS review' : 'Dry run mode — schedule unchanged', 'info');
       renderToday();
     });
-    root.querySelector('#btn-study-play')?.addEventListener('click', () => playItemAudio(card.play));
+    root.querySelector('#btn-study-play')?.addEventListener('click', () => {
+      playItemAudio(card.play);
+      replayCardVisual(card);
+    });
     root.querySelector('#btn-reveal')?.addEventListener('click', () => {
       flipped = true;
       renderToday();
       playItemAudio(card.play);
+      replayCardVisual(card);
     });
     root.querySelector('#study-card-face')?.addEventListener('click', e => {
       if (e.target.closest('.piano-key') || e.target.closest('#btn-practice-commit')) return;
@@ -214,24 +240,25 @@ export function renderToday() {
         flipped = true;
         renderToday();
         playItemAudio(card.play);
+        replayCardVisual(card);
       }
     });
     root.querySelectorAll('[data-rate]').forEach(btn => {
       btn.addEventListener('click', () => gradeCurrentCard(Number(btn.getAttribute('data-rate'))));
     });
 
-    if (flipped && hasNotes && isChordOrInterval) {
+    if (flipped && showBackPiano) {
       const mount = root.querySelector('#study-piano-mount');
       if (mount) {
-        const minM = Math.min(...card.play.midis);
-        const maxM = Math.max(...card.play.midis);
-        const startMidi = minM < 60 ? 48 : 60;
-        const octaves = maxM < startMidi + 12 ? 1 : 2;
+        const allMidis = getPlayMidis(card.play);
+        const frame = computeWhiteKeyFrame(allMidis);
+        const octaves = Math.max(1, Math.round((frame.endMidi - frame.startMidi) / 12));
         renderPiano(mount, {
-          startMidi,
+          startMidi: frame.startMidi,
+          endMidi: frame.endMidi,
           octaves,
-          highlights: card.play.midis,
-          rootMidi: card.play.midis[0],
+          highlights: card.play.kind === 'progression' ? [] : allMidis,
+          rootMidi: card.play.kind === 'progression' ? null : allMidis[0],
           preferFlats: Boolean(card.preferFlats)
         });
       }

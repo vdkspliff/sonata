@@ -72,12 +72,24 @@ function syncTimbreSelectors(val) {
   if (s2 && s2.value !== val) s2.value = val;
 }
 
+function syncPianoDockButtons() {
+  const dockBtn = document.getElementById('btn-dock-toggle');
+  const mobBtn = document.getElementById('btn-mobile-piano');
+  const lpBtn = document.getElementById('btn-lp-piano');
+  for (const b of [dockBtn, mobBtn, lpBtn]) {
+    if (!b) continue;
+    b.classList.toggle('is-active', dockOpen);
+    b.setAttribute('aria-pressed', String(dockOpen));
+  }
+}
+
 function togglePianoDock(force = null) {
   dockOpen = force !== null ? Boolean(force) : !dockOpen;
   const dock = document.getElementById('piano-dock');
   if (!dock) return;
   dock.classList.toggle('hidden', !dockOpen);
   document.body.classList.toggle('has-piano-dock', dockOpen);
+  syncPianoDockButtons();
   if (dockOpen && !dockMounted) {
     renderDockPiano();
   }
@@ -85,9 +97,18 @@ function togglePianoDock(force = null) {
 
 function closeSettingsPopover() {
   const pop = document.getElementById('settings-popover');
-  const btn = document.getElementById('btn-settings-toggle');
   pop?.classList.add('hidden');
-  btn?.setAttribute('aria-expanded', 'false');
+  document.getElementById('btn-settings-toggle')?.setAttribute('aria-expanded', 'false');
+  document.getElementById('btn-mobile-settings')?.setAttribute('aria-expanded', 'false');
+}
+
+function toggleSettingsPopover(e) {
+  e.stopPropagation();
+  const pop = document.getElementById('settings-popover');
+  const willOpen = pop?.classList.contains('hidden');
+  pop?.classList.toggle('hidden', !willOpen);
+  document.getElementById('btn-settings-toggle')?.setAttribute('aria-expanded', String(willOpen));
+  document.getElementById('btn-mobile-settings')?.setAttribute('aria-expanded', String(willOpen));
 }
 
 function updateDueBadge() {
@@ -148,11 +169,14 @@ function boot() {
   window.addEventListener('sonata:navigate', e => {
     if (e.detail?.viewId) navigate(e.detail.viewId, e.detail);
   });
+  window.addEventListener('sonata:toggle-piano', () => togglePianoDock());
 
   document.addEventListener('click', e => {
     const nav = e.target.closest('[data-view]');
     if (nav) navigate(nav.getAttribute('data-view'));
-    if (!e.target.closest('.settings-anchor')) closeSettingsPopover();
+    if (!e.target.closest('#settings-popover') && !e.target.closest('#btn-settings-toggle') && !e.target.closest('#btn-mobile-settings')) {
+      closeSettingsPopover();
+    }
   });
 
   document.addEventListener('keydown', e => {
@@ -176,14 +200,9 @@ function boot() {
     else if (currentView === 'view-roadmap' && isInLesson()) handleLessonKeydown(e);
   });
 
-  // Settings popover toggle
-  document.getElementById('btn-settings-toggle')?.addEventListener('click', e => {
-    e.stopPropagation();
-    const pop = document.getElementById('settings-popover');
-    const willOpen = pop?.classList.contains('hidden');
-    pop?.classList.toggle('hidden', !willOpen);
-    e.currentTarget.setAttribute('aria-expanded', String(willOpen));
-  });
+  // Settings popover toggles (desktop sidebar + mobile header)
+  document.getElementById('btn-settings-toggle')?.addEventListener('click', toggleSettingsPopover);
+  document.getElementById('btn-mobile-settings')?.addEventListener('click', toggleSettingsPopover);
 
   document.getElementById('sel-timbre-global')?.addEventListener('change', e => syncTimbreSelectors(e.target.value));
   document.getElementById('sel-timbre-dock')?.addEventListener('change', e => syncTimbreSelectors(e.target.value));
@@ -202,7 +221,6 @@ function boot() {
   document.getElementById('btn-dock-oct-up')?.addEventListener('click', () => shiftDockOctave(1));
 
   document.getElementById('btn-nav-sync')?.addEventListener('click', () => { closeSettingsPopover(); openSyncModal(); });
-  document.getElementById('btn-mobile-sync')?.addEventListener('click', openSyncModal);
   document.getElementById('btn-theme-toggle')?.addEventListener('click', () => { toggleTheme(); closeSettingsPopover(); });
   document.getElementById('btn-mobile-theme')?.addEventListener('click', toggleTheme);
   document.getElementById('btn-logo-home')?.addEventListener('click', () => navigate('view-today'));
