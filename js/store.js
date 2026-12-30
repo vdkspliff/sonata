@@ -16,6 +16,8 @@ function defaultState() {
   return {
     version: SCHEMA_VERSION,
     theme: 'light',
+    sessionLimit: 0, // 0 = no cap (full set)
+    lastPracticed: {},
     cards: STARTER_CARDS.map(c => ({ ...c, stats: createDefaultStats() })),
     deletedStarterIds: [],
     history: {},
@@ -31,6 +33,8 @@ function migrateState(parsed) {
     ...base,
     ...parsed,
     version: SCHEMA_VERSION,
+    sessionLimit: Number.isFinite(Number(parsed.sessionLimit)) && Number(parsed.sessionLimit) >= 0 ? Number(parsed.sessionLimit) : 0,
+    lastPracticed: { ...(parsed.lastPracticed || {}) },
     earStats: { ...defaultEarStats(), ...(parsed.earStats || {}), byMode: { ...(parsed.earStats?.byMode || {}) } }
   };
 

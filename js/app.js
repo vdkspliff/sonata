@@ -135,6 +135,8 @@ function boot() {
   applyTheme(st.theme || 'light');
   const initialTimbre = st.timbre || getTimbre();
   syncTimbreSelectors(initialTimbre);
+  const selLimit = document.getElementById('sel-session-limit');
+  if (selLimit) selLimit.value = String(st.sessionLimit || 0);
 
   subscribe(updateDueBadge);
 
@@ -185,6 +187,13 @@ function boot() {
 
   document.getElementById('sel-timbre-global')?.addEventListener('change', e => syncTimbreSelectors(e.target.value));
   document.getElementById('sel-timbre-dock')?.addEventListener('change', e => syncTimbreSelectors(e.target.value));
+  document.getElementById('sel-session-limit')?.addEventListener('change', e => {
+    const val = Math.max(0, Number(e.target.value) || 0);
+    getState().sessionLimit = val;
+    saveState({ silent: true });
+    showToast(val === 0 ? 'Session limit: All cards' : `Session limit: ${val} cards`, 'info');
+    if (currentView === 'view-today' && !isStudying()) renderToday();
+  });
 
   document.getElementById('btn-dock-toggle')?.addEventListener('click', () => togglePianoDock());
   document.getElementById('btn-mobile-piano')?.addEventListener('click', () => togglePianoDock());
@@ -238,6 +247,8 @@ function boot() {
     resetState();
     applyTheme(getState().theme || 'light');
     syncTimbreSelectors(getState().timbre || 'piano');
+    const sl = document.getElementById('sel-session-limit');
+    if (sl) sl.value = String(getState().sessionLimit || 0);
     showToast('Progress reset', 'info');
     navigate('view-today');
   });

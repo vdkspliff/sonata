@@ -17,6 +17,7 @@ import { LESSON_CONTENT, getLessonForTopic } from '../js/lessons.js';
 import { renderStaffSVG } from '../js/staff.js';
 import { computeWhiteKeyFrame } from '../js/piano.js';
 import { DRUM_KITS, getDrumKit, setDrumKit, resolveRhythmStepVoice, playRhythm, computeNoteRegisterProfile } from '../js/audio.js';
+import { buildStudyQueue } from '../js/study.js';
 import { esc, clamp, pickNoRepeat } from '../js/utils.js';
 
 test('theory math: A4=440Hz, chords, intervals, scales, modes & transposition', () => {
@@ -347,6 +348,34 @@ test('audio register trim prevents low-end pumping and high-octave harmonic alia
   assert.equal(high.h2Scale, 0);
   assert.equal(high.h3Scale, 0);
   assert.ok(high.hammerScale < mid.hammerScale);
+});
+
+test('study queue: no default 10-card cap, honors limit, rotates least-recently-practiced first', () => {
+  const cards = Array.from({ length: 15 }, (_, i) => ({
+    id: `c${i + 1}`,
+    stats: { state: 0, lastReview: 0, nextReview: 0 }
+  }));
+
+  // Default limit 0 runs full set (all 15 cards)
+  assert.equal(buildStudyQueue(cards, { practice: false, limit: 0 }).length, 15);
+  assert.equal(buildStudyQueue(cards, { practice: true, limit: 0 }).length, 15);
+
+  // Configured limit caps cleanly
+  assert.equal(buildStudyQueue(cards, { practice: false, limit: 10 }).length, 10);
+
+  // Practicing cards c1..c10 pushes them behind unseen c11..c15 on the next session
+  const lastPracticed = {};
+  for (let i = 0; i < 10; i++) lastPracticed[`c${i + 1}`] = 1000 + i;
+  const nextPractice = buildStudyQueue(cards, { practice: true, limit: 5, lastPracticed });
+  assert.deepEqual(nextPractice.map(c => c.id), ['c11', 'c12', 'c13', 'c14', 'c15']);
+
+  // Due review ordering: overdue review cards come before new cards
+  const mixed = [
+    { id: 'new1', stats: { state: 0, lastReview: 0, nextReview: 0 } },
+    { id: 'late', stats: { state: 2, lastReview: 500, nextReview: 100 } },
+    { id: 'soon', stats: { state: 2, lastReview: 600, nextReview: 200 } }
+  ];
+  assert.deepEqual(buildStudyQueue(mixed, { practice: false, limit: 0 }).map(c => c.id), ['late', 'soon', 'new1']);
 });
 
 test('pre-tag sweep: L26 rhythmTap, L34 noteLabels > preferFlats, L60 unordered set, gradingMode & accentMidis', () => {
