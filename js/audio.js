@@ -35,6 +35,7 @@ let hammerBuffer = null;
 let driveCurve = null;
 let unlockBound = false;
 let needsUnlock = true;
+let wasBackgrounded = false;
 let resumeAttemptedWhileStuck = false;
 let lastResumeAttemptAt = 0;
 let recreateRequested = false;
@@ -142,6 +143,7 @@ function configureAudioSession() {
 
 function resetAudioContext() {
   const old = ctx;
+  const oldLimiter = outputLimiter;
   ctx = null;
   masterBus = null;
   outputLimiter = null;
@@ -153,12 +155,35 @@ function resetAudioContext() {
   driveCurve = null;
   activeVoices.clear();
   needsUnlock = true;
+  wasBackgrounded = false;
   resumeAttemptedWhileStuck = false;
   lastResumeAttemptAt = 0;
   recreateRequested = false;
+  if (oldLimiter) {
+    try { oldLimiter.disconnect(); } catch {}
+  }
   if (old && old.state !== 'closed') {
     try { old.close().catch(() => {}); } catch {}
   }
+}
+
+function requestResume(audio) {
+  if (!audio || audio.state === 'running' || audio.state === 'closed') return;
+  const wasInterrupted = audio.state === 'interrupted';
+  lastResumeAttemptAt = Date.now();
+  if (wasInterrupted) resumeAttemptedWhileStuck = true;
+  audio.resume().then(() => {
+    if (ctx !== audio) return;
+    if (audio.state === 'running') {
+      needsUnlock = false;
+      resumeAttemptedWhileStuck = false;
+      recreateRequested = false;
+    } else if (wasInterrupted || audio.state === 'suspended') {
+      resumeAttemptedWhileStuck = true;
+    }
+  }).catch(() => {
+    if (ctx === audio) recreateRequested = true;
+  });
 }
 
 function playSilentUnlockBuffer(audio) {
@@ -173,7 +198,7 @@ function playSilentUnlockBuffer(audio) {
   }
 }
 
-function ensureContext() {
+function ensureContext({ autoResume = true } = {}) {
   if (typeof window === 'undefined') return null;
   configureAudioSession();
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -194,6 +219,9 @@ function ensureContext() {
         recreateRequested = false;
       } else {
         needsUnlock = true;
+        if (created.state === 'interrupted') {
+          wasBackgrounded = true;
+        }
       }
     });
 
@@ -276,44 +304,23 @@ function ensureContext() {
     drumNoiseBuffer = createNoiseBuffer(ctx, 0.45);
     drumComp.connect(outputLimiter);
   }
-  if (ctx.state !== 'running') {
-    const active = ctx;
-    lastResumeAttemptAt = Date.now();
-    active.resume().then(() => {
-      if (ctx === active && active.state === 'running') {
-        needsUnlock = false;
-        resumeAttemptedWhileStuck = false;
-        recreateRequested = false;
-      }
-    }).catch(() => {
-      if (ctx === active) recreateRequested = true;
-    });
+  if (autoResume && ctx.state !== 'running') {
+    requestResume(ctx);
   }
   return ctx;
 }
 
 export function unlockAudio() {
   const stuckLongEnough = resumeAttemptedWhileStuck && (Date.now() - lastResumeAttemptAt > 400);
-  if (ctx && (ctx.state === 'closed' || recreateRequested || (stuckLongEnough && ctx.state !== 'running'))) {
+  // After backgrounding or WebKit interruption, recreating inside a user gesture is the only
+  // reliable way to reattach CoreAudio (WebKit often leaves old contexts stuck or fake-'running').
+  if (ctx && (wasBackgrounded || ctx.state === 'closed' || recreateRequested || (stuckLongEnough && ctx.state !== 'running'))) {
     resetAudioContext();
   }
-  const audio = ensureContext();
+  const audio = ensureContext({ autoResume: false });
   if (!audio) return;
   if (audio.state !== 'running') {
-    const wasInterrupted = audio.state === 'interrupted';
-    lastResumeAttemptAt = Date.now();
-    audio.resume().then(() => {
-      if (ctx === audio && audio.state === 'running') {
-        needsUnlock = false;
-        resumeAttemptedWhileStuck = false;
-        recreateRequested = false;
-      } else if (ctx === audio && wasInterrupted) {
-        resumeAttemptedWhileStuck = true;
-      }
-    }).catch(() => {
-      if (ctx === audio) recreateRequested = true;
-    });
-    if (wasInterrupted) resumeAttemptedWhileStuck = true;
+    requestResume(audio);
   } else {
     needsUnlock = false;
     resumeAttemptedWhileStuck = false;
@@ -322,43 +329,51 @@ export function unlockAudio() {
   playSilentUnlockBuffer(audio);
 }
 
+function markBackgrounded() {
+  if (!ctx) return;
+  stopAllAudio();
+  wasBackgrounded = true;
+  needsUnlock = true;
+}
+
 function tryResumeOnReturn() {
   if (!ctx) return;
+  configureAudioSession();
+  if (wasBackgrounded) {
+    needsUnlock = true;
+    return; // Wait for next trusted user gesture to recreate a clean AudioContext
+  }
   if (ctx.state === 'running') return;
   needsUnlock = true;
-  configureAudioSession();
-  const active = ctx;
-  if (active.state === 'closed') {
-    return; // Wait for next trusted user gesture to recreate
-  }
-  lastResumeAttemptAt = Date.now();
-  active.resume().then(() => {
-    if (ctx === active && active.state === 'running') {
-      needsUnlock = false;
-      resumeAttemptedWhileStuck = false;
-      recreateRequested = false;
-    }
-  }).catch(() => {
-    if (ctx === active) recreateRequested = true;
-  });
+  requestResume(ctx);
 }
 
 if (typeof window !== 'undefined' && !unlockBound) {
   unlockBound = true;
-  // Keep gesture recovery permanently bound so Safari tab switches/interruptions always re-unlock
-  const onGesture = () => {
-    if (ctx && ctx.state === 'running' && !needsUnlock) return;
+  // Keep gesture recovery permanently bound so Safari tab switches/interruptions always re-unlock.
+  // On touch devices, wait for touchend/click/keydown rather than pointerdown/touchstart because
+  // WebKit treats those as guaranteed audio-unlock gestures; keep mouse pointerdown for instant piano play.
+  const onGesture = (e) => {
+    if (e?.type === 'keydown' && (e.metaKey || e.ctrlKey || e.altKey)) return;
+    if (e?.type === 'pointerdown' && e.pointerType !== 'mouse') return;
+    if (ctx && ctx.state === 'running' && !needsUnlock && !wasBackgrounded) return;
     unlockAudio();
   };
   window.addEventListener('pointerdown', onGesture, { capture: true, passive: true });
-  window.addEventListener('touchstart', onGesture, { capture: true, passive: true });
+  window.addEventListener('touchend', onGesture, { capture: true, passive: true });
+  window.addEventListener('mouseup', onGesture, { capture: true, passive: true });
   window.addEventListener('click', onGesture, { capture: true, passive: true });
+  window.addEventListener('keydown', onGesture, { capture: true, passive: true });
 
   document.addEventListener?.('visibilitychange', () => {
-    if (!document.hidden) tryResumeOnReturn();
-    else if (ctx) needsUnlock = true;
+    if (document.hidden) markBackgrounded();
+    else tryResumeOnReturn();
   });
-  window.addEventListener('pageshow', () => tryResumeOnReturn());
+  window.addEventListener('pagehide', markBackgrounded);
+  window.addEventListener('pageshow', (e) => {
+    if (e?.persisted) markBackgrounded();
+    else tryResumeOnReturn();
+  });
   window.addEventListener('focus', () => tryResumeOnReturn());
 }
 
