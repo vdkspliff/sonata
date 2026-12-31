@@ -18,8 +18,8 @@ export const LESSONS_L3 = {
         ]
       },
       {
-        title: 'Bright 3 rungs',
-        body: '<strong>Lydian</strong> (♯4) → <strong>Ionian / Major</strong> → <strong>Mixolydian</strong> (♭7). Each rung lowers exactly one note.',
+        title: 'Parallel vs. relative & bright 3 rungs',
+        body: '<strong>Parallel</strong> = same root (borrow color). <strong>Relative</strong> = same notes. Bright rungs: <strong>Lydian</strong> (♯4) → <strong>Major</strong> → <strong>Mixolydian</strong> (♭7).',
         piano: { startMidi: 60, endMidi: 72, highlights: [60, 62, 64, 66, 67, 69, 71], accentMidis: [66], rootMidi: 60 }
       },
       {
@@ -65,11 +65,11 @@ export const LESSONS_L3 = {
         }
       },
       {
-        title: 'Check 2: Spot Lydian’s core',
+        title: 'Check 2: Spot F Lydian’s core',
         pianoQuiz: {
-          prompt: 'Tap C Lydian’s 4 core notes: <strong>C – E – F♯ – G</strong>.',
-          target: [60, 64, 66, 67],
-          explain: 'F♯ lifts C major directly onto the brightest rung.'
+          prompt: 'Tap F Lydian’s 4 core notes: <strong>F – A – B – C</strong>.',
+          target: [65, 69, 71, 72],
+          explain: 'B♮ (♯4) lifts F major directly onto the brightest rung.'
         }
       }
     ]
@@ -294,9 +294,12 @@ export const LESSONS_L3 = {
       {
         title: 'Check 2: Build open Cmaj7♯11',
         pianoQuiz: {
-          prompt: 'Build no-5th <strong>Cmaj7♯11</strong>: <strong>C – E – F♯ – B</strong>.',
-          target: [60, 64, 66, 71],
-          explain: 'Skipping G gives F♯ clean air between E and B.'
+          prompt: 'Build open <strong>Cmaj7♯11</strong> with ♯11 voiced high: <strong>C3 – E3 – B3 – F♯4</strong>.',
+          startMidi: 48,
+          octaves: 2,
+          target: [48, 52, 59, 66],
+          gradingMode: 'exactMidi',
+          explain: 'Voicing F♯4 an octave above E3 avoids a crunch cluster and lets Lydian sparkle.'
         }
       }
     ]
@@ -461,9 +464,9 @@ export const LESSONS_L3 = {
         ]
       },
       {
-        title: 'Quick bridge: triads → 7th chords',
-        body: 'Every diatonic triad stacks one extra chord tone to become a 7th: <strong>I → Imaj7</strong>, <strong>ii → ii7</strong>, <strong>V → V7</strong>, <strong>vi → vi7</strong>. Borrowed chords simply tilt those same familiar shells.',
-        tip: 'Hear how a single altered note bends a familiar 7th shape.'
+        title: 'Relative vs. parallel minor',
+        body: '<strong>Relative</strong> minor shares the same notes (C major / A minor). <strong>Parallel</strong> minor shares the same root (C major / C minor) — modal interchange borrows from parallel keys.',
+        tip: 'Same root = parallel (steal colors); same notes = relative (same key signature).'
       },
       {
         title: 'The descending 6 → ♭6 sigh',
@@ -515,12 +518,12 @@ export const LESSONS_L3 = {
         }
       },
       {
-        title: 'Check 2: Build borrowed Fm',
+        title: 'Check 2: Build borrowed Gm in D',
         pianoQuiz: {
-          prompt: 'In C major, tap <strong>Fm (F – A♭ – C)</strong>.',
-          target: [53, 56, 60],
+          prompt: 'In D major, tap borrowed minor iv: <strong>Gm (G – B♭ – D)</strong>.',
+          target: [55, 58, 62],
           preferFlats: true,
-          explain: 'F–A♭–C is the bittersweet borrowed minor iv.'
+          explain: 'G–B♭–D is the bittersweet minor iv borrowed from parallel D minor.'
         }
       }
     ]
@@ -585,12 +588,12 @@ export const LESSONS_L3 = {
         }
       },
       {
-        title: 'Check 2: Build ♭VI in C',
+        title: 'Check 2: Build ♭VI in D',
         pianoQuiz: {
-          prompt: 'Tap <strong>A♭ major (A♭ – C – E♭)</strong>.',
-          target: [56, 60, 63],
+          prompt: 'In D major, tap borrowed ♭VI: <strong>B♭ major (B♭ – D – F)</strong>.',
+          target: [58, 62, 65],
           preferFlats: true,
-          explain: 'A♭ is the sweeping ♭VI chord borrowed from C minor.'
+          explain: 'B♭ is the sweeping ♭VI chord borrowed from parallel D minor.'
         }
       }
     ]
@@ -633,7 +636,7 @@ export const LESSONS_L3 = {
       },
       {
         title: 'Clean shoegaze Maj7 bloom',
-        body: 'Put a 5th on the bottom so <strong>Emaj7 → Gmaj7</strong> glows wide without low-end mud.',
+        body: 'Stack an open <strong>Root + 5th</strong> shell on the bottom so <strong>Emaj7 → Gmaj7</strong> glows wide without low-end mud.',
         audio: [
           { label: '♪ Emaj7 → Gmaj7', play: { kind: 'progression', chords: [[40, 47, 56, 59, 63], [43, 50, 59, 62, 66]] } }
         ]
@@ -664,6 +667,18 @@ export const LESSONS_L3 = {
           target: [61, 64, 68],
           explain: 'C♯m shares E with Am while twisting sideways into stark darkness.'
         }
+      },
+      {
+        title: 'Choose Bar 3 (DAW transfer)',
+        audio: [
+          { label: '♪ C → F → Fm → C (borrowed iv)', play: { kind: 'progression', chords: [[48, 60, 64, 67], [53, 60, 65, 69], [53, 56, 60, 65], [48, 60, 64, 67]], preferFlats: true } }
+        ],
+        quiz: {
+          prompt: 'Your C → F → ? → C loop feels too predictable. Which chord adds the aching borrowed-shadow sigh on Bar 3?',
+          options: ['Fm (borrowed minor iv)', 'G major (plain V)', 'C major (stay on I)'],
+          answer: 0,
+          explain: 'Lowering A to A♭ turns F major into borrowed minor iv (Fm), pulling tenderly back to C.'
+        }
       }
     ]
   },
@@ -679,8 +694,8 @@ export const LESSONS_L3 = {
         ]
       },
       {
-        title: 'Plant a temporary leading tone',
-        body: 'Up a P5 from any target, plant a chromatic 3rd one half step below its root: <strong>G♯→A</strong>, <strong>F♯→G</strong>, or <strong>B♭→A</strong>.',
+        title: 'Plant a temporary pull note',
+        body: 'Most secondary dominants raise a chromatic 3rd below the target root (<strong>V/V: F♯→G</strong>, <strong>V/vi: G♯→A</strong>). <strong>V/IV (C7→F)</strong> lowers the 7th (<strong>B→B♭</strong>) to pull down to F’s 3rd (A).',
         piano: { startMidi: 52, endMidi: 64, highlights: [52, 56, 59, 62], accentMidis: [56], rootMidi: 52 }
       },
       {
@@ -806,12 +821,14 @@ export const LESSONS_L3 = {
         }
       },
       {
-        title: 'Check 2: Rootless Cmaj9 upper structure',
+        title: 'Check 2: Rootless Gmaj9 upper structure',
         pianoQuiz: {
-          prompt: 'Over a bass C, build the 4-note upper glow of <strong>Cmaj9</strong>: <strong>E – G – B – D</strong>.',
-          target: [64, 67, 71, 74],
+          prompt: 'Over a bass G, build <strong>Gmaj9</strong>’s upper glow: <strong>B3 – D4 – F♯4 – A4</strong>.',
+          startMidi: 53,
+          octaves: 2,
+          target: [59, 62, 66, 69],
           gradingMode: 'exactMidi',
-          explain: 'E–G–B–D supplies 3–5–7–9 over low C.'
+          explain: 'B–D–F♯–A (Bm7) supplies 3–5–7–9 over low G.'
         }
       }
     ]
@@ -876,11 +893,11 @@ export const LESSONS_L3 = {
         }
       },
       {
-        title: 'Check 2: Build G7’s guide tones',
+        title: 'Check 2: Build D7’s guide tones',
         pianoQuiz: {
-          prompt: 'Tap the two guide tones of <strong>G7</strong>: <strong>B and F</strong>.',
-          target: [59, 65],
-          explain: 'B (3rd) and F (♭7) carry G7’s entire identity.'
+          prompt: 'Tap the two guide tones of <strong>D7</strong>: <strong>F♯ and C</strong>.',
+          target: [66, 72],
+          explain: 'F♯ (3rd) and C (♭7) carry D7’s tritone pull straight into G.'
         }
       }
     ]
@@ -1090,12 +1107,23 @@ export const LESSONS_L3 = {
         }
       },
       {
-        title: 'Check 2: Build C7 (V/IV)',
+        title: 'Check 2: Build E7 (V/vi)',
         pianoQuiz: {
-          prompt: 'Tap <strong>C7 (C – E – G – B♭)</strong>.',
-          target: [60, 64, 67, 70],
-          preferFlats: true,
-          explain: 'C7 aims straight into F major (IV).'
+          prompt: 'Tap <strong>E7 (E – G♯ – B – D)</strong> aiming into A minor.',
+          target: [64, 68, 71, 74],
+          explain: 'E7 uses chromatic G♯ to slingshot straight into Am.'
+        }
+      },
+      {
+        title: 'Swap Bar 2 (DAW transfer)',
+        audio: [
+          { label: '♪ Dm7 → D♭7 → Cmaj7', play: { kind: 'progression', chords: [[50, 60, 65, 69], [49, 59, 65, 68], [48, 59, 64, 67]], preferFlats: true } }
+        ],
+        quiz: {
+          prompt: 'In Dm7 → ? → Cmaj7, you want a smooth chromatic bass slide down into C instead of jumping from G. What swaps in for G7?',
+          options: ['D♭7 (tritone sub, shares B/F)', 'Em7 (diatonic iii)', 'F major (plagal IV)'],
+          answer: 0,
+          explain: 'D♭7 preserves G7’s exact tritone tension (F–C♭/B) while gliding the bass chromatically D♭ → C.'
         }
       }
     ]
@@ -1436,15 +1464,14 @@ export const LESSONS_L3 = {
         }
       },
       {
-        title: 'Check 2: Build Gm/C upper structure',
+        title: 'Check 2: Build Am/D upper structure',
         pianoQuiz: {
-          prompt: 'Over an implied bass <strong>C</strong>, tap <strong>Gm</strong> (<strong>G4 – B♭4 – D5</strong>) to create wide <strong>Cm9</strong>.',
+          prompt: 'Over an implied bass <strong>D</strong>, tap <strong>Am (A4 – C5 – E5)</strong> to create wide <strong>Dm9</strong>.',
           startMidi: 60,
           octaves: 2,
-          target: [67, 70, 74],
+          target: [69, 72, 76],
           gradingMode: 'exactMidi',
-          preferFlats: true,
-          hint: 'G4–B♭4–D5 supplies the 5th, ♭7th, and 9th above low C.'
+          explain: 'A–C–E supplies the 5th, ♭7th, and 9th above low D.'
         }
       }
     ]

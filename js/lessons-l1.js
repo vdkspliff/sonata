@@ -510,6 +510,18 @@ export const LESSONS_L1 = {
           answer: 1,
           explain: 'Dynamic and textural contrast makes the loud chorus feel twice as huge.'
         }
+      },
+      {
+        title: 'Fix the flat loop (DAW transfer)',
+        audio: [
+          { label: '♪ Flat equal-velocity phrase', play: { kind: 'scale', midis: [60, 62, 64, 67, 69] } }
+        ],
+        quiz: {
+          prompt: 'This MIDI line sits flat at 100% velocity before your chorus drop. Which fix makes Beat 1 hit hardest?',
+          options: ['Push every note to 127 velocity', 'Dip pre-chorus notes soft, then swell up', 'Duplicate the track at 100% volume'],
+          answer: 1,
+          explain: 'Pulling energy down right before a section lets the chorus jump out without clipping.'
+        }
       }
     ]
   },
@@ -1180,6 +1192,238 @@ export const LESSONS_L1 = {
           ],
           answer: 0,
           explain: 'Half-time puts the snare on beat 3, creating massive open space and sludge weight.'
+        }
+      }
+    ]
+  },
+
+  'rm-sixths-m7': {
+    duration: '4 min',
+    slides: [
+      {
+        title: 'Wide, singing leaps',
+        body: 'Beyond the 5th lie the emotional melody leaps: <strong>m6</strong> (8), <strong>M6</strong> (9), and <strong>m7</strong> (10 semitones).',
+        audio: [
+          { label: '♪ m6 (C → A♭)', play: { kind: 'interval', midis: [60, 68], preferFlats: true } },
+          { label: '♪ M6 (C → A)', play: { kind: 'interval', midis: [60, 69] } },
+          { label: '♪ m7 (C → B♭)', play: { kind: 'interval', midis: [60, 70], preferFlats: true } }
+        ]
+      },
+      {
+        title: 'Three interval anchors',
+        body: '<strong>m6</strong> (8) longs cinematically; <strong>M6</strong> (9) feels sweet and nostalgic; <strong>m7</strong> (10) opens bluesy and soulful.',
+        piano: { startMidi: 60, endMidi: 72, highlights: [60, 68, 69, 70], rootMidi: 60, preferFlats: true },
+        tip: 'Note: M6 shares the same piano key as 𝄫7 inside diminished 7th chords.'
+      },
+      {
+        title: 'Longing m6 vs. nostalgic M6',
+        body: 'One single half step turns dramatic yearning into warm, soaring melody.',
+        compareMode: true,
+        audio: [
+          { label: 'A: Minor 6th (C → A♭)', play: { kind: 'interval', midis: [60, 68], preferFlats: true } },
+          { label: 'B: Major 6th (C → A)', play: { kind: 'interval', midis: [60, 69] } }
+        ]
+      },
+      {
+        title: 'Reach up to a Major 6th',
+        guidedTouch: {
+          instruction: 'C4 is held. Tap <strong>A4</strong> (9 semitones up) to hear the sweet Major 6th.',
+          heldMidis: [60],
+          targetMidi: 69,
+          onSuccessAudio: { kind: 'interval', midis: [60, 69] },
+          successText: 'That open, nostalgic leap is the Major 6th — same key as B𝄫 in C°7.'
+        }
+      },
+      {
+        title: 'Soulful minor 7th (m7)',
+        body: 'Two half steps shy of the octave, <strong>m7</strong> softens the edge of M7 into relaxed warmth.',
+        audio: [
+          { label: '♪ Minor 7th (C → B♭)', play: { kind: 'interval', midis: [60, 70], preferFlats: true } }
+        ]
+      },
+      {
+        title: '6ths inside real chords',
+        body: 'Hear how m6 colors bittersweet minor progressions while m7 crowns velvety 7th chords.',
+        audio: [
+          { label: '♪ C → Fm → C7 → F', play: { kind: 'progression', chords: [[48, 60, 64, 67], [53, 56, 60, 65], [48, 58, 64, 67], [53, 57, 60, 65]], preferFlats: true } }
+        ]
+      },
+      {
+        title: 'Check 1: Blind ear check',
+        audio: [
+          { label: '♪ Listen carefully', play: { kind: 'interval', midis: [60, 69] } }
+        ],
+        quiz: {
+          prompt: 'Which wide interval did you just hear?',
+          options: ['Minor 6th (8 st)', 'Major 6th (9 st)', 'Minor 7th (10 st)', 'Octave (12 st)'],
+          answer: 1,
+          explain: 'C → A spans 9 semitones — the bright, soaring Major 6th.'
+        }
+      },
+      {
+        title: 'Check 2: Build Minor 7th (m7)',
+        pianoQuiz: {
+          prompt: 'Tap <strong>C4 – B♭4</strong> (10 semitones) to build a Minor 7th.',
+          target: [60, 70],
+          preferFlats: true,
+          explain: 'B♭ sits two half steps below C5, giving m7 its relaxed bluesy pull.'
+        }
+      }
+    ]
+  },
+
+  'rm-sixteenths': {
+    duration: '4 min',
+    slides: [
+      {
+        title: 'Split every beat into four',
+        body: '<strong>16th notes</strong> slice each quarter beat into four equal slots: <strong>1 e &amp; a</strong> — 16 slots per 4/4 bar.',
+        audio: [
+          { label: '♪ Straight 16th pulse', play: { kind: 'rhythm', pattern: [3, 1, 1, 1, 2, 1, 1, 1, 3, 1, 1, 1, 2, 1, 1, 1], bpm: 92, subdivision: 4, groups: [4, 4, 4, 4] } }
+        ]
+      },
+      {
+        title: 'Why 16ths unlock real DAW pockets',
+        body: 'Hi-hat rolls, funk basslines, and true <strong>ghost snares</strong> live on the “e” and “a” slots between eighth notes.',
+        tip: 'Count “1-e-&-a, 2-e-&-a, 3-e-&-a, 4-e-&-a” out loud.'
+      },
+      {
+        title: 'Straight 8ths vs. 16th ghost groove',
+        body: 'Adding subtle ghost hits on the “a” slots launches the beat smoothly into the next downbeat.',
+        compareMode: true,
+        audio: [
+          { label: 'A: Plain 8ths (no ghost notes)', play: { kind: 'rhythm', pattern: [3, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0], bpm: 92, subdivision: 4, groups: [4, 4, 4, 4] } },
+          { label: 'B: 16th ghost groove (“a” pickups)', play: { kind: 'rhythm', pattern: [3, 0, { voice: 'hat', vel: 0.45 }, 0, { voice: 'snare', vel: 0.84, offsetMs: 6 }, 0, 0, { voice: 'snare', vel: 0.32 }, 3, 0, { voice: 'hat', vel: 0.45 }, 0, { voice: 'snare', vel: 0.84, offsetMs: 6 }, 0, 0, { voice: 'snare', vel: 0.34 }], bpm: 92, subdivision: 4, groups: [4, 4, 4, 4], swing: 0.54 } }
+        ]
+      },
+      {
+        title: 'Tap a 16th-note ghost pocket',
+        body: 'Place main kicks on <strong>1</strong> &amp; <strong>3</strong>, snares on <strong>2</strong> &amp; <strong>4</strong>, and ghost pickups on <strong>a of 2</strong> &amp; <strong>a of 4</strong>.',
+        rhythmTap: {
+          slots: 16,
+          groups: [4, 4, 4, 4],
+          labels: ['1', 'e', '&', 'a', '2', 'e', '&', 'a', '3', 'e', '&', 'a', '4', 'e', '&', 'a'],
+          targetIndices: [0, 4, 7, 8, 12, 15],
+          prompt: 'Tap <strong>1</strong>, <strong>2</strong>, <strong>a of 2</strong>, <strong>3</strong>, <strong>4</strong>, and <strong>a of 4</strong>.'
+        }
+      },
+      {
+        title: 'Anticipated bass & funk skips',
+        body: 'Drop a kick or bass note onto <strong>“a” of 4</strong> right before beat 1 to pull the entire track forward.',
+        audio: [
+          { label: '♪ Funky 16th kick anticipation', play: { kind: 'rhythm', pattern: [3, 0, 0, 1, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 0, 1], bpm: 96, subdivision: 4, groups: [4, 4, 4, 4] } }
+        ]
+      },
+      {
+        title: 'Keep ghost hits quiet',
+        body: 'In your piano roll, pull ghost snare velocity down to <strong>25–45%</strong> so they glue the pocket without stealing the backbeat.',
+        tip: 'Soft ghost notes make simple grooves feel pro immediately.'
+      },
+      {
+        title: 'Check 1: Blind ear check',
+        audio: [
+          { label: '♪ Listen carefully', play: { kind: 'rhythm', pattern: [3, 0, 1, 1, 2, 0, 1, 1, 3, 0, 1, 1, 2, 0, 1, 1], bpm: 92, subdivision: 4, groups: [4, 4, 4, 4] } }
+        ],
+        quiz: {
+          prompt: 'Which subdivision grid powers this brisk chattering hi-hat pocket?',
+          options: ['Half notes (2 slots)', 'Quarter notes (4 slots)', 'Eighth notes (8 slots)', 'Sixteenth notes (16 slots)'],
+          answer: 3,
+          explain: 'Four subdivisions per beat across four beats gives a 16-slot sixteenth-note grid.'
+        }
+      },
+      {
+        title: 'Check 2: Counting 16th slots',
+        quiz: {
+          prompt: 'How do you count the four equal 16th slots inside a single beat?',
+          options: ['1 – & – 2 – &', '1 – e – & – a', '1 – trip – let', '1 – 2 – 3'],
+          answer: 1,
+          explain: '“1 e & a” divides one quarter beat cleanly into four equal sixteenth slots.'
+        }
+      }
+    ]
+  },
+
+  'rm-swing-triplets': {
+    duration: '4 min',
+    slides: [
+      {
+        title: 'Bend the straight grid',
+        body: '<strong>Swing</strong> delays every off-beat slightly toward the next beat, turning stiff marches into head-nodding bounce.',
+        audio: [
+          { label: '♪ Triplet shuffle feel', play: { kind: 'rhythm', pattern: [3, 0, 1, 2, 0, 1, 3, 0, 1, 2, 0, 1], bpm: 98, subdivision: 3, groups: [3, 3, 3, 3] } }
+        ]
+      },
+      {
+        title: 'Triplets (3 per beat)',
+        body: 'A triplet divides one beat into <strong>three equal slots</strong> (<em>1-trip-let</em>). Skipping the middle slot creates classic <strong>swing / shuffle</strong>.',
+        tip: 'In your DAW piano roll, switch snap to 1/8T or 1/16T for true triplet bounce.'
+      },
+      {
+        title: 'Straight 8ths vs. triplet shuffle',
+        body: 'Hear the exact same beat transform from stiff equality into relaxed blues/lo-fi sway.',
+        compareMode: true,
+        audio: [
+          { label: 'A: Straight 8ths (50% even)', play: { kind: 'rhythm', pattern: [3, 1, 2, 1, 3, 1, 2, 1], bpm: 98, subdivision: 2, groups: [2, 2, 2, 2] } },
+          { label: 'B: Swung shuffle (~66% triplet)', play: { kind: 'rhythm', pattern: [3, 0, 1, 2, 0, 1, 3, 0, 1, 2, 0, 1], bpm: 98, subdivision: 3, groups: [3, 3, 3, 3] } }
+        ]
+      },
+      {
+        title: 'Skip the middle triplet slot',
+        body: 'Tap the <strong>long–short</strong> shuffle hits: beat 1, “let” of 1, beat 2, and “let” of 2.',
+        rhythmTap: {
+          slots: 6,
+          groups: [3, 3],
+          labels: ['1', 'trip', 'let', '2', 'trip', 'let'],
+          targetIndices: [0, 2, 3, 5],
+          prompt: 'Tap <strong>1</strong>, <strong>let</strong>, <strong>2</strong>, and <strong>let</strong> to lock the swung shuffle.'
+        }
+      },
+      {
+        title: 'DAW swing percentages (54%–66%)',
+        body: '<strong>50%</strong> is perfectly straight. <strong>54–58%</strong> gives subtle boom-bap/house pocket; <strong>66%</strong> locks into full triplet shuffle.',
+        audio: [
+          { label: '♪ Subtle 57% pocket swing', play: { kind: 'rhythm', pattern: [3, { voice: 'hat', vel: 0.42 }, { voice: 'snare', vel: 0.82, offsetMs: 6 }, { voice: 'hat', vel: 0.44 }, 3, { voice: 'hat', vel: 0.42 }, { voice: 'snare', vel: 0.82, offsetMs: 6 }, { voice: 'hat', vel: 0.44 }], bpm: 98, subdivision: 2, groups: [2, 2, 2, 2], swing: 0.57 } }
+        ],
+        tip: 'Apply swing to hi-hats and chords while leaving heavy kicks straight if you want drag.'
+      },
+      {
+        title: 'Flowing triplet fills',
+        body: 'Filling all three triplet slots on snares or hats creates rushing momentum right before beat 1.',
+        audio: [
+          { label: '♪ Full triplet roll (3-3-3-3)', play: { kind: 'rhythm', pattern: [3, 1, 1, 2, 1, 1, 3, 1, 1, 2, 1, 1], bpm: 100, subdivision: 3, groups: [3, 3, 3, 3] } }
+        ]
+      },
+      {
+        title: 'Check 1: Blind ear check',
+        audio: [
+          { label: '♪ Listen carefully', play: { kind: 'rhythm', pattern: [3, 0, 1, 2, 0, 1, 3, 0, 1, 2, 0, 1], bpm: 98, subdivision: 3, groups: [3, 3, 3, 3] } }
+        ],
+        quiz: {
+          prompt: 'Which feel did you just hear?',
+          options: ['Straight 4/4 pulse', 'Swung triplet shuffle', '5/4 odd meter', 'Double-time punk beat'],
+          answer: 1,
+          explain: 'Skipping the middle slot of each triplet creates the long–short shuffle lilt.'
+        }
+      },
+      {
+        title: 'Check 2: DAW swing sweet spot',
+        quiz: {
+          prompt: 'Which swing percentage gives a classic subtle boom-bap or house pocket?',
+          options: ['50% (completely straight)', '54–58% (subtle bounce)', '100% (all notes stacked)', '0% (off)'],
+          answer: 1,
+          explain: '54–58% nudges off-beats gently without flipping into a full 66% triplet shuffle.'
+        }
+      },
+      {
+        title: 'Fix the stiff loop (DAW transfer)',
+        audio: [
+          { label: '♪ Stiff 4-bar march', play: { kind: 'rhythm', pattern: [3, 1, 2, 1, 3, 1, 2, 1], bpm: 98, subdivision: 2, groups: [2, 2, 2, 2] } }
+        ],
+        quiz: {
+          prompt: 'Your lo-fi loop feels stiff in the piano roll. Which quick edit turns it into a head-nodding pocket?',
+          options: ['Add 54–58% swing & soften off-beat velocities', 'Boost kick velocity to 127 on every hit', 'Snap everything tighter to 50% straight'],
+          answer: 0,
+          explain: 'Light swing plus softer off-beats adds human bounce instantly without rewriting notes.'
         }
       }
     ]

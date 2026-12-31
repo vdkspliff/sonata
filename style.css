@@ -744,7 +744,7 @@ input:focus, textarea:focus, select:focus {
 .track-card.is-harmony i, .track-card.is-harmony .xp-fill { background: var(--sage); }
 .track-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-3); margin-top: 6px; font-variant-numeric: tabular-nums; }
 
-.rm-levels { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.rm-levels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
 .rm-lv-card { padding: 12px 13px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); text-align: left; cursor: pointer; }
 .rm-lv-card > div:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
 .rm-lv-card strong { font-size: 13.5px; }
@@ -753,6 +753,7 @@ input:focus, textarea:focus, select:focus {
 .rm-lv-card.lv-l1 .xp-fill { background: var(--sage); }
 .rm-lv-card.lv-l2 .xp-fill { background: var(--accent); }
 .rm-lv-card.lv-l3 .xp-fill { background: var(--lab-sev); }
+.rm-lv-card.lv-l4 .xp-fill { background: #BE185D; }
 .rm-lv-card.lv-lr .xp-fill { background: #64748B; }
 .rm-lv-card.lv-ls .xp-fill { background: #6366F1; }
 .rm-lv-card.lv-lp .xp-fill { background: #0D9488; }
@@ -778,6 +779,8 @@ input:focus, textarea:focus, select:focus {
 .lv-pill.lv-l1 { background: var(--sage-soft); color: var(--sage); }
 .lv-pill.lv-l2 { background: var(--accent-soft); color: var(--accent); }
 .lv-pill.lv-l3 { background: var(--lab-sev-bg); color: var(--lab-sev); }
+.lv-pill.lv-l4 { background: rgba(190, 24, 93, 0.14); color: #BE185D; }
+html[data-theme="dark"] .lv-pill.lv-l4 { color: #F9A8D4; }
 .lv-pill.lv-lr { background: var(--surface-3); color: var(--text-2); }
 .lv-pill.lv-ls { background: rgba(99, 102, 241, 0.14); color: #4F46E5; }
 html[data-theme="dark"] .lv-pill.lv-ls { color: #A5B4FC; }
@@ -1250,7 +1253,9 @@ body.is-in-lesson .piano-dock { left: 0; }
 .pr-grid {
   border: 1px solid var(--border-strong);
   border-radius: 10px;
-  overflow: hidden;
+  max-height: 290px;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
   background: var(--surface-2);
 }
 .pr-row {

@@ -183,7 +183,7 @@ export const LESSONS_LR = {
       },
       {
         title: 'Active sight-count drill',
-        body: 'Watch each beamed pair light up as you count <em>“1–rest–&–2–&–3–rest–&”</em>.',
+        body: 'Watch each beat light up as you count <em>“1 – (rest) – 2 – & – 3 – (rest) – 4 – (rest)”</em>.',
         audio: [
           { label: '♪ Practice bar @96 BPM', play: { kind: 'rhythm', pattern: [3, 0, 1, 1, 2, 0, 1, 0], bpm: 96, subdivision: 2, groups: [2, 2, 2, 2] } }
         ]
@@ -299,11 +299,11 @@ export const LESSONS_LR = {
       },
       {
         title: 'With key signature vs. missing',
-        body: 'Drop F♯ and C♯ from D major and the whole melody drifts into D Dorian.',
+        body: 'Drop F♯ and C♯ from D major and the whole melody drifts into a moody minor sound.',
         compareMode: true,
         audio: [
           { label: 'A: D Major (F♯ & C♯)', play: { kind: 'scale', midis: [62, 64, 66, 67, 69, 71, 73, 74] } },
-          { label: 'B: Missing sharps (D Dorian)', play: { kind: 'scale', midis: [62, 64, 65, 67, 69, 71, 72, 74] } }
+          { label: 'B: Missing sharps (moody minor sound)', play: { kind: 'scale', midis: [62, 64, 65, 67, 69, 71, 72, 74] } }
         ]
       },
       {
@@ -333,7 +333,7 @@ export const LESSONS_LR = {
         ],
         quiz: {
           prompt: 'Which scale did you just hear?',
-          options: ['Correct D major (with F♯ & C♯)', 'Missing key signature (D Dorian)', 'Chromatic 12-note climb', 'Flat pentatonic box'],
+          options: ['Correct D major (with F♯ & C♯)', 'Missing key signature (moody minor)', 'Chromatic 12-note climb', 'Flat pentatonic box'],
           answer: 0,
           explain: 'Bright F♯ and the C♯ → D leading tone confirm D major.'
         }

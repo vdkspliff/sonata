@@ -17,8 +17,8 @@ export const LESSONS_LP = {
       },
       {
         title: 'The bassline cheat code',
-        body: 'Copy the lowest root of every chord onto a bass track and drop it 1–2 octaves. Add simple rhythm and the low end locks instantly.',
-        tip: 'Keep bass roots mono and give them space below mid chords.'
+        body: 'Copy the lowest root of every chord onto a bass track and drop it into <strong>C1–C2</strong>. Add simple rhythm and the low end locks instantly.',
+        tip: 'Sonata & FL Studio label Middle C as C4; Ableton & Logic label it C3.'
       },
       {
         title: 'Blocky roots vs. octave-dropped bass',
@@ -30,13 +30,13 @@ export const LESSONS_LP = {
         ]
       },
       {
-        title: 'Copy the root down an octave',
+        title: 'Copy the root down to bass (C2)',
         guidedTouch: {
-          instruction: 'C4–E4–G4 is held for your chord track. Tap <strong>C3</strong> to paste the root one octave lower for bass.',
-          heldMidis: [60, 64, 67],
-          targetMidi: 48,
-          onSuccessAudio: { kind: 'chord', midis: [48, 60, 64, 67] },
-          successText: 'Locked in! That octave drop anchors the chord without crowding the middle.'
+          instruction: 'E3–G3 is held for your chord bed. Tap <strong>C2</strong> (sub-bass octave) to lock the root cleanly underneath.',
+          heldMidis: [52, 55],
+          targetMidi: 36,
+          onSuccessAudio: { kind: 'chord', midis: [36, 52, 55] },
+          successText: 'Locked in! Bass in C2 leaves clear air below your chord bed.'
         }
       },
       {
@@ -66,12 +66,24 @@ export const LESSONS_LP = {
       {
         title: 'Check 2: Build the bass + chord anchor',
         pianoQuiz: {
-          prompt: 'Tap <strong>C3</strong> (copied bass root) plus the top chord tones <strong>E4 – G4</strong>.',
-          startMidi: 48,
+          prompt: 'Tap <strong>C2</strong> (bass root) plus the chord tones <strong>E3 – G3</strong>.',
+          startMidi: 36,
           octaves: 2,
-          target: [48, 64, 67],
+          target: [36, 52, 55],
           gradingMode: 'exactMidi',
-          hint: 'C3 is the low C on the left; E4 and G4 sit in the upper octave.'
+          hint: 'C2 is the bottom-left key; E3 and G3 sit in the upper octave.'
+        }
+      },
+      {
+        title: 'Fix the empty bass slot (DAW transfer)',
+        audio: [
+          { label: '♪ Floating chords (no bass root)', play: { kind: 'progression', chords: [[60, 64, 67], [60, 65, 69], [59, 62, 67], [60, 64, 67]] } }
+        ],
+        quiz: {
+          prompt: 'Your 4-bar chord loop feels thin and weightless in a blank DAW project. What is the fastest fix?',
+          options: ['Copy each chord’s root note down into C1–C2 bass', 'Add random notes two octaves higher', 'Delete the 3rd from every chord and turn up reverb'],
+          answer: 0,
+          explain: 'Pasting chord roots down to C1–C2 immediately locks harmonic weight under mid chords.'
         }
       }
     ]
@@ -98,18 +110,18 @@ export const LESSONS_LP = {
         compareMode: true,
         audio: [
           { label: 'A: Robotic straight 8ths', play: { kind: 'rhythm', pattern: [3, 3, 2, 2, 3, 3, 2, 2], bpm: 108, subdivision: 2, groups: [2, 2, 2, 2] } },
-          { label: 'B: Accented groove + rests', play: { kind: 'rhythm', pattern: [3, 0, 1, 1, 2, 0, 1, 1], bpm: 108, subdivision: 2, groups: [2, 2, 2, 2] } }
+          { label: 'B: Humanized pocket (vel + swing + nudge)', play: { kind: 'rhythm', pattern: [3, 0, { voice: 'hat', vel: 0.42 }, { voice: 'snare', vel: 0.30 }, { voice: 'snare', vel: 0.84, offsetMs: 10 }, 0, { voice: 'hat', vel: 0.50 }, { voice: 'snare', vel: 0.32 }], bpm: 108, subdivision: 2, groups: [2, 2, 2, 2], swing: 0.56 } }
         ]
       },
       {
-        title: 'Tuck in the ghost hits',
-        body: 'Tap beats <strong>1</strong> (slot 1), <strong>3</strong> (slot 5), and the quiet off-beat pickup on <strong>&amp; of 2</strong> (slot 4) and <strong>&amp; of 4</strong> (slot 8).',
+        title: 'Tuck in 16th-note ghost hits',
+        body: 'Tap kicks on <strong>1</strong> &amp; <strong>3</strong>, plus quiet ghost snare hits on <strong>“a” of 2</strong> and <strong>“a” of 4</strong> across a 16-slot grid.',
         rhythmTap: {
-          slots: 8,
-          groups: [2, 2, 2, 2],
-          labels: ['1', '&', '2', '&', '3', '&', '4', '&'],
-          targetIndices: [0, 3, 4, 7],
-          prompt: 'Tap <strong>1</strong>, <strong>&amp; of 2</strong>, <strong>3</strong>, and <strong>&amp; of 4</strong> to add off-beat ghost bounce.'
+          slots: 16,
+          groups: [4, 4, 4, 4],
+          labels: ['1', 'e', '&', 'a', '2', 'e', '&', 'a', '3', 'e', '&', 'a', '4', 'e', '&', 'a'],
+          targetIndices: [0, 7, 8, 15],
+          prompt: 'Tap <strong>1</strong>, <strong>a of 2</strong>, <strong>3</strong>, and <strong>a of 4</strong> for true 16th-note ghost bounce.'
         }
       },
       {
@@ -121,7 +133,7 @@ export const LESSONS_LP = {
         title: 'Ghost notes between backbeats',
         body: 'Quiet snare taps tucked between beats 2 and 4 fill empty air without overpowering the main hit.',
         audio: [
-          { label: '♪ Backbeat + tucked ghost taps', play: { kind: 'rhythm', pattern: [3, 1, 2, 1, 3, 1, 2, 1], bpm: 104, subdivision: 2, groups: [2, 2, 2, 2] } }
+          { label: '♪ Backbeat + quiet ghost snares', play: { kind: 'rhythm', pattern: [3, { voice: 'hat', vel: 0.40 }, { voice: 'snare', vel: 0.84, offsetMs: 8 }, { voice: 'snare', vel: 0.28 }, 3, { voice: 'hat', vel: 0.40 }, { voice: 'snare', vel: 0.84, offsetMs: 8 }, { voice: 'snare', vel: 0.32 }], bpm: 104, subdivision: 2, groups: [2, 2, 2, 2], swing: 0.56 } }
         ]
       },
       {
@@ -175,11 +187,11 @@ export const LESSONS_LP = {
       {
         title: 'Clear the muddy low middle',
         guidedTouch: {
-          instruction: 'High-passing frees the bottom so the upper voicing shines. Tap <strong>E4</strong> above held C3 and G4.',
-          heldMidis: [48, 67],
-          targetMidi: 64,
-          onSuccessAudio: { kind: 'chord', midis: [48, 64, 67] },
-          successText: 'Clean air between bass and harmony—zero rumble clutter.'
+          instruction: 'High-passing non-bass tracks above 100–150 Hz protects bass in <strong>C1–C2</strong>. Tap <strong>E3</strong> above held C2 and G3.',
+          heldMidis: [36, 55],
+          targetMidi: 52,
+          onSuccessAudio: { kind: 'chord', midis: [36, 52, 55] },
+          successText: 'Clean air between C2 bass and the mid chord bed.'
         }
       },
       {
@@ -195,9 +207,9 @@ export const LESSONS_LP = {
         ]
       },
       {
-        title: 'Check 1: Blind ear check',
+        title: 'Check 1: Diagnostic check',
         audio: [
-          { label: '♪ Listen carefully', play: { kind: 'chord', midis: [48, 60, 64, 67, 71] } }
+          { label: '♪ Compare clean reference', play: { kind: 'chord', midis: [36, 52, 55, 59, 74] } }
         ],
         quiz: {
           prompt: 'Which two tracks should usually NOT be high-passed at 100–150 Hz?',
@@ -222,40 +234,40 @@ export const LESSONS_LP = {
     duration: '5 min',
     slides: [
       {
-        title: 'Fix masking before touching EQ',
-        body: 'Masking happens when two instruments fight for the exact same frequency band. Solve it in arrangement first, then carve tiny pockets with EQ.',
+        title: 'Carving EQ pockets & stereo space',
+        body: 'Once your arrangement roles are clear, subtle <strong>mirror EQ</strong> cuts and strict <strong>mono low-end</strong> stop kick, bass, and pads from masking each other.',
         audio: [
-          { label: '♪ Separated octave lanes', play: { kind: 'chord', midis: [36, 52, 55, 59, 74] } }
+          { label: '♪ Punchy low anchor reference', play: { kind: 'chord', midis: [36, 52, 55, 59, 74] } }
         ]
       },
       {
-        title: 'Assign strict octave lanes',
-        body: 'Keep sub-bass in <strong>C1–C2</strong>, mid-bass and chords in <strong>C3–C4</strong>, and leads or arps in <strong>C4–C6</strong>. Never pile three parts in one octave.',
-        tip: 'Octave separation works before a single plugin loads.'
+        title: 'Kick vs. bass frequency pockets',
+        body: 'If your kick punches hardest at <strong>60 Hz</strong>, carve 2–3 dB at 60 Hz on the bass. Let the bass own <strong>120–150 Hz</strong> warmth instead.',
+        tip: 'Sonata & FL Studio label Middle C as C4; Ableton & Logic label it C3.'
       },
       {
-        title: 'Masking pile-up vs. clean lanes',
-        body: 'Compare notes jammed into one narrow band against the exact same notes split across clean lanes.',
+        title: 'Unbalanced lows vs. clear pocket',
+        body: 'Hear how freeing the low center lets both kick attack and harmonic warmth translate clearly.',
         compareMode: true,
         audio: [
-          { label: 'A: Narrow masking pile', play: { kind: 'chord', midis: [48, 52, 55, 59, 60] } },
-          { label: 'B: Wide separated lanes', play: { kind: 'chord', midis: [36, 52, 55, 59, 74] } }
+          { label: 'A: Fighting low-mid buildup', play: { kind: 'progression', chords: [[48, 52, 55, 59], [48, 52, 55, 59]] } },
+          { label: 'B: Carved open focus', play: { kind: 'progression', chords: [[36, 55, 59, 74], [36, 55, 59, 74]] } }
         ]
       },
       {
-        title: 'Place the top lead lane',
+        title: 'Leave space above the sub pocket',
         guidedTouch: {
-          instruction: 'Sub C2 and mid E3–G3–B3 are locked. Tap <strong>D5</strong> to place the lead cleanly in the top lane.',
-          heldMidis: [52, 55, 59],
-          targetMidi: 74,
-          onSuccessAudio: { kind: 'chord', midis: [36, 52, 55, 59, 74] },
-          successText: 'Three crisp frequency lanes—zero fighting, instant width.'
+          instruction: 'Kick & sub own <strong>C2 (65 Hz)</strong>. Tap <strong>D4</strong> to keep upper sparkle well above the low-mid carve zone.',
+          heldMidis: [52, 55],
+          targetMidi: 62,
+          onSuccessAudio: { kind: 'chord', midis: [36, 52, 55, 62] },
+          successText: 'Small cuts + clean frequency separation beat giant +10 dB boosts.'
         }
       },
       {
         title: 'Complementary “Mirror” EQ',
-        body: 'If your kick punches at 60 Hz, cut 2–3 dB at 60 Hz on the bass. Then swap it around 120–150 Hz so each owns its lane.',
-        tip: 'Small 2–3 dB cuts sound cleaner than giant 10 dB boosts.'
+        body: 'Boost lightly only where needed—prefer <strong>2–3 dB subtractive cuts</strong>. For every bump on instrument A, dip the same spot slightly on instrument B.',
+        tip: 'Always check EQ bypass level-matched so louder doesn’t fool you.'
       },
       {
         title: 'Keep the low end mono',
@@ -263,9 +275,9 @@ export const LESSONS_LP = {
         tip: 'Save stereo width for mids, pads, guitars, and sparkles.'
       },
       {
-        title: 'Check 1: Blind ear check',
+        title: 'Check 1: Diagnostic check',
         audio: [
-          { label: '♪ Listen carefully', play: { kind: 'chord', midis: [36, 52, 55, 59, 74] } }
+          { label: '♪ Clean pocket reference', play: { kind: 'chord', midis: [36, 55, 59, 74] } }
         ],
         quiz: {
           prompt: 'Which low-end strategy prevents phase cancellation on phones and club systems?',
@@ -313,11 +325,11 @@ export const LESSONS_LP = {
       {
         title: 'Snap the sub back on beat 1',
         guidedTouch: {
-          instruction: 'C4 and G4 survived the HPF pre-drop sweep. Tap <strong>C3</strong> to slam full low end back in on the drop.',
-          heldMidis: [60, 67],
-          targetMidi: 48,
-          onSuccessAudio: { kind: 'chord', midis: [48, 60, 64, 67] },
-          successText: 'Instant weight! Returning the sub after a high-pass sweep feels massive.'
+          instruction: 'C3 and G3 survived the HPF sweep. Tap <strong>C2</strong> to slam true sub-bass back in on beat 1 of the drop.',
+          heldMidis: [48, 55],
+          targetMidi: 36,
+          onSuccessAudio: { kind: 'chord', midis: [36, 48, 55, 64] },
+          successText: 'Instant weight! Returning C2 sub after a high-pass sweep feels massive.'
         }
       },
       {
@@ -333,9 +345,9 @@ export const LESSONS_LP = {
         ]
       },
       {
-        title: 'Check 1: Blind ear check',
+        title: 'Check 1: Diagnostic check',
         audio: [
-          { label: '♪ Listen carefully', play: { kind: 'progression', chords: [[60, 67], [60, 67], [36, 60, 64, 67, 72], [41, 60, 65, 69, 72]] } }
+          { label: '♪ Build → drop reference', play: { kind: 'progression', chords: [[60, 67], [60, 67], [36, 60, 64, 67, 72], [41, 60, 65, 69, 72]] } }
         ],
         quiz: {
           prompt: 'Which trio of subtle pre-drop moves maximizes drop impact without clipping?',
@@ -383,11 +395,11 @@ export const LESSONS_LP = {
       {
         title: 'Add the audible upper harmonic',
         guidedTouch: {
-          instruction: 'C3 and C4 are solid fundamentals. Tap <strong>G4</strong> to add the crisp 3rd harmonic that cuts through phone speakers.',
-          heldMidis: [48, 60],
-          targetMidi: 67,
-          onSuccessAudio: { kind: 'chord', midis: [48, 60, 67] },
-          successText: 'Hear how much clearer the bass tone locks in once upper harmonics appear.'
+          instruction: 'C2 (65 Hz sub) and C3 are playing. Tap <strong>G3</strong> to add the crisp 3rd harmonic that cuts through phone speakers.',
+          heldMidis: [36, 48],
+          targetMidi: 55,
+          onSuccessAudio: { kind: 'chord', midis: [36, 48, 55] },
+          successText: 'Hear how clearly the C2 bass tone locks in once upper harmonics appear.'
         }
       },
       {
@@ -403,9 +415,9 @@ export const LESSONS_LP = {
         ]
       },
       {
-        title: 'Check 1: Blind ear check',
+        title: 'Check 1: Diagnostic check',
         audio: [
-          { label: '♪ Listen carefully', play: { kind: 'chord', midis: [48, 55, 60, 64, 67] } }
+          { label: '♪ Harmonic stack reference', play: { kind: 'chord', midis: [36, 48, 55, 64, 67] } }
         ],
         quiz: {
           prompt: 'Why does subtle saturation make an 808 or bass audible on phone speakers?',

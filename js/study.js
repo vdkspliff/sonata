@@ -10,6 +10,7 @@ import { isCardDue, isCardNew, scheduleCard, formatIntervalLabel } from './fsrs.
 import { playItemAudio, stopAllAudio } from './audio.js';
 import { renderStaffSVG } from './staff.js';
 import { renderPiano, computeWhiteKeyFrame, syncPianoPlayback, clearAllPianoPlayback } from './piano.js';
+import { ROADMAP_LEVEL_XP } from './data.js';
 import { getNextUnfinishedTopic } from './roadmap.js';
 import { esc } from './utils.js';
 
@@ -316,7 +317,7 @@ export function renderToday() {
       ${allUnlocked.length > 0 && nextTopic ? `
         <button type="button" class="today-next-lesson" id="btn-today-next-lesson">
           <span>
-            <span class="today-next-kicker">Up next · +${nextTopic.level === 'L3' ? 50 : (nextTopic.level === 'L2' ? 35 : 25)} XP</span>
+            <span class="today-next-kicker">Up next · +${ROADMAP_LEVEL_XP[nextTopic.level] ?? 25} XP</span>
             <span class="today-next-title">${esc(nextTopic.title)}</span>
           </span>
           <span class="today-next-arrow">→</span>

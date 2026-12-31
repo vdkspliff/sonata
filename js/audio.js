@@ -33,11 +33,16 @@ let drumNoiseBuffer = null;
 let reverbSend = null;
 let hammerBuffer = null;
 let driveCurve = null;
+let guitarDriveBus = null;
+let guitarShaper = null;
+let guitarCabLp = null;
+let guitarReverbSend = null;
 let unlockBound = false;
 let needsUnlock = true;
 let wasBackgrounded = false;
 let resumeAttemptedWhileStuck = false;
 let lastResumeAttemptAt = 0;
+let resumeInFlight = false;
 let recreateRequested = false;
 const activeVoices = new Set(); // Set<{ gain: GainNode, startTime: number, stop: () => void, disconnect: () => void }>
 
@@ -69,9 +74,6 @@ export function getTimbre() {
 export function setTimbre(id) {
   if (TIMBRES.some(t => t.id === id)) {
     currentTimbre = id;
-    if (reverbSend && ctx) {
-      reverbSend.gain.setTargetAtTime(reverbGainForTimbre(id), ctx.currentTime, 0.04);
-    }
   }
 }
 
@@ -82,9 +84,6 @@ export function getDrumKit() {
 export function setDrumKit(id) {
   if (DRUM_KITS.some(k => k.id === id)) {
     currentDrumKit = id;
-    if (drumRoomSend && ctx) {
-      drumRoomSend.gain.setTargetAtTime(id === 'rock' ? 0.16 : (id === 'studio' ? 0.04 : 0), ctx.currentTime, 0.03);
-    }
   }
 }
 
@@ -144,9 +143,18 @@ function configureAudioSession() {
   }
 }
 
+function isWebKitOrIOS() {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  const iOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const safari = /Safari/.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg|OPR/.test(ua);
+  return iOS || safari;
+}
+
 function resetAudioContext() {
   const old = ctx;
   const oldLimiter = outputLimiter;
+  const oldGuitarNodes = [guitarDriveBus, guitarShaper, guitarCabLp, guitarReverbSend];
   ctx = null;
   masterBus = null;
   outputLimiter = null;
@@ -156,12 +164,20 @@ function resetAudioContext() {
   reverbSend = null;
   hammerBuffer = null;
   driveCurve = null;
+  guitarDriveBus = null;
+  guitarShaper = null;
+  guitarCabLp = null;
+  guitarReverbSend = null;
   activeVoices.clear();
   needsUnlock = true;
   wasBackgrounded = false;
   resumeAttemptedWhileStuck = false;
   lastResumeAttemptAt = 0;
+  resumeInFlight = false;
   recreateRequested = false;
+  for (const node of oldGuitarNodes) {
+    if (node) { try { node.disconnect(); } catch {} }
+  }
   if (oldLimiter) {
     try { oldLimiter.disconnect(); } catch {}
   }
@@ -172,11 +188,14 @@ function resetAudioContext() {
 
 function requestResume(audio) {
   if (!audio || audio.state === 'running' || audio.state === 'closed') return;
+  if (resumeInFlight && !recreateRequested && (Date.now() - lastResumeAttemptAt <= 400)) return;
   const wasInterrupted = audio.state === 'interrupted';
   lastResumeAttemptAt = Date.now();
+  resumeInFlight = true;
   if (wasInterrupted) resumeAttemptedWhileStuck = true;
   audio.resume().then(() => {
     if (ctx !== audio) return;
+    resumeInFlight = false;
     if (audio.state === 'running') {
       needsUnlock = false;
       resumeAttemptedWhileStuck = false;
@@ -185,7 +204,10 @@ function requestResume(audio) {
       resumeAttemptedWhileStuck = true;
     }
   }).catch(() => {
-    if (ctx === audio) recreateRequested = true;
+    if (ctx === audio) {
+      resumeInFlight = false;
+      recreateRequested = true;
+    }
   });
 }
 
@@ -219,6 +241,7 @@ function ensureContext({ autoResume = true } = {}) {
       if (created.state === 'running') {
         needsUnlock = false;
         resumeAttemptedWhileStuck = false;
+        resumeInFlight = false;
         recreateRequested = false;
       } else {
         needsUnlock = true;
@@ -266,7 +289,7 @@ function ensureContext({ autoResume = true } = {}) {
     reverbFilter.type = 'lowpass';
     reverbFilter.frequency.value = 2400;
     reverbSend = ctx.createGain();
-    reverbSend.gain.value = reverbGainForTimbre(currentTimbre);
+    reverbSend.gain.value = 1.0; // Unity bus; each note applies its own timbre-matched send gain
     reverbSend.connect(reverbHp);
     reverbHp.connect(convolver);
     convolver.connect(reverbFilter);
@@ -274,6 +297,25 @@ function ensureContext({ autoResume = true } = {}) {
 
     hammerBuffer = createHammerBuffer(ctx);
     driveCurve = makeDriveCurve(16);
+
+    // Shared guitar amp bus so overlapping voices intermodulate (power-chord roar vs. m2 clash)
+    guitarDriveBus = ctx.createGain();
+    guitarDriveBus.gain.value = 1.0;
+    guitarShaper = ctx.createWaveShaper();
+    guitarShaper.curve = driveCurve;
+    guitarShaper.oversample = '2x';
+    guitarCabLp = ctx.createBiquadFilter();
+    guitarCabLp.type = 'lowpass';
+    guitarCabLp.frequency.value = 2900;
+    guitarCabLp.Q.value = 0.707;
+    guitarReverbSend = ctx.createGain();
+    guitarReverbSend.gain.value = reverbGainForTimbre('guitar');
+    guitarDriveBus.connect(guitarShaper);
+    guitarShaper.connect(guitarCabLp);
+    guitarCabLp.connect(masterBus);
+    guitarCabLp.connect(guitarReverbSend);
+    guitarReverbSend.connect(reverbSend);
+
     compressor.connect(outputLimiter);
 
     // Dedicated drum bus (tight compressor + subtle short room, balanced against melodic bus)
@@ -297,8 +339,7 @@ function ensureContext({ autoResume = true } = {}) {
     drumRoomLp.type = 'lowpass';
     drumRoomLp.frequency.value = 4200;
     drumRoomSend = ctx.createGain();
-    drumRoomSend.gain.value = currentDrumKit === 'rock' ? 0.16 : (currentDrumKit === 'studio' ? 0.04 : 0);
-    drumBus.connect(drumRoomSend);
+    drumRoomSend.gain.value = 1.0; // Unity bus; each drum hit applies its own kit-matched room send
     drumRoomSend.connect(drumRoom);
     drumRoom.connect(drumRoomHp);
     drumRoomHp.connect(drumRoomLp);
@@ -350,9 +391,9 @@ export function onAudioRunning(cb) {
 
 export function unlockAudio() {
   const stuckLongEnough = resumeAttemptedWhileStuck && (Date.now() - lastResumeAttemptAt > 400);
-  // After backgrounding or WebKit interruption, recreating inside a user gesture is the only
-  // reliable way to reattach CoreAudio (WebKit often leaves old contexts stuck or fake-'running').
-  if (ctx && (wasBackgrounded || ctx.state === 'closed' || recreateRequested || (stuckLongEnough && ctx.state !== 'running'))) {
+  // After backgrounding on WebKit/iOS or interruption/stall, recreating inside a user gesture is the only
+  // reliable way to reattach CoreAudio (desktop Chrome/Firefox just resume cleanly without IR stutter).
+  if (ctx && (wasBackgrounded || ctx.state === 'closed' || ctx.state === 'interrupted' || recreateRequested || (stuckLongEnough && ctx.state !== 'running'))) {
     resetAudioContext();
   }
   const audio = ensureContext({ autoResume: false });
@@ -362,26 +403,30 @@ export function unlockAudio() {
   } else {
     needsUnlock = false;
     resumeAttemptedWhileStuck = false;
+    resumeInFlight = false;
     recreateRequested = false;
   }
   playSilentUnlockBuffer(audio);
 }
 
-function markBackgrounded() {
+function markBackgrounded(forceRecreate = false) {
   if (!ctx) return;
   stopAllAudio();
-  wasBackgrounded = true;
+  if (forceRecreate) wasBackgrounded = true;
   needsUnlock = true;
 }
 
 function tryResumeOnReturn() {
   if (!ctx) return;
   configureAudioSession();
-  if (wasBackgrounded) {
+  if (wasBackgrounded || ctx.state === 'interrupted') {
     needsUnlock = true;
     return; // Wait for next trusted user gesture to recreate a clean AudioContext
   }
-  if (ctx.state === 'running') return;
+  if (ctx.state === 'running') {
+    needsUnlock = false;
+    return;
+  }
   needsUnlock = true;
   requestResume(ctx);
 }
@@ -394,6 +439,7 @@ if (typeof window !== 'undefined' && !unlockBound) {
   const onGesture = (e) => {
     if (e?.type === 'keydown' && (e.metaKey || e.ctrlKey || e.altKey)) return;
     if (e?.type === 'pointerdown' && e.pointerType !== 'mouse') return;
+    if (resumeInFlight && (Date.now() - lastResumeAttemptAt <= 400)) return;
     if (ctx && ctx.state === 'running' && !needsUnlock && !wasBackgrounded) return;
     unlockAudio();
   };
@@ -404,12 +450,12 @@ if (typeof window !== 'undefined' && !unlockBound) {
   window.addEventListener('keydown', onGesture, { capture: true, passive: true });
 
   document.addEventListener?.('visibilitychange', () => {
-    if (document.hidden) markBackgrounded();
+    if (document.hidden) markBackgrounded(isWebKitOrIOS() || ctx?.state === 'interrupted');
     else tryResumeOnReturn();
   });
-  window.addEventListener('pagehide', markBackgrounded);
+  window.addEventListener('pagehide', () => markBackgrounded(true));
   window.addEventListener('pageshow', (e) => {
-    if (e?.persisted) markBackgrounded();
+    if (e?.persisted) markBackgrounded(true);
     else tryResumeOnReturn();
   });
   window.addEventListener('focus', () => tryResumeOnReturn());
@@ -452,32 +498,43 @@ export function stopAllAudio() {
 /**
  * Plays a single felt-piano note. Returns a release() handle for interactive sustain.
  */
-export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, sustain = false, allowPadTail = true } = {}) {
+export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, sustain = false, allowPadTail = true, timbre: timbreOverride = null } = {}) {
   const audio = ensureContext();
   if (!audio || !masterBus) return () => {};
 
   const now = audio.currentTime + Math.max(0, delay);
   const freq = midiToFreq(midi);
-  const timbre = currentTimbre;
-  const reg = computeNoteRegisterProfile(midi, timbre);
+  const timbre = timbreOverride || currentTimbre;
+  const isBass = timbre === 'bass';
+  const reg = computeNoteRegisterProfile(midi, isBass ? 'piano' : timbre);
   const vel = clamp(velocity * reg.gainScale, 0.06, 0.95);
   const maxSafeFreq = Math.min(7200, (audio.sampleRate || 48000) * 0.40);
   const endDur = (timbre === 'pad' && allowPadTail) ? Math.max(duration, 1.35) : duration;
 
+  const useSharedGuitarBus = timbre === 'guitar' && Boolean(guitarDriveBus);
+
   // Per-note dynamic low-pass filter shaped by timbre & safe Nyquist ceiling
-  const filter = audio.createBiquadFilter();
-  filter.type = 'lowpass';
-  const brightCutoff = timbre === 'pad'
-    ? clamp(freq * 3.0, 750, Math.min(4400, maxSafeFreq))
-    : timbre === 'guitar'
-      ? clamp(freq * 3.8, 680, Math.min(3200, maxSafeFreq))
-      : clamp(freq * (4.4 + vel * 2.8), 950, maxSafeFreq);
-  const warmCutoff = timbre === 'pad'
-    ? clamp(freq * 1.9, 520, Math.min(2600, maxSafeFreq))
-    : clamp(freq * 2.9, 880, Math.min(3800, maxSafeFreq));
-  filter.frequency.setValueAtTime(brightCutoff, now);
-  filter.frequency.exponentialRampToValueAtTime(warmCutoff, now + Math.min(0.65, endDur * 0.65));
-  filter.Q.value = timbre === 'pad' ? 1.1 : (timbre === 'guitar' ? 0.85 : 0.6);
+  // (Driven Guitar skips per-voice filtering and uses the shared post-shaper cabinet LP.)
+  let filter = null;
+  if (!useSharedGuitarBus) {
+    filter = audio.createBiquadFilter();
+    filter.type = 'lowpass';
+    const brightCutoff = isBass
+      ? clamp(freq * 4.2, 420, 1800)
+      : timbre === 'pad'
+        ? clamp(freq * 3.0, 750, Math.min(4400, maxSafeFreq))
+        : timbre === 'guitar'
+          ? clamp(freq * 3.8, 680, Math.min(3200, maxSafeFreq))
+          : clamp(freq * (4.4 + vel * 2.8), 950, maxSafeFreq);
+    const warmCutoff = isBass
+      ? clamp(freq * 1.9, 260, 750)
+      : timbre === 'pad'
+        ? clamp(freq * 1.9, 520, Math.min(2600, maxSafeFreq))
+        : clamp(freq * 2.9, 880, Math.min(3800, maxSafeFreq));
+    filter.frequency.setValueAtTime(brightCutoff, now);
+    filter.frequency.exponentialRampToValueAtTime(warmCutoff, now + (isBass ? Math.min(0.28, endDur * 0.6) : Math.min(0.65, endDur * 0.65)));
+    filter.Q.value = isBass ? 0.9 : (timbre === 'pad' ? 1.1 : (timbre === 'guitar' ? 0.85 : 0.6));
+  }
 
   // Normalize summed oscillator partials below 1.0 before envelope/waveshaper
   const oscMix = audio.createGain();
@@ -485,7 +542,12 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
 
   const noteGain = audio.createGain();
   noteGain.gain.setValueAtTime(0.0001, now);
-  if (timbre === 'pad') {
+  if (isBass) {
+    const atk = sustain ? 0.008 : Math.min(0.008, endDur * 0.2);
+    const decayEnd = sustain ? 0.16 : Math.min(0.16, endDur * 0.45);
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.72, now + atk);
+    noteGain.gain.exponentialRampToValueAtTime(vel * 0.42, now + decayEnd);
+  } else if (timbre === 'pad') {
     const atk = sustain ? 0.05 : Math.min(0.075, endDur * 0.2);
     const decayEnd = sustain ? atk + 0.14 : Math.min(atk + 0.14, endDur * 0.65);
     noteGain.gain.linearRampToValueAtTime(vel * 0.50, now + atk);
@@ -511,28 +573,29 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
     noteGain.gain.exponentialRampToValueAtTime(0.0001, now + endDur);
   }
 
-  let shaper = null;
+  let noteReverbSend = null;
   oscMix.connect(noteGain);
-  if (timbre === 'guitar' && driveCurve) {
-    shaper = audio.createWaveShaper();
-    shaper.curve = driveCurve;
-    shaper.oversample = '2x';
-    noteGain.connect(shaper);
-    shaper.connect(filter);
+  if (useSharedGuitarBus) {
+    noteGain.connect(guitarDriveBus);
   } else {
     noteGain.connect(filter);
+    filter.connect(masterBus);
+    if (reverbSend && !isBass) {
+      noteReverbSend = audio.createGain();
+      noteReverbSend.gain.value = reverbGainForTimbre(timbre);
+      filter.connect(noteReverbSend);
+      noteReverbSend.connect(reverbSend);
+    }
   }
-  filter.connect(masterBus);
-  if (reverbSend) filter.connect(reverbSend);
 
   // Amplitude-weighted unison detuning keeps perceived pitch center exact at 0.0¢ (A4=440 Hz 12-TET)
-  const detuneSpan = (timbre === 'pad' ? 9.0 : (timbre === 'guitar' ? 4.0 : (timbre === 'epiano' ? 1.6 : 2.2))) * reg.detuneScale;
-  const g1bVal = timbre === 'pad' ? 0.36 : (timbre === 'epiano' ? 0.16 : 0.18);
-  const d1 = (-detuneSpan * g1bVal) / (1 + g1bVal);
-  const d2 = detuneSpan / (1 + g1bVal);
+  const detuneSpan = isBass ? 0 : (timbre === 'pad' ? 9.0 : (timbre === 'guitar' ? 4.0 : (timbre === 'epiano' ? 1.6 : 2.2))) * reg.detuneScale;
+  const g1bVal = isBass ? 0.65 : (timbre === 'pad' ? 0.36 : (timbre === 'epiano' ? 0.16 : 0.18));
+  const d1 = detuneSpan ? (-detuneSpan * g1bVal) / (1 + g1bVal) : 0;
+  const d2 = detuneSpan ? detuneSpan / (1 + g1bVal) : 0;
 
   const osc1 = audio.createOscillator();
-  osc1.type = timbre === 'pad' ? 'sawtooth' : (timbre === 'guitar' ? 'sawtooth' : (timbre === 'epiano' ? 'sine' : 'triangle'));
+  osc1.type = isBass ? 'sawtooth' : (timbre === 'pad' ? 'sawtooth' : (timbre === 'guitar' ? 'sawtooth' : (timbre === 'epiano' ? 'sine' : 'triangle')));
   osc1.frequency.setValueAtTime(freq, now);
   osc1.detune.setValueAtTime(d1, now);
 
@@ -548,7 +611,7 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
 
   // Skip upper harmonics above Nyquist safety ceiling instead of clamping to an inharmonic pitch
   const harmonicCeil = maxSafeFreq * 1.25;
-  const g2Val = (timbre === 'epiano' ? 0.18 : (timbre === 'pad' ? 0.14 : 0.24)) * reg.h2Scale;
+  const g2Val = (isBass ? 0.12 : (timbre === 'epiano' ? 0.18 : (timbre === 'pad' ? 0.14 : 0.24))) * reg.h2Scale;
   let osc2 = null;
   if (freq * 2 < harmonicCeil && g2Val > 0.0001) {
     osc2 = audio.createOscillator();
@@ -559,7 +622,7 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
     osc2.connect(g2); g2.connect(oscMix);
   }
 
-  const g3Val = (timbre === 'epiano' ? 0.08 : (timbre === 'guitar' ? 0.10 : 0.11)) * reg.h3Scale;
+  const g3Val = (isBass ? 0 : (timbre === 'epiano' ? 0.08 : (timbre === 'guitar' ? 0.10 : 0.11))) * reg.h3Scale;
   let osc3 = null;
   if (freq * 3 < harmonicCeil && g3Val > 0.0001) {
     osc3 = audio.createOscillator();
@@ -572,7 +635,7 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
 
   // Soft felt-hammer transient on attack (scaled gently down on extreme octaves)
   let hammer = null;
-  if (hammerBuffer && timbre !== 'pad') {
+  if (hammerBuffer && timbre !== 'pad' && !isBass) {
     hammer = audio.createBufferSource();
     hammer.buffer = hammerBuffer;
     const hFilter = audio.createBiquadFilter();
@@ -583,7 +646,7 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
     hGain.gain.setValueAtTime(vel * (timbre === 'guitar' ? 0.10 : 0.085) * reg.hammerScale, now);
     hammer.connect(hFilter);
     hFilter.connect(hGain);
-    hGain.connect(filter);
+    hGain.connect(useSharedGuitarBus ? guitarDriveBus : filter);
     hammer.start(now);
   }
 
@@ -599,7 +662,7 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
     gain: noteGain,
     startTime: now,
     stop: stopNodes,
-    disconnect: () => { try { oscMix.disconnect(); noteGain.disconnect(); filter.disconnect(); if (shaper) shaper.disconnect(); } catch {} }
+    disconnect: () => { try { oscMix.disconnect(); noteGain.disconnect(); if (filter) filter.disconnect(); if (noteReverbSend) noteReverbSend.disconnect(); } catch {} }
   };
   activeVoices.add(voice);
 
@@ -642,41 +705,47 @@ export function playNote(midi, { duration = 0.95, delay = 0, velocity = 0.82, su
   };
 }
 
-export function playChord(midis = [], { duration = 1.25, delay = 0, strum = 0.022, velocity = 0.72 } = {}) {
-  const unique = [...new Set(midis)];
+export function playChord(midis = [], { duration = 1.25, delay = 0, strum = 0.022, velocity = 0.72, timbre = null, splitBass = false, allowPadTail = true } = {}) {
+  const unique = [...new Set(midis)].sort((a, b) => a - b);
   if (!unique.length) return;
+  // Require at least a P4 (5 semitones) gap so close bass-clef triads (e.g. G2–B2–D3) stay cohesive
+  const hasIsolatedBass = unique.length > 1 && unique[0] <= 43 && (unique[1] - unique[0] >= 5);
   const scaledVel = velocity / Math.max(1, Math.sqrt(unique.length / 2.2));
-  unique.forEach((m, i) => playNote(m, { duration, delay: delay + i * strum, velocity: scaledVel }));
+  unique.forEach((m, i) => {
+    const noteTimbre = (splitBass && hasIsolatedBass && i === 0) ? 'bass' : timbre;
+    playNote(m, { duration, delay: delay + i * strum, velocity: scaledVel, allowPadTail, timbre: noteTimbre });
+  });
 }
 
-export function playInterval(midis = [], { melodic = true, descending = false, gap = 0.55, velocity = 0.85 } = {}) {
+export function playInterval(midis = [], { melodic = true, descending = false, gap = 0.55, velocity = 0.85, timbre = null } = {}) {
   if (!midis.length) return;
   const seq = descending && midis.length === 2 ? [midis[1], midis[0]] : midis;
   if (melodic) {
     // End note 1 cleanly as note 2 enters so melodic intervals don't smear (even on Shoegaze Pad)
     const noteDur = Math.max(0.28, gap - 0.03);
-    seq.forEach((m, i) => playNote(m, { duration: noteDur, delay: i * gap, velocity, allowPadTail: false }));
+    seq.forEach((m, i) => playNote(m, { duration: noteDur, delay: i * gap, velocity, allowPadTail: false, timbre }));
   } else {
-    playChord(seq, { duration: 1.25, strum: 0.012, velocity });
+    playChord(seq, { duration: 1.25, strum: 0.012, velocity, timbre });
   }
 }
 
-export function playScale(midis = [], { step = 0.23, velocity = 0.78, crescendo = false } = {}) {
+export function playScale(midis = [], { step = 0.23, velocity = 0.78, crescendo = false, timbre = null } = {}) {
   const noteDur = Math.max(0.2, step * 1.15);
   midis.forEach((m, i) => {
     const vel = crescendo
       ? clamp(0.28 + (i / Math.max(1, midis.length - 1)) * 0.65, 0.2, 0.95)
       : velocity;
-    playNote(m, { duration: noteDur, delay: i * step, velocity: vel, allowPadTail: false });
+    playNote(m, { duration: noteDur, delay: i * step, velocity: vel, allowPadTail: false, timbre });
   });
 }
 
 /**
  * Sample-accurate chord progression scheduled directly on ctx.currentTime.
  */
-export function playProgression(chords = [], { beat = 0.88, velocity = 0.72 } = {}) {
+export function playProgression(chords = [], { beat = 0.88, velocity = 0.72, timbre = null, splitBass = false } = {}) {
   chords.forEach((midis, idx) => {
-    playChord(midis, { duration: beat * 0.94, delay: idx * beat, strum: 0.024, velocity });
+    // Disable the 1.35s pad tail in progressions so chromatic changes don't smear across beats
+    playChord(midis, { duration: beat * 0.94, delay: idx * beat, strum: 0.024, velocity, timbre, splitBass, allowPadTail: false });
   });
 }
 
@@ -733,17 +802,35 @@ function trackVoice(gain, startTime, stopFn, disconnectFn, endNode) {
  * Deterministic mapping from rhythm step levels (0–3) to drum voice IDs
  * so audio playback and step visualizers stay 100% synchronized.
  */
-export function resolveRhythmStepVoice(hit = 0, { isLayerLow = false, isLayerHigh = false, isGroupStart = false } = {}) {
+export function resolveRhythmStepVoice(hit = 0, { isLayerLow = false, isLayerHigh = false, isGroupStart = false, hasGroups = false } = {}) {
   if (!hit || hit <= 0) return 'rest';
   if (isLayerLow) return hit >= 3 ? 'kick' : 'tom';
   if (isLayerHigh) return 'clave';
-  if (hit >= 3) return isGroupStart ? 'kick' : 'kick-snare';
+  if (hit >= 4) return 'kick-snare';
+  if (hit >= 3) return (!hasGroups || isGroupStart) ? 'kick' : 'kick-snare';
   if (hit === 2) return 'snare';
   return 'hat';
 }
 
+function drumRoomGainForKit(kit) {
+  return kit === 'rock' ? 0.16 : (kit === 'studio' ? 0.04 : 0);
+}
+
+function connectDrumOut(node, audio, kit) {
+  node.connect(drumBus);
+  const roomAmt = drumRoomGainForKit(kit);
+  if (drumRoomSend && roomAmt > 0) {
+    const tap = audio.createGain();
+    tap.gain.value = roomAmt;
+    node.connect(tap);
+    tap.connect(drumRoomSend);
+    return tap;
+  }
+  return null;
+}
+
 /**
- * Synthesizes a punchy drum hit directly onto the isolated `drumBus`.
+ * Synthesizes a punchy drum hit directly onto the isolated `drumBus` with per-kit room send.
  */
 export function playDrumHit(voice = 'kick', delay = 0, { velocity = 0.85, kit = currentDrumKit } = {}) {
   const audio = ensureContext();
@@ -768,8 +855,8 @@ export function playDrumHit(voice = 'kick', delay = 0, { velocity = 0.85, kit = 
     gain.gain.exponentialRampToValueAtTime(vel * 0.88, now + 0.005);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + (dry ? 0.14 : 0.21));
     osc.connect(gain);
-    gain.connect(drumBus);
-    trackVoice(gain, now, (t) => { try { osc.stop(t); } catch {} }, () => { try { gain.disconnect(); } catch {} }, osc);
+    const tap = connectDrumOut(gain, audio, kit);
+    trackVoice(gain, now, (t) => { try { osc.stop(t); } catch {} }, () => { try { gain.disconnect(); if (tap) tap.disconnect(); } catch {} }, osc);
     osc.start(now);
     osc.stop(now + (dry ? 0.16 : 0.23));
 
@@ -783,8 +870,9 @@ export function playDrumHit(voice = 'kick', delay = 0, { velocity = 0.85, kit = 
       const cg = audio.createGain();
       cg.gain.setValueAtTime(vel * 0.22, now);
       cg.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
-      click.connect(bp); bp.connect(cg); cg.connect(drumBus);
-      trackVoice(cg, now, (t) => { try { click.stop(t); } catch {} }, () => { try { cg.disconnect(); bp.disconnect(); } catch {} }, click);
+      click.connect(bp); bp.connect(cg);
+      const cTap = connectDrumOut(cg, audio, kit);
+      trackVoice(cg, now, (t) => { try { click.stop(t); } catch {} }, () => { try { cg.disconnect(); bp.disconnect(); if (cTap) cTap.disconnect(); } catch {} }, click);
       click.start(now);
       click.stop(now + 0.025);
     }
@@ -807,8 +895,9 @@ export function playDrumHit(voice = 'kick', delay = 0, { velocity = 0.85, kit = 
       ng.gain.setValueAtTime(0.0001, now);
       ng.gain.exponentialRampToValueAtTime(vel * 0.62, now + 0.002);
       ng.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-      noise.connect(hp); hp.connect(bp); bp.connect(ng); ng.connect(drumBus);
-      trackVoice(ng, now, (t) => { try { noise.stop(t); } catch {} }, () => { try { ng.disconnect(); hp.disconnect(); bp.disconnect(); } catch {} }, noise);
+      noise.connect(hp); hp.connect(bp); bp.connect(ng);
+      const nTap = connectDrumOut(ng, audio, kit);
+      trackVoice(ng, now, (t) => { try { noise.stop(t); } catch {} }, () => { try { ng.disconnect(); hp.disconnect(); bp.disconnect(); if (nTap) nTap.disconnect(); } catch {} }, noise);
       noise.start(now);
       noise.stop(now + dur + 0.02);
     }
@@ -820,8 +909,9 @@ export function playDrumHit(voice = 'kick', delay = 0, { velocity = 0.85, kit = 
     bg.gain.setValueAtTime(0.0001, now);
     bg.gain.exponentialRampToValueAtTime(vel * 0.42, now + 0.002);
     bg.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
-    body.connect(bg); bg.connect(drumBus);
-    trackVoice(bg, now, (t) => { try { body.stop(t); } catch {} }, () => { try { bg.disconnect(); } catch {} }, body);
+    body.connect(bg);
+    const bTap = connectDrumOut(bg, audio, kit);
+    trackVoice(bg, now, (t) => { try { body.stop(t); } catch {} }, () => { try { bg.disconnect(); if (bTap) bTap.disconnect(); } catch {} }, body);
     body.start(now);
     body.stop(now + 0.1);
     return;
@@ -839,8 +929,9 @@ export function playDrumHit(voice = 'kick', delay = 0, { velocity = 0.85, kit = 
     ng.gain.setValueAtTime(0.0001, now);
     ng.gain.exponentialRampToValueAtTime(vel * 0.28, now + 0.0015);
     ng.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-    noise.connect(hp); hp.connect(ng); ng.connect(drumBus);
-    trackVoice(ng, now, (t) => { try { noise.stop(t); } catch {} }, () => { try { ng.disconnect(); hp.disconnect(); } catch {} }, noise);
+    noise.connect(hp); hp.connect(ng);
+    const hTap = connectDrumOut(ng, audio, kit);
+    trackVoice(ng, now, (t) => { try { noise.stop(t); } catch {} }, () => { try { ng.disconnect(); hp.disconnect(); if (hTap) hTap.disconnect(); } catch {} }, noise);
     noise.start(now);
     noise.stop(now + dur + 0.015);
     return;
@@ -855,8 +946,9 @@ export function playDrumHit(voice = 'kick', delay = 0, { velocity = 0.85, kit = 
     gain.gain.setValueAtTime(0.0001, now);
     gain.gain.exponentialRampToValueAtTime(vel * 0.72, now + 0.003);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + (dry ? 0.15 : 0.2));
-    osc.connect(gain); gain.connect(drumBus);
-    trackVoice(gain, now, (t) => { try { osc.stop(t); } catch {} }, () => { try { gain.disconnect(); } catch {} }, osc);
+    osc.connect(gain);
+    const tTap = connectDrumOut(gain, audio, kit);
+    trackVoice(gain, now, (t) => { try { osc.stop(t); } catch {} }, () => { try { gain.disconnect(); if (tTap) tTap.disconnect(); } catch {} }, osc);
     osc.start(now);
     osc.stop(now + 0.22);
     return;
@@ -873,54 +965,77 @@ export function playDrumHit(voice = 'kick', delay = 0, { velocity = 0.85, kit = 
     gain.gain.setValueAtTime(0.0001, now);
     gain.gain.exponentialRampToValueAtTime(vel * 0.44, now + 0.0015);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.048);
-    osc1.connect(gain); osc2.connect(gain); gain.connect(drumBus);
+    osc1.connect(gain); osc2.connect(gain);
+    const cTap = connectDrumOut(gain, audio, kit);
     const stopAll = (t) => { try { osc1.stop(t); } catch {} try { osc2.stop(t); } catch {} };
-    trackVoice(gain, now, stopAll, () => { try { gain.disconnect(); } catch {} }, osc1);
+    trackVoice(gain, now, stopAll, () => { try { gain.disconnect(); if (cTap) cTap.disconnect(); } catch {} }, osc1);
     osc1.start(now); osc2.start(now);
     stopAll(now + 0.06);
   }
 }
 
 /**
- * Plays a beat pattern: 3 = kick/downbeat anchor, 2 = snare/accent, 1 = hi-hat, 0 = rest.
- * Optional `layers: { low: number[], high: number[] }` plays a dual-voice polyrhythm.
+ * Plays a beat pattern: 4 = kick-snare, 3 = kick/downbeat, 2 = snare/accent, 1 = hi-hat, 0 = rest.
+ * Also supports object steps like `{ voice: 'snare', vel: 0.32, offsetMs: 10 }` or `{ hit: 2, vel: 0.35 }`,
+ * optional `swing` (0.5 = straight, 0.56 = subtle pocket, 0.66 = triplet shuffle),
+ * and dual-voice `layers: { low: [], high: [] }`.
  */
-export function playRhythm(pattern = [], { bpm = 108, subdivision = 1, layers = null, groups = null, kit = currentDrumKit } = {}) {
+export function playRhythm(pattern = [], { bpm = 108, subdivision = 1, layers = null, groups = null, kit = currentDrumKit, swing = 0.5 } = {}) {
   const stepSec = (60 / Math.max(40, bpm)) / Math.max(1, subdivision);
   const useClick = kit === 'click';
+  const swingAmt = clamp(swing, 0.5, 0.75);
+  const delayForStep = (i, offsetMs = 0) => {
+    const swingShift = (i % 2 === 1) ? (swingAmt - 0.5) * 2 * stepSec : 0;
+    return Math.max(0, i * stepSec + swingShift + offsetMs / 1000);
+  };
 
   if (layers && (Array.isArray(layers.low) || Array.isArray(layers.high))) {
-    (layers.low || []).forEach((hit, i) => {
+    (layers.low || []).forEach((step, i) => {
+      const isObj = step && typeof step === 'object';
+      const hit = isObj ? (step.hit ?? (step.voice ? 2 : 0)) : step;
       if (hit > 0) {
-        if (useClick) playClick({ accent: hit >= 3 ? 3 : 2, delay: i * stepSec, volume: 0.72 });
-        else playDrumHit(resolveRhythmStepVoice(hit, { isLayerLow: true }), i * stepSec, { velocity: hit >= 3 ? 0.92 : 0.78, kit });
+        const d = delayForStep(i, isObj ? (step.offsetMs || 0) : 0);
+        const vel = isObj && step.vel !== undefined ? step.vel : (hit >= 3 ? 0.92 : 0.78);
+        if (useClick) playClick({ accent: hit >= 3 ? 3 : 2, delay: d, volume: vel * 0.78 });
+        else playDrumHit(isObj && step.voice ? step.voice : resolveRhythmStepVoice(hit, { isLayerLow: true }), d, { velocity: vel, kit });
       }
     });
-    (layers.high || []).forEach((hit, i) => {
+    (layers.high || []).forEach((step, i) => {
+      const isObj = step && typeof step === 'object';
+      const hit = isObj ? (step.hit ?? (step.voice ? 1 : 0)) : step;
       if (hit > 0) {
-        if (useClick) playClick({ accent: 1, delay: i * stepSec, volume: 0.56 });
-        else playDrumHit(resolveRhythmStepVoice(hit, { isLayerHigh: true }), i * stepSec, { velocity: hit >= 2 ? 0.80 : 0.65, kit });
+        const d = delayForStep(i, isObj ? (step.offsetMs || 0) : 0);
+        const vel = isObj && step.vel !== undefined ? step.vel : (hit >= 2 ? 0.80 : 0.65);
+        if (useClick) playClick({ accent: 1, delay: d, volume: vel * 0.78 });
+        else playDrumHit(isObj && step.voice ? step.voice : resolveRhythmStepVoice(hit, { isLayerHigh: true }), d, { velocity: vel, kit });
       }
     });
     return;
   }
 
   const groupStarts = new Set([0]);
+  let groupCoverage = 0;
   if (Array.isArray(groups) && groups.length) {
-    let acc = 0;
     for (const g of groups) {
-      groupStarts.add(acc);
-      acc += g;
+      groupStarts.add(groupCoverage);
+      groupCoverage += g;
     }
   }
-  pattern.forEach((hit, i) => {
-    if (hit > 0) {
-      if (useClick) {
-        playClick({ accent: hit, delay: i * stepSec, volume: 0.68 });
-      } else {
-        const voice = resolveRhythmStepVoice(hit, { isGroupStart: groupStarts.has(i) });
-        playDrumHit(voice, i * stepSec, { velocity: hit >= 3 ? 0.92 : (hit === 2 ? 0.82 : 0.72), kit });
-      }
+  pattern.forEach((step, i) => {
+    const isObj = step && typeof step === 'object';
+    const hit = isObj ? (step.hit ?? (step.voice ? 2 : 0)) : step;
+    if (hit <= 0) return;
+    const d = delayForStep(i, isObj ? (step.offsetMs || 0) : 0);
+    const defaultVel = hit >= 3 ? 0.92 : (hit === 2 ? 0.82 : 0.72);
+    const vel = isObj && step.vel !== undefined ? step.vel : defaultVel;
+    if (useClick) {
+      playClick({ accent: hit, delay: d, volume: clamp(vel * 0.74, 0.12, 0.9) });
+    } else {
+      const hasGroups = groupCoverage > 0 && i < groupCoverage;
+      const voice = isObj && step.voice
+        ? step.voice
+        : resolveRhythmStepVoice(hit, { isGroupStart: groupStarts.has(i), hasGroups });
+      playDrumHit(voice, d, { velocity: vel, kit });
     }
   });
 }
@@ -969,11 +1084,11 @@ export function playDrone(midi = 48, { duration = 2.6, volume = 0.18 } = {}) {
 /**
  * Establishes tonality with a low drone + tonic triad pulse, then plays the target degree.
  */
-export function playScaleDegree(rootMidi = 60, semitones = 0) {
+export function playScaleDegree(rootMidi = 60, semitones = 0, { timbre = null } = {}) {
   playDrone(rootMidi - 12, { duration: 2.5, volume: 0.18 });
   // Open 5th over tonic drone anchors tonal center without biasing major vs. minor 3rd
-  playChord([rootMidi, rootMidi + 7], { duration: 0.55, delay: 0.08, strum: 0.015, velocity: 0.44 });
-  playNote(rootMidi + semitones, { duration: 1.05, delay: 0.95, velocity: 0.88 });
+  playChord([rootMidi, rootMidi + 7], { duration: 0.55, delay: 0.08, strum: 0.015, velocity: 0.44, timbre, allowPadTail: false });
+  playNote(rootMidi + semitones, { duration: 1.05, delay: 0.95, velocity: 0.88, timbre });
 }
 
 /**
@@ -982,10 +1097,13 @@ export function playScaleDegree(rootMidi = 60, semitones = 0) {
 export function playItemAudio(play) {
   if (!play) return;
   stopAllAudio();
-  if (play.kind === 'interval') playInterval(play.midis, { melodic: play.melodic ?? true, descending: Boolean(play.descending), gap: play.gap, velocity: play.velocity ?? 0.85 });
-  else if (play.kind === 'chord') playChord(play.midis, { velocity: play.velocity ?? 0.72 });
-  else if (play.kind === 'scale') playScale(play.midis, { step: play.step, velocity: play.velocity ?? 0.78, crescendo: Boolean(play.crescendo) });
-  else if (play.kind === 'progression') playProgression(play.chords, { beat: play.beat ?? 0.88 });
-  else if (play.kind === 'rhythm') playRhythm(play.pattern, { bpm: play.bpm || 108, subdivision: play.subdivision || 1, layers: play.layers || null, groups: play.groups || null });
-  else if (play.kind === 'degree') playScaleDegree(play.rootMidi ?? 60, play.semitones ?? 0);
+  const timbre = play.timbre || null;
+  const effectiveTimbre = timbre || currentTimbre;
+  const splitBass = Boolean(play.splitBass ?? (effectiveTimbre !== 'guitar'));
+  if (play.kind === 'interval') playInterval(play.midis, { melodic: play.melodic ?? true, descending: Boolean(play.descending), gap: play.gap, velocity: play.velocity ?? 0.85, timbre });
+  else if (play.kind === 'chord') playChord(play.midis, { velocity: play.velocity ?? 0.72, timbre, splitBass });
+  else if (play.kind === 'scale') playScale(play.midis, { step: play.step, velocity: play.velocity ?? 0.78, crescendo: Boolean(play.crescendo), timbre });
+  else if (play.kind === 'progression') playProgression(play.chords, { beat: play.beat ?? 0.88, timbre, splitBass });
+  else if (play.kind === 'rhythm') playRhythm(play.pattern, { bpm: play.bpm || 108, subdivision: play.subdivision || 1, layers: play.layers || null, groups: play.groups || null, kit: play.kit || currentDrumKit, swing: play.swing ?? 0.5 });
+  else if (play.kind === 'degree') playScaleDegree(play.rootMidi ?? 60, play.semitones ?? 0, { timbre });
 }

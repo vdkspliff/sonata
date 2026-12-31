@@ -160,11 +160,11 @@ export const LESSONS_L2 = {
         }
       },
       {
-        title: 'Check 2: Build Csus4',
+        title: 'Check 2: Build Dsus4',
         pianoQuiz: {
-          prompt: 'Tap the 3 keys of <strong>Csus4 (C – F – G)</strong>.',
-          target: [60, 65, 67],
-          explain: 'Csus4 pairs root C and 5th G with the suspended 4th (F).'
+          prompt: 'Tap the 3 keys of <strong>Dsus4 (D – G – A)</strong>.',
+          target: [62, 67, 69],
+          explain: 'Dsus4 pairs root D and 5th A with the suspended 4th (G).'
         }
       }
     ]
@@ -377,11 +377,11 @@ export const LESSONS_L2 = {
         }
       },
       {
-        title: 'Check 2: Build Dominant V in C',
+        title: 'Check 2: Build Dominant V in D',
         pianoQuiz: {
-          prompt: 'Tap the 3 keys of <strong>G major (Dominant V in C)</strong>.',
-          target: [67, 71, 74],
-          explain: 'G–B–D supplies the leading tone B pulling straight into C.'
+          prompt: 'Tap the 3 keys of <strong>A major (Dominant V in D)</strong>: A – C♯ – E.',
+          target: [69, 73, 76],
+          explain: 'A–C♯–E supplies the leading tone C♯ pulling straight into D.'
         }
       }
     ]
@@ -448,11 +448,11 @@ export const LESSONS_L2 = {
         }
       },
       {
-        title: 'Check 2: Resolve home',
+        title: 'Check 2: Resolve home in F',
         pianoQuiz: {
-          prompt: 'Build the resolved home triad <strong>C major (C – E – G)</strong>.',
-          target: [60, 64, 67],
-          explain: 'C–E–G closes both authentic and plagal cadences in C.'
+          prompt: 'Build the resolved home triad <strong>F major (F – A – C)</strong>.',
+          target: [65, 69, 72],
+          explain: 'F–A–C closes both authentic and plagal cadences in F.'
         }
       }
     ]
@@ -521,11 +521,11 @@ export const LESSONS_L2 = {
         }
       },
       {
-        title: 'Check 2: Build ♭III in A minor',
+        title: 'Check 2: Build ♭III in E minor',
         pianoQuiz: {
-          prompt: 'Tap the 3 keys of <strong>C major</strong> (♭III in A minor).',
-          target: [60, 64, 67],
-          explain: 'C major provides the bright lift inside Am–F–C–G.'
+          prompt: 'Tap the 3 keys of <strong>G major (♭III in E minor)</strong>.',
+          target: [67, 71, 74],
+          explain: 'G major provides the bright lift inside Em–C–G–D.'
         }
       }
     ]
@@ -591,12 +591,12 @@ export const LESSONS_L2 = {
         }
       },
       {
-        title: 'Check 2: Build 1st-inversion C/E',
+        title: 'Check 2: Build 1st-inversion Dm/F',
         pianoQuiz: {
-          prompt: 'Build <strong>C major in 1st inversion</strong> (E on the bottom): <strong>E4 – G4 – C5</strong>.',
-          target: [64, 67, 72],
+          prompt: 'Build <strong>D minor in 1st inversion</strong> (F on the bottom): <strong>F4 – A4 – D5</strong>.',
+          target: [65, 69, 74],
           gradingMode: 'exactMidi',
-          explain: 'E–G–C keeps C major intact with smoother voice leading.'
+          explain: 'F–A–D keeps D minor intact with smooth voice leading.'
         }
       }
     ]
@@ -661,12 +661,12 @@ export const LESSONS_L2 = {
         }
       },
       {
-        title: 'Check 2: Build G/C pedal chord',
+        title: 'Check 2: Build F/G pedal chord',
         pianoQuiz: {
-          prompt: 'Tap <strong>G/C</strong> (low C pedal under G major): <strong>C – G – B – D</strong>.',
-          target: [60, 67, 71, 74],
+          prompt: 'Tap <strong>F/G</strong> (low G pedal under F major): <strong>G3 – F4 – A4 – C5</strong>.',
+          target: [55, 65, 69, 72],
           gradingMode: 'exactMidi',
-          explain: 'Pinning C underneath G–B–D creates the shimmering pedal rub.'
+          explain: 'Pinning G underneath F–A–C creates a warm gospel/neo-soul pedal lift.'
         }
       }
     ]
@@ -769,6 +769,11 @@ export const LESSONS_L2 = {
         ]
       },
       {
+        title: 'Quick bridge: triads → 7th chords',
+        body: 'Stack one extra scale note onto any triad: <strong>Imaj7</strong>, <strong>ii7</strong>, <strong>iii7</strong>, <strong>IVmaj7</strong>, <strong>V7</strong>, <strong>vi7</strong>, <strong>viiø7</strong>. Phase 4 unpacks each color.',
+        tip: '7ths add depth without changing a chord’s basic function.'
+      },
+      {
         title: 'Plain C vs. Cmaj7',
         body: 'One added key below high C turns a direct triad into late-night haze.',
         compareMode: true,
@@ -812,11 +817,12 @@ export const LESSONS_L2 = {
         }
       },
       {
-        title: 'Check 2: Build Fmaj7',
+        title: 'Check 2: Build E♭maj7',
         pianoQuiz: {
-          prompt: 'Tap the 4 keys of <strong>Fmaj7 (F – A – C – E)</strong>.',
-          target: [65, 69, 72, 76],
-          explain: 'F major triad plus E (one half step below F).'
+          prompt: 'Tap the 4 keys of <strong>E♭maj7 (E♭ – G – B♭ – D)</strong>.',
+          target: [63, 67, 70, 74],
+          preferFlats: true,
+          explain: 'E♭ major triad plus D (one half step below E♭).'
         }
       }
     ]
@@ -885,11 +891,12 @@ export const LESSONS_L2 = {
         }
       },
       {
-        title: 'Check 2: Build Dm7',
+        title: 'Check 2: Build Gm7',
         pianoQuiz: {
-          prompt: 'Tap the 4 keys of <strong>Dm7 (D – F – A – C)</strong>.',
-          target: [62, 65, 69, 72],
-          explain: 'D–F–A–C builds the velvet ii7 chord in C major.'
+          prompt: 'Tap the 4 keys of <strong>Gm7 (G – B♭ – D – F)</strong>.',
+          target: [55, 58, 62, 65],
+          preferFlats: true,
+          explain: 'G–B♭–D–F builds the warm velvet minor-7th chord in F/G minor.'
         }
       }
     ]
@@ -956,12 +963,14 @@ export const LESSONS_L2 = {
         }
       },
       {
-        title: 'Check 2: Build Cadd9',
+        title: 'Check 2: Build Gadd9',
         pianoQuiz: {
-          prompt: 'Tap the 4 keys of <strong>Cadd9 (C – E – G – D5)</strong>.',
-          target: [60, 64, 67, 74],
+          prompt: 'Tap the 4 keys of <strong>Gadd9 (G3 – B3 – D4 – A4)</strong>.',
+          startMidi: 53,
+          octaves: 2,
+          target: [55, 59, 62, 69],
           gradingMode: 'exactMidi',
-          explain: 'C–E–G with high D5 delivers sparkling add9 warmth.'
+          explain: 'G–B–D with high A4 delivers sparkling add9 warmth in G major.'
         }
       }
     ]
@@ -980,7 +989,8 @@ export const LESSONS_L2 = {
       {
         title: 'Major 6th vs. Minor 6th',
         body: '<strong>6 = 1–3–5–6</strong> (C–E–G–A). <strong>m6 = 1–♭3–5–6</strong> (A–C–E–F♯ — bright 6th over dark minor).',
-        piano: { startMidi: 57, endMidi: 72, highlights: [60, 64, 67, 69], accentMidis: [69], rootMidi: 60 }
+        piano: { startMidi: 57, endMidi: 72, highlights: [60, 64, 67, 69], accentMidis: [69], rootMidi: 60 },
+        tip: 'Naming note: Cm6 still uses the major 6th (A, 9 st) — only the 3rd (E♭) is minor.'
       },
       {
         title: 'Exact same notes, different bass',
@@ -1019,11 +1029,11 @@ export const LESSONS_L2 = {
         }
       },
       {
-        title: 'Check 2: Build C6',
+        title: 'Check 2: Build F6',
         pianoQuiz: {
-          prompt: 'Tap the 4 keys of <strong>C6 (C – E – G – A)</strong>.',
-          target: [60, 64, 67, 69],
-          explain: 'C–E–G–A forms a warm C6 chord.'
+          prompt: 'Tap the 4 keys of <strong>F6 (F – A – C – D)</strong>.',
+          target: [65, 69, 72, 74],
+          explain: 'F–A–C–D forms a warm F6 chord (same notes as Dm7).'
         }
       }
     ]
@@ -1088,11 +1098,11 @@ export const LESSONS_L2 = {
         }
       },
       {
-        title: 'Check 2: Build G7',
+        title: 'Check 2: Build A7',
         pianoQuiz: {
-          prompt: 'Tap the 4 keys of <strong>G7 (G – B – D – F)</strong>.',
-          target: [55, 59, 62, 65],
-          explain: 'G–B–D–F locks in the hidden B–F tritone.'
+          prompt: 'Tap the 4 keys of <strong>A7 (A – C♯ – E – G)</strong>.',
+          target: [57, 61, 64, 67],
+          explain: 'A–C♯–E–G locks in the C♯–G tritone pulling into D/Dm.'
         }
       }
     ]
@@ -1163,6 +1173,18 @@ export const LESSONS_L2 = {
           target: [64, 67, 71],
           explain: 'Em shares G and B with G major, making it a seamless deceptive twist.'
         }
+      },
+      {
+        title: 'Complete Bar 4 (DAW transfer)',
+        audio: [
+          { label: '♪ C → F → G7 → ?', play: { kind: 'progression', chords: [[48, 60, 64, 67], [53, 60, 65, 69], [55, 59, 62, 65]] } }
+        ],
+        quiz: {
+          prompt: 'You want Bar 4 to dodge home C for a bittersweet plot twist before the chorus. Which chord drops into Bar 4?',
+          options: ['C major (expected home)', 'Am (deceptive vi twist)', 'G7 repeated again'],
+          answer: 1,
+          explain: 'Am shares C and E with home C, surprising the ear smoothly without sounding wrong.'
+        }
       }
     ]
   },
@@ -1188,6 +1210,14 @@ export const LESSONS_L2 = {
         piano: { startMidi: 60, endMidi: 72, highlights: [60, 63, 66, 69], accentMidis: [69], rootMidi: 60, preferFlats: true, noteLabels: { 69: 'B𝄫' } }
       },
       {
+        title: 'Symmetrical triads: ° (3+3) & + (4+4)',
+        body: 'Stack <strong>4+4</strong> for <strong>C+ (C–E–G♯)</strong>, floating upward — while <strong>3+3+3+3</strong> divides 12 evenly, giving only <strong>3 unique °7 chords</strong>.',
+        audio: [
+          { label: '♪ C° (3+3 squeezed) vs. C+ (4+4 floating)', play: { kind: 'progression', chords: [[60, 63, 66], [60, 64, 68]] } }
+        ],
+        tip: 'Both triads are symmetrical — shift °7 up 3 frets for the exact same notes.'
+      },
+      {
         title: 'Cm vs. C° vs. C°7',
         body: 'Hear tension tighten each time you squeeze another note down.',
         audio: [
@@ -1206,11 +1236,6 @@ export const LESSONS_L2 = {
           onSuccessAudio: { kind: 'chord', midis: [60, 63, 66] },
           successText: 'Two stacked minor 3rds (3+3) lock in diminished tension.'
         }
-      },
-      {
-        title: 'The symmetry secret',
-        body: 'Stacking 3+3+3+3 divides 12 evenly — meaning only <strong>3 unique °7 chords</strong> exist on the entire keyboard.',
-        tip: 'Shift any °7 shape up 3 frets and you get the exact same notes.'
       },
       {
         title: 'Symmetrical climb',
@@ -1232,11 +1257,80 @@ export const LESSONS_L2 = {
         }
       },
       {
-        title: 'Check 2: Build B°',
+        title: 'Check 2: Build F♯°',
         pianoQuiz: {
-          prompt: 'Tap the 3 keys of <strong>B° (B – D – F)</strong>.',
-          target: [59, 62, 65],
-          explain: 'B–D–F builds the squeezed diminished triad.'
+          prompt: 'Tap the 3 keys of <strong>F♯° (F♯ – A – C)</strong>.',
+          target: [66, 69, 72],
+          explain: 'F♯–A–C builds the squeezed diminished triad (vii° in G).'
+        }
+      }
+    ]
+  },
+
+  'rm-half-dim': {
+    duration: '5 min',
+    slides: [
+      {
+        title: 'Noir velvet: m7♭5 (ø7)',
+        body: 'The <strong>half-diminished</strong> chord (<strong>ø7</strong>) blends a dark diminished triad with a soft minor 7th — pure lo-fi, R&amp;B, and anime OST ache.',
+        audio: [
+          { label: '♪ Bm7♭5 → E7 → Am7', play: { kind: 'progression', chords: [[59, 62, 65, 69], [52, 56, 59, 62], [57, 60, 64, 67]] } }
+        ]
+      },
+      {
+        title: 'Formula: 1 – ♭3 – ♭5 – ♭7',
+        body: 'Take a minor 7th chord (<strong>Bm7</strong>: B–D–F♯–A) and lower the 5th one half step to <strong>F</strong> (<strong>Bm7♭5</strong>).',
+        piano: { startMidi: 57, endMidi: 72, highlights: [59, 62, 65, 69], accentMidis: [65], rootMidi: 59, preferFlats: true }
+      },
+      {
+        title: 'Full °7 vs. half-diminished ø7',
+        body: 'Compare eerie symmetrical <strong>B°7</strong> (with G♯/A♭) against bittersweet, dreamy <strong>Bm7♭5</strong> (with A).',
+        compareMode: true,
+        audio: [
+          { label: 'A: B°7 (B–D–F–A♭, dramatic)', play: { kind: 'chord', midis: [59, 62, 65, 68], preferFlats: true } },
+          { label: 'B: Bm7♭5 (B–D–F–A, wistful)', play: { kind: 'chord', midis: [59, 62, 65, 69] } }
+        ]
+      },
+      {
+        title: 'Tilt Bm7 into Bm7♭5',
+        guidedTouch: {
+          instruction: 'B, D, and A are held. Tap <strong>F</strong> (♭5) to turn ordinary Bm7 into bittersweet Bm7♭5.',
+          heldMidis: [59, 62, 69],
+          targetMidi: 65,
+          onSuccessAudio: { kind: 'chord', midis: [59, 62, 65, 69] },
+          successText: 'That half-diminished sigh launches straight into E7 → Am.'
+        }
+      },
+      {
+        title: 'The minor iiø7 → V7 → i turnaround',
+        body: 'In minor keys, <strong>ii</strong> naturally becomes <strong>iiø7</strong>. That single chord powers jazz, neo-soul, dream-pop, and dramatic game soundtracks.',
+        audio: [
+          { label: '♪ Am7 → Bm7♭5 → E7 → Am7', play: { kind: 'progression', chords: [[57, 60, 64, 67], [59, 62, 65, 69], [52, 56, 59, 62], [57, 60, 64, 67]] } }
+        ]
+      },
+      {
+        title: 'Also lives naturally in Major!',
+        body: 'Play the 7th diatonic chord in C major all on white keys: <strong>B – D – F – A</strong> gives you instant <strong>viiø7</strong>.',
+        tip: 'Same shape, two homes: iiø7 in minor and viiø7 in major.'
+      },
+      {
+        title: 'Check 1: Blind ear check',
+        audio: [
+          { label: '♪ Listen carefully', play: { kind: 'progression', chords: [[59, 62, 65, 69], [52, 56, 59, 62], [57, 60, 64, 67]] } }
+        ],
+        quiz: {
+          prompt: 'Which classic minor cadence did you just hear?',
+          options: ['Major I → IV → V', 'Minor iiø7 → V7 → i', 'Plagal IV → I', 'Phrygian i → ♭II'],
+          answer: 1,
+          explain: 'Bm7♭5 (iiø7) → E7 (V7) → Am7 (i) is the signature minor turnaround.'
+        }
+      },
+      {
+        title: 'Check 2: Build F♯m7♭5 (ø7)',
+        pianoQuiz: {
+          prompt: 'Tap all 4 keys of <strong>F♯m7♭5 (F♯ – A – C – E)</strong>.',
+          target: [66, 69, 72, 76],
+          explain: 'F♯–A–C–E is the iiø7 turnaround chord in E minor.'
         }
       }
     ]
@@ -1326,8 +1420,8 @@ export const LESSONS_L2 = {
         ]
       },
       {
-        title: 'Stable (1–3–5) vs. aching (9, 4, ♭6)',
-        body: 'Pillars <strong>1, 3, 5</strong> rest safely. Tensions <strong>9, 4, ♭6</strong> press against chords and resolve stepwise (Mitski, Jeff Buckley, Chino Moreno).',
+        title: 'Diatonic (9, 4) vs. borrowed (♭6)',
+        body: 'Pillars <strong>1, 3, 5</strong> rest safely. <strong>9</strong> and <strong>4</strong> stay inside C major; <strong>♭6 (A♭)</strong> is borrowed chromatically from parallel C minor.',
         piano: { startMidi: 60, endMidi: 83, highlights: [60, 64, 67, 74, 77, 80], rootMidi: 60, preferFlats: true }
       },
       {

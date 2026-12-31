@@ -145,11 +145,14 @@ function renderBeatLane(pattern, groups, laneClass = '') {
   let cursor = 0;
   const body = groups.map(size => {
     const slice = pattern.slice(cursor, cursor + size);
-    const items = slice.map((v, offset) => {
+    const items = slice.map((raw, offset) => {
       const idx = cursor + offset;
-      const voice = resolveRhythmStepVoice(v, { isLayerLow, isLayerHigh, isGroupStart: offset === 0 });
-      const label = VOICE_LABELS[voice] || 'Hit';
-      return `<span class="beat-step level-${v} voice-${voice}" data-beat-idx="${idx}" data-voice="${voice}" title="${label}" aria-label="${label}"></span>`;
+      const isObj = raw && typeof raw === 'object';
+      const v = isObj ? (raw.hit ?? (raw.voice === 'kick' ? 3 : (raw.voice === 'snare' || raw.voice === 'tom' ? 2 : (raw.voice ? 1 : 0)))) : raw;
+      const voice = isObj && raw.voice ? raw.voice : resolveRhythmStepVoice(v, { isLayerLow, isLayerHigh, isGroupStart: offset === 0, hasGroups: true });
+      const isGhost = isObj && raw.vel !== undefined && raw.vel < 0.45;
+      const label = `${VOICE_LABELS[voice] || 'Hit'}${isGhost ? ' (ghost)' : ''}`;
+      return `<span class="beat-step level-${isGhost ? 1 : v} voice-${voice}" data-beat-idx="${idx}" data-voice="${voice}" title="${label}" aria-label="${label}"></span>`;
     }).join('');
     cursor += size;
     return `<div class="beat-group">${items}</div>`;
@@ -184,11 +187,19 @@ function runBeatVisualizer(root, play) {
   wrap.classList.toggle('is-dual', isDual);
   wrap.innerHTML = renderBeatVizHtml(play);
   const stepMs = ((60 / Math.max(40, play.bpm || 108)) / Math.max(1, play.subdivision || 1)) * 1000;
+  const swingAmt = Math.min(0.75, Math.max(0.5, play.swing ?? 0.5));
+  const rawList = hasLayers ? [] : (play.pattern || []);
+  const delayMsFor = (i) => {
+    const swingShift = (i % 2 === 1) ? (swingAmt - 0.5) * 2 * stepMs : 0;
+    const raw = rawList[i];
+    const offsetMs = (raw && typeof raw === 'object') ? (raw.offsetMs || 0) : 0;
+    return Math.max(0, Math.round(i * stepMs + swingShift + offsetMs));
+  };
   for (let i = 0; i < len; i++) {
     const t = setTimeout(() => {
       wrap.querySelectorAll('.beat-step.is-active').forEach(el => el.classList.remove('is-active'));
       wrap.querySelectorAll(`[data-beat-idx="${i}"]`).forEach(el => el.classList.add('is-active'));
-    }, Math.round(i * stepMs));
+    }, delayMsFor(i));
     beatTimers.push(t);
   }
   beatTimers.push(setTimeout(() => {
@@ -196,7 +207,7 @@ function runBeatVisualizer(root, play) {
   }, Math.round(len * stepMs + 80)));
 }
 
-const LEVEL_NAMES = { L1: 'Foundations', L2: 'Intermediate', L3: 'Advanced', LR: 'Reading', LS: 'Songwriting', LP: 'Production', ALL: 'All' };
+const LEVEL_NAMES = { L1: 'Foundations', L2: 'Intermediate', L3: 'Modes', L4: 'Mastery', LR: 'Reading', LS: 'Songwriting', LP: 'Production', ALL: 'All' };
 
 export function isInLesson() {
   return Boolean(activeTopic);
@@ -607,10 +618,13 @@ function renderLessonPlayer(root) {
     });
   });
 
+  const lessonTimbre = lesson.timbre || null;
+
   if (visualCfg) {
     const mount = root.querySelector('#lp-piano');
+    const slideTimbre = visualCfg.timbre ?? slide.audio?.[activeAudioIdx]?.play?.timbre ?? lessonTimbre;
     if (visualMode === 'roll') renderPianoRoll(mount, visualCfg);
-    else renderPiano(mount, visualCfg);
+    else renderPiano(mount, { ...visualCfg, timbre: slideTimbre });
   }
 
   if (slide.guidedTouch) {
@@ -630,6 +644,7 @@ function renderLessonPlayer(root) {
       showLabels: gt.hideLabels ? false : (gt.showLabels ?? true),
       preferFlats: Boolean(gt.preferFlats),
       noteLabels: gt.noteLabels || null,
+      timbre: gt.timbre ?? gt.onSuccessAudio?.timbre ?? lessonTimbre,
       onKeyPress: (midi) => {
         const mode = gt.gradingMode || 'pitchClass';
         const isHit = mode === 'exactMidi'
@@ -688,6 +703,7 @@ function renderLessonPlayer(root) {
     const frame = slide.pianoQuiz.startMidi !== undefined
       ? { startMidi: slide.pianoQuiz.startMidi, endMidi: slide.pianoQuiz.startMidi + (slide.pianoQuiz.octaves || 1) * 12 }
       : computeWhiteKeyFrame(target);
+    const quizTimbre = slide.pianoQuiz.timbre ?? lessonTimbre;
     renderPiano(root.querySelector('#lp-quiz-piano'), {
       startMidi: frame.startMidi,
       endMidi: frame.endMidi,
@@ -698,6 +714,7 @@ function renderLessonPlayer(root) {
       showLabels: slide.pianoQuiz.hideLabels ? false : (slide.pianoQuiz.showLabels ?? true),
       noteLabels,
       preferFlats,
+      timbre: quizTimbre,
       onKeyPress: () => {
         const el = root.querySelector('#lp-selected-text');
         const arr = [...pianoSelected].sort((a, b) => a - b);
@@ -711,7 +728,7 @@ function renderLessonPlayer(root) {
         ? sameExactMidiSet([...pianoSelected], slide.pianoQuiz.target)
         : samePitchClassSet([...pianoSelected], slide.pianoQuiz.target);
       pianoResultBySlide.set(slideIdx, ok ? 'correct' : 'wrong');
-      if (ok) playItemAudio({ kind: 'chord', midis: slide.pianoQuiz.target });
+      if (ok) playItemAudio({ kind: 'chord', midis: slide.pianoQuiz.target, ...(quizTimbre ? { timbre: quizTimbre } : {}) });
       renderRoadmap();
     });
   }
@@ -876,7 +893,7 @@ export function renderRoadmap() {
     </div>
 
     <div class="rm-levels" role="tablist">
-      ${['L1', 'L2', 'L3', 'LR', 'LS', 'LP', 'ALL'].map(lv => {
+      ${['L1', 'L2', 'L3', 'L4', 'LR', 'LS', 'LP', 'ALL'].map(lv => {
         const d = lv === 'ALL' ? tracks.harmony.done : tracks.harmony[lv].done;
         const t = lv === 'ALL' ? tracks.harmony.total : tracks.harmony[lv].total;
         const p = Math.round((d / Math.max(1, t)) * 100);

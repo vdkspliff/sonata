@@ -6,9 +6,10 @@ import { isBlackKey, midiToNoteName, pitchClass } from './theory.js';
 import { playNote, needsAudioUnlock, onAudioRunning } from './audio.js';
 import { esc } from './utils.js';
 
-// Desktop QWERTY mapping starting from C (1 octave + C5)
+// Desktop physical-key mapping (layout-independent across Cyrillic, Japanese IME, etc.) starting from C
 const QWERTY_OFFSETS = {
-  a: 0, w: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11, k: 12
+  KeyA: 0, KeyW: 1, KeyS: 2, KeyE: 3, KeyD: 4, KeyF: 5, KeyT: 6,
+  KeyG: 7, KeyY: 8, KeyH: 9, KeyU: 10, KeyJ: 11, KeyK: 12
 };
 
 const WHITE_PCS = new Set([0, 2, 4, 5, 7, 9, 11]);
@@ -54,6 +55,7 @@ export function renderPiano(container, {
   preferFlats = false,
   noteLabels = null,
   includeTop = false,
+  timbre = null,
   onKeyPress = null
 } = {}) {
   if (!container) return;
@@ -158,7 +160,7 @@ export function renderPiano(container, {
       pendingTouchNote = { btn, midi };
     } else {
       pendingTouchNote = null;
-      const release = playNote(midi, { duration: 0.9, velocity: 0.85, sustain });
+      const release = playNote(midi, { duration: 0.9, velocity: 0.85, sustain, timbre });
       if (sustain) activeReleases.set(midi, release);
     }
 
@@ -177,7 +179,7 @@ export function renderPiano(container, {
     if (!pendingTouchNote || pendingTouchNote.btn !== btn) return;
     const { midi } = pendingTouchNote;
     pendingTouchNote = null;
-    playNote(midi, { duration: 0.9, velocity: 0.85, sustain: false });
+    playNote(midi, { duration: 0.9, velocity: 0.85, sustain: false, timbre });
   };
 
   const releaseKey = (btn) => {
@@ -274,7 +276,7 @@ export function renderPiano(container, {
   const firstC = startMidi + ((12 - pitchClass(startMidi)) % 12);
   shell?.addEventListener('keydown', e => {
     if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-    const offset = QWERTY_OFFSETS[e.key.toLowerCase()];
+    const offset = QWERTY_OFFSETS[e.code];
     if (offset === undefined) return;
     const btn = shell.querySelector(`.piano-key[data-midi="${firstC + offset}"]`);
     if (btn) pressKey(btn, false);

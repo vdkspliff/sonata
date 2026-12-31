@@ -55,12 +55,19 @@ export function renderPianoRoll(container, {
   });
 
   const nameFor = (m) => (noteLabels && noteLabels[m] !== undefined) ? noteLabels[m] : midiToNoteName(m, { preferFlats });
+  const labelFor = (m) => {
+    if (noteLabels && noteLabels[m] !== undefined) {
+      const custom = String(noteLabels[m]);
+      // Keep octave suffix on literal 'C' rows while preserving enharmonic labels like B♯ / D𝄫
+      if (pitchClass(m) === 0 && custom === 'C') return `${custom}${Math.floor(m / 12) - 1}`;
+      return custom;
+    }
+    return pitchClass(m) === 0 ? midiToNoteName(m, { preferFlats, withOctave: true }) : nameFor(m);
+  };
 
   const rowsHtml = rows.map(m => {
     const black = isBlackKey(m);
-    const label = (noteLabels && noteLabels[m] !== undefined)
-      ? noteLabels[m]
-      : (pitchClass(m) === 0 ? midiToNoteName(m, { preferFlats, withOctave: true }) : nameFor(m));
+    const label = labelFor(m);
     const hits = hitsByMidi.get(m);
     const cells = Array.from({ length: cols }, (_, c) => {
       const isHit = hits?.has(c);
@@ -78,6 +85,15 @@ export function renderPianoRoll(container, {
   }).join('');
 
   container.innerHTML = `<div class="pr-grid" role="img" aria-label="DAW piano roll view">${rowsHtml}</div>`;
+
+  // Center tall scrollable rolls (e.g. C2–D5 three-lane voicings) around active notes
+  const grid = container.querySelector?.('.pr-grid');
+  if (grid && noteList.length && grid.scrollHeight > grid.clientHeight) {
+    const midMidi = Math.round((noteList[0] + noteList[noteList.length - 1]) / 2);
+    const centerIdx = Math.max(0, rows.indexOf(midMidi));
+    const rowHeight = grid.scrollHeight / Math.max(1, rows.length);
+    grid.scrollTop = Math.max(0, Math.round(centerIdx * rowHeight - grid.clientHeight / 2 + rowHeight / 2));
+  }
 }
 
 /**

@@ -131,7 +131,7 @@ function nextQuestion() {
       play: () => playScaleDegree(rootMidi, target.semitones)
     };
   } else if (category === 'chords') {
-    const allowed = ['maj', 'min', 'dim', 'aug', 'sus4', 'maj7', 'min7', '7', 'm7b5', 'dim7'];
+    const allowed = ['maj', 'min', 'dim', 'aug', 'sus2', 'sus4', 'add9', 'maj7', 'min7', '7', 'm7b5', 'dim7'];
     const pool = CHORD_TYPES.filter(c => allowed.includes(c.id) && c.tier <= tier);
     const target = pickNoRepeat(pool, lastQuestionId, x => x.id);
     const midis = buildChord(rootMidi, target.id);

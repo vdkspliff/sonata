@@ -116,8 +116,8 @@ test('shared utils & XP constants remain single source of truth', () => {
   assert.equal(XP_REWARDS.EAR_CORRECT, 12);
 });
 
-test('Drills graph integrity (27 items, 0 cycles, valid deps)', () => {
-  assert.equal(LAB_CURRICULUM.length, 27);
+test('Drills graph integrity (39 items, 0 cycles, valid deps)', () => {
+  assert.equal(LAB_CURRICULUM.length, 39);
   for (const item of LAB_CURRICULUM) {
     for (const dep of item.deps || []) {
       assert.ok(LAB_BY_ID.has(dep), `Missing Lab dependency ${dep} on ${item.id}`);
@@ -125,17 +125,17 @@ test('Drills graph integrity (27 items, 0 cycles, valid deps)', () => {
   }
 });
 
-test('v2.0 75-lesson roadmap, 75 starter cards, 100% blind checks & zero retired IDs', () => {
-  assert.equal(ROADMAP_CHAPTERS.length, 8);
-  assert.equal(ALL_ROADMAP_ITEMS.length, 75);
-  assert.equal(new Set(ALL_ROADMAP_ITEMS.map(i => i.id)).size, 75);
-  assert.equal(STARTER_CARDS.length, 75);
+test('v2.1 79-lesson roadmap (10 chapters incl. Phase 6 L4), 79 cards, 100% blind checks & zero retired IDs', () => {
+  assert.equal(ROADMAP_CHAPTERS.length, 10);
+  assert.equal(ALL_ROADMAP_ITEMS.length, 79);
+  assert.equal(new Set(ALL_ROADMAP_ITEMS.map(i => i.id)).size, 79);
+  assert.equal(STARTER_CARDS.length, 79);
 
   const mainItems = ALL_ROADMAP_ITEMS.filter(i => i.level !== 'LR' && i.level !== 'LS' && i.level !== 'LP');
-  assert.equal(mainItems.length, 56);
+  assert.equal(mainItems.length, 61);
   assert.equal(ALL_ROADMAP_ITEMS.filter(i => i.level === 'LR').length, 7);
   assert.equal(ALL_ROADMAP_ITEMS.filter(i => i.level === 'LS').length, 6);
-  assert.equal(ALL_ROADMAP_ITEMS.filter(i => i.level === 'LP').length, 6);
+  assert.equal(ALL_ROADMAP_ITEMS.filter(i => i.level === 'LP').length, 5);
 
   const retired = ['rm-groove-feels', 'rm-maj7-min7', 'rm-dim-pass', 'rm-dorian-mixo'];
   for (const r of retired) {
@@ -244,9 +244,9 @@ test('v2.0 automated curriculum validator: word cap, glyphs, groups, white-key b
     });
   }
 
-  assert.equal(totalScreens, 598);
-  assert.equal(guidedCount, 63);
-  assert.equal(pianoQuizCount, 54);
+  assert.equal(totalScreens, 637);
+  assert.equal(guidedCount, 65);
+  assert.equal(pianoQuizCount, 55);
 });
 
 test('v2.1 upgrades: exactMidi vs pitchClass, 2 bridge screens, clean flats & rhythm polish', () => {
@@ -257,7 +257,7 @@ test('v2.1 upgrades: exactMidi vs pitchClass, 2 bridge screens, clean flats & rh
   const exactChecks = [
     'rm-octaves', 'rm-inversions', 'rm-slash', 'rm-add9',
     'rm-vocal-tones', 'rm-extensions', 'rm-bass-grand',
-    'rm-sw-vocal-hooks', 'rm-sw-three-lanes'
+    'rm-sw-three-lanes'
   ];
   for (const id of exactChecks) {
     const pq = LESSON_CONTENT[id].slides.find(s => s.pianoQuiz)?.pianoQuiz;
@@ -265,7 +265,10 @@ test('v2.1 upgrades: exactMidi vs pitchClass, 2 bridge screens, clean flats & rh
   }
 
   assert.equal(LESSON_CONTENT['rm-dim-chords'].slides[1].title, 'Why B𝄫 and C♭ exist');
-  assert.equal(LESSON_CONTENT['rm-modal-int'].slides[1].title, 'Quick bridge: triads → 7th chords');
+  assert.equal(LESSON_CONTENT['rm-maj7'].slides[2].title, 'Quick bridge: triads → 7th chords');
+  assert.equal(LESSON_CONTENT['rm-modal-int'].slides[1].title, 'Relative vs. parallel minor');
+  assert.deepEqual(LESSON_CONTENT['rm-lydian'].slides[7].pianoQuiz.target, [48, 52, 59, 66]);
+  assert.equal(LESSON_CONTENT['rm-lydian'].slides[7].pianoQuiz.gradingMode, 'exactMidi');
   assert.equal(Boolean(LESSON_CONTENT['rm-pentatonic'].slides[7].pianoQuiz.preferFlats), false);
 
   const dt = LESSON_CONTENT['rm-half-time'].slides[1].audio?.[0]?.play;
@@ -431,9 +434,9 @@ test('pre-tag sweep: L26 rhythmTap, L34 noteLabels > preferFlats, L60 unordered 
 });
 
 test('v2.0.1 lock-in: metadata, no <code>, 3+ quiz options, <=24st guidedTouch & voicing fixes', () => {
-  const expectedCounts = { L1: 16, L2: 21, L3: 19, LR: 7, LS: 6, LP: 6 };
-  const expectedXp = { L1: 25, L2: 35, L3: 50, LR: 25, LS: 35, LP: 35 };
-  const counts = { L1: 0, L2: 0, L3: 0, LR: 0, LS: 0, LP: 0 };
+  const expectedCounts = { L1: 19, L2: 23, L3: 9, L4: 10, LR: 7, LS: 6, LP: 5 };
+  const expectedXp = { L1: 25, L2: 35, L3: 50, L4: 50, LR: 25, LS: 35, LP: 35 };
+  const counts = { L1: 0, L2: 0, L3: 0, L4: 0, LR: 0, LS: 0, LP: 0 };
 
   for (const item of ALL_ROADMAP_ITEMS) {
     const lesson = LESSON_CONTENT[item.id];

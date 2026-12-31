@@ -180,36 +180,37 @@ export const LESSONS_LS = {
         }
       },
       {
-        title: 'The one-note hook trick',
-        body: 'Hold <strong>B4</strong> across <strong>C → F → Am → G</strong> and let the full chords shift emotion beneath your voice.',
+        title: 'Syllabic density & call-and-response',
+        body: 'Pack conversational 8ths in <strong>verses</strong> (busy line), then switch to fewer, longer syllables in the <strong>chorus</strong> so the hook echoes.',
         audio: [
-          { label: '♪ Held B4 across C → F → Am → G', play: { kind: 'progression', chords: [[48, 55, 64, 71], [41, 53, 57, 60, 71], [45, 57, 60, 64, 71], [43, 55, 62, 71]] } }
+          { label: '♪ Verse chatter → open chorus space', play: { kind: 'rhythm', pattern: [3, 1, 1, 1, 2, 1, 1, 0, 3, 0, 0, 0, 2, 0, 0, 0], bpm: 104, subdivision: 4, groups: [4, 4, 4, 4] } }
         ]
       },
       {
         title: 'Quick chorus polish',
-        body: 'Nudge your opening syllable half a beat early onto the <strong>&amp; of 4</strong> and cut one filler word at the end.',
+        body: 'Nudge your opening syllable half a beat early onto the <strong>&amp; of 4</strong>, ask a question on Bars 1–2, and cut one filler word so Bars 3–4 answer cleanly.',
         tip: 'Breath space lets the hook ring in the listener’s head.'
       },
       {
         title: 'Check 1: Blind ear check',
         audio: [
-          { label: '♪ Listen carefully', play: { kind: 'progression', chords: [[48, 60, 64, 67, 74], [48, 60, 64, 67, 72]] } }
+          { label: '♪ Listen carefully', play: { kind: 'rhythm', pattern: [0, 0, 0, 0, 0, 0, 0, 2, 3, 0, 2, 0, 1, 0, 0, 0], bpm: 104, subdivision: 2, groups: [4, 4, 4, 4] } }
         ],
         quiz: {
-          prompt: 'Which melodic move did you hear?',
-          options: ['Tension → release (9 → 1)', 'Octave leap', 'Static repeated chord tone', 'Chromatic passing °7'],
-          answer: 0,
-          explain: 'D5 (9th) leaned above C major before exhaling cleanly to root C5.'
+          prompt: 'Which vocal phrasing trick did you just hear?',
+          options: ['Square on-beat march', '& of 4 pickup + breath space', 'Steady wall-to-wall hits', 'Half-time beat-3 snare only'],
+          answer: 1,
+          explain: 'Entering early on the & of 4 and leaving rests creates instant vocal bounce.'
         }
       },
       {
-        title: 'Check 2: Build aching A4 + B4',
-        pianoQuiz: {
-          prompt: 'Tap <strong>A4</strong> and its aching 9th/2nd neighbor <strong>B4</strong>.',
-          target: [69, 71],
-          gradingMode: 'exactMidi',
-          explain: 'B above A adds bittersweet indie longing over A minor.'
+        title: 'Check 2: Tap the & of 4 hook entry',
+        rhythmTap: {
+          slots: 8,
+          groups: [2, 2, 2, 2],
+          labels: ['1', '&', '2', '&', '3', '&', '4', '&'],
+          targetIndices: [0, 4, 7],
+          prompt: 'Tap beats <strong>1</strong>, <strong>3</strong>, and the early vocal pickup on <strong>&amp; of 4</strong>.'
         }
       }
     ]
@@ -368,9 +369,10 @@ export const LESSONS_LS = {
         ]
       },
       {
-        title: 'Three vertical register lanes',
-        body: '<strong>Low (&lt;C3):</strong> roots/5ths only. <strong>Mid (C3–C5):</strong> chord color bed. <strong>Top (C4–C6):</strong> vocal hook &amp; shimmer.',
-        piano: { startMidi: 36, endMidi: 76, highlights: [36, 52, 55, 59, 74], accentMidis: [74], rootMidi: 36 }
+        title: 'Three instrument roles',
+        body: 'Give each layer one job: <strong>Foundation</strong> (kick/bass anchor), <strong>Bed</strong> (chords/pads), and <strong>Lead</strong> (vocal/hook). Mute anything with no clear role.',
+        piano: { startMidi: 36, endMidi: 76, highlights: [36, 52, 55, 59, 74], accentMidis: [74], rootMidi: 36 },
+        tip: 'For EQ carving & mono low-end, see the Production side-track.'
       },
       {
         title: 'Crowded mud vs. 3-lane clarity',
@@ -419,10 +421,12 @@ export const LESSONS_LS = {
       {
         title: 'Check 2: Build 3-lane Cmaj9',
         pianoQuiz: {
-          prompt: 'Build <strong>3-lane Cmaj9</strong>: <strong>C3 – E4 – B4 – D5</strong>.',
-          target: [48, 64, 71, 74],
+          prompt: 'Build <strong>3-lane Cmaj9</strong>: <strong>C2 – E3 – B3 – D4</strong>.',
+          startMidi: 36,
+          octaves: 2,
+          target: [36, 52, 59, 62],
           gradingMode: 'exactMidi',
-          explain: 'Low C3 + open mid E4/B4 + top D5 shimmer leaves zero mud.'
+          explain: 'Low C2 sub + open mid E3/B3 + top D4 shimmer keeps every lane separate.'
         }
       }
     ]

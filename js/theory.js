@@ -27,7 +27,7 @@ export const CANONICAL_ROOTS = [
 
 export const INTERVALS = [
   { id: 'm2', semitones: 1,  steps: 1, short: 'm2', name: 'Minor 2nd',  tier: 1, song: 'Jaws theme',               feel: 'Tense, biting half-step' },
-  { id: 'M2', semitones: 2,  steps: 1, short: 'M2', name: 'Major 2nd',  tier: 2, song: 'Happy Birthday',           feel: 'Gentle step forward' },
+  { id: 'M2', semitones: 2,  steps: 1, short: 'M2', name: 'Major 2nd',  tier: 1, song: 'Happy Birthday',           feel: 'Gentle step forward' },
   { id: 'm3', semitones: 3,  steps: 2, short: 'm3', name: 'Minor 3rd',  tier: 1, song: 'Greensleeves',             feel: 'Wistful, warm sadness' },
   { id: 'M3', semitones: 4,  steps: 2, short: 'M3', name: 'Major 3rd',  tier: 1, song: 'When the Saints',          feel: 'Bright, settled, sunny' },
   { id: 'P4', semitones: 5,  steps: 3, short: 'P4', name: 'Perfect 4th',tier: 1, song: 'Here Comes the Bride',     feel: 'Open, expectant, noble' },
@@ -36,7 +36,7 @@ export const INTERVALS = [
   { id: 'm6', semitones: 8,  steps: 5, short: 'm6', name: 'Minor 6th',  tier: 3, song: 'The Entertainer (notes 3–4)', feel: 'Longing, cinematic' },
   { id: 'M6', semitones: 9,  steps: 5, short: 'M6', name: 'Major 6th',  tier: 3, song: 'My Bonnie',                feel: 'Sweet, soaring, nostalgic' },
   { id: 'm7', semitones: 10, steps: 6, short: 'm7', name: 'Minor 7th',  tier: 2, song: 'Somewhere (WSS)',          feel: 'Bluesy, jazzy openness' },
-  { id: 'M7', semitones: 11, steps: 6, short: 'M7', name: 'Major 7th',  tier: 3, song: 'Take On Me',               feel: 'Dreamy, aching tension' },
+  { id: 'M7', semitones: 11, steps: 6, short: 'M7', name: 'Major 7th',  tier: 2, song: 'Take On Me',               feel: 'Dreamy, aching tension' },
   { id: 'P8', semitones: 12, steps: 7, short: 'P8', name: 'Octave',     tier: 1, song: 'Over the Rainbow',         feel: 'Pure unity, same note higher' }
 ];
 
@@ -47,6 +47,7 @@ export const CHORD_TYPES = [
   { id: 'aug',  short: 'aug',  name: 'Augmented Triad',     symbol: '+',    tier: 2, intervals: [0, 4, 8],     steps: [0, 2, 4],    feel: 'Floating, surreal, suspended' },
   { id: 'sus2', short: 'sus2', name: 'Suspended 2nd',       symbol: 'sus2', tier: 2, intervals: [0, 2, 7],     steps: [0, 1, 4],    feel: 'Airy, modern, open' },
   { id: 'sus4', short: 'sus4', name: 'Suspended 4th',       symbol: 'sus4', tier: 2, intervals: [0, 5, 7],     steps: [0, 3, 4],    feel: 'Anticipatory, pulling down to 3rd' },
+  { id: 'add9', short: 'add9', name: 'Add9 Triad',          symbol: 'add9', tier: 2, intervals: [0, 4, 7, 14], steps: [0, 2, 4, 8], feel: 'Sparkling, clean indie shimmer' },
   { id: 'maj7', short: 'Maj7', name: 'Major 7th',           symbol: 'maj7', tier: 2, intervals: [0, 4, 7, 11], steps: [0, 2, 4, 6], feel: 'Lush, dreamy, nostalgic' },
   { id: '7',    short: 'Dom7', name: 'Dominant 7th',        symbol: '7',    tier: 2, intervals: [0, 4, 7, 10], steps: [0, 2, 4, 6], feel: 'Bluesy pull wanting resolution' },
   { id: 'min7', short: 'min7', name: 'Minor 7th',           symbol: 'm7',   tier: 2, intervals: [0, 3, 7, 10], steps: [0, 2, 4, 6], feel: 'Smooth, warm, soulful' },
@@ -170,16 +171,69 @@ export function spellRelativeNote(rootMidi, diatonicStepOffset, semitoneOffset, 
   };
 }
 
+const ENHARMONIC_ROOT_CANDIDATES = {
+  1:  [{ letter: 1, acc: -1 }, { letter: 0, acc: 1 }],  // Db vs C#
+  3:  [{ letter: 2, acc: -1 }, { letter: 1, acc: 1 }],  // Eb vs D#
+  6:  [{ letter: 4, acc: -1 }, { letter: 3, acc: 1 }],  // Gb vs F#
+  8:  [{ letter: 5, acc: -1 }, { letter: 4, acc: 1 }],  // Ab vs G#
+  10: [{ letter: 6, acc: -1 }, { letter: 5, acc: 1 }]   // Bb vs A#
+};
+
+function isWhiteKeyTrap(letter, acc) {
+  return (letter === 6 && acc === 1)   // B#
+    || (letter === 2 && acc === 1)     // E#
+    || (letter === 0 && acc === -1)    // Cb
+    || (letter === 3 && acc === -1);   // Fb
+}
+
+/**
+ * Picks the cleanest enharmonic root spelling for a given (steps, intervals) shape:
+ * minimizes double-accidentals, then B#/E#/Cb/Fb traps, then total accidentals,
+ * preferring flats (Bb, Eb, Ab, Db, Gb) on ties.
+ */
+function pickCleanRootSpelling(rootMidi, steps, intervals) {
+  const pc = pitchClass(rootMidi);
+  const cands = ENHARMONIC_ROOT_CANDIDATES[pc];
+  if (!cands || !steps || !intervals) return CANONICAL_ROOTS[pc];
+
+  let best = cands[0];
+  let bestScore = Infinity;
+  for (const cand of cands) {
+    const rootOct = Math.floor((rootMidi - cand.acc) / 12) - 1;
+    let doubles = 0;
+    let traps = 0;
+    let total = 0;
+    for (let i = 0; i < intervals.length; i++) {
+      const totalSteps = cand.letter + steps[i];
+      const letter = ((totalSteps % 7) + 7) % 7;
+      const octave = rootOct + Math.floor(totalSteps / 7);
+      const naturalMidi = (octave + 1) * 12 + NATURAL_PC[letter];
+      const acc = (rootMidi + intervals[i]) - naturalMidi;
+      if (Math.abs(acc) >= 2) doubles++;
+      if (isWhiteKeyTrap(letter, acc)) traps++;
+      if (acc !== 0) total++;
+    }
+    const score = doubles * 100 + traps * 10 + total;
+    if (score < bestScore) {
+      bestScore = score;
+      best = cand;
+    }
+  }
+  return best;
+}
+
 export function buildSpelledChord(rootMidi, chordId = 'maj') {
   const chord = CHORD_BY_ID.get(chordId) || CHORD_TYPES[0];
-  return chord.intervals.map((semi, i) => spellRelativeNote(rootMidi, chord.steps[i], semi));
+  const root = pickCleanRootSpelling(rootMidi, chord.steps, chord.intervals);
+  return chord.intervals.map((semi, i) => spellRelativeNote(rootMidi, chord.steps[i], semi, root));
 }
 
 export function buildSpelledInterval(rootMidi, intervalId = 'P5') {
   const iv = INTERVAL_BY_ID.get(intervalId) || INTERVALS[6];
+  const root = pickCleanRootSpelling(rootMidi, [0, iv.steps], [0, iv.semitones]);
   return [
-    spellRelativeNote(rootMidi, 0, 0),
-    spellRelativeNote(rootMidi, iv.steps, iv.semitones)
+    spellRelativeNote(rootMidi, 0, 0, root),
+    spellRelativeNote(rootMidi, iv.steps, iv.semitones, root)
   ];
 }
 
@@ -202,7 +256,8 @@ export function buildSpelledScale(rootMidi, scaleId = 'major') {
       };
     });
   }
-  return scale.intervals.map((semi, i) => spellRelativeNote(rootMidi, scale.steps[i], semi));
+  const root = pickCleanRootSpelling(rootMidi, scale.steps, scale.intervals);
+  return scale.intervals.map((semi, i) => spellRelativeNote(rootMidi, scale.steps[i], semi, root));
 }
 
 export function buildChord(rootMidi, chordId = 'maj') {
