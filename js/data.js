@@ -1,12 +1,12 @@
 /**
  * Sonata v2.0 — Curated Music Theory Curriculum
- * 1. Starter FSRS Flashcards (68 cards — 1:1 with all 68 micro-step lessons)
+ * 1. Starter FSRS Flashcards (75 cards — 1:1 with all 75 micro-step lessons)
  * 2. Drills Dependency Graph (27 items: 12 int + 5 triad + 5 7ths/color + 5 prog)
- * 3. 68-Lesson Micro-Step Roadmap (L1: 16, L2: 21, L3: 18, LR: 7, LS: 6)
+ * 3. 75-Lesson Micro-Step Roadmap (L1: 16, L2: 21, L3: 19, LR: 7, LS: 6, LP: 6)
  */
 
 // =========================================================================
-// 1. Starter FSRS Flashcards (68 cards)
+// 1. Starter FSRS Flashcards (75 cards)
 // =========================================================================
 export const STARTER_CARDS = [
   // Phase 1 — Pulse, Space & The 12 Notes (7 cards)
@@ -67,6 +67,7 @@ export const STARTER_CARDS = [
   { id: 'fc-sec-dom', deck: 'Harmony', front: 'Secondary dominants in C Major', back: 'V/V: D7→G · V/vi: E7→Am · V/IV: C7→F', unlockedBy: { roadmap: ['rm-sec-dom'] }, desc: 'Temporary leading tone pulls hard into any target.', play: { kind: 'progression', chords: [[48, 60, 64, 67], [52, 56, 59, 62], [45, 57, 60, 64]] } },
   { id: 'fc-extensions', deck: 'Chords', front: 'Upper extensions: 9, 11, 13', back: '9 = 2nd · 11 = 4th · 13 = 6th (drop 5th first)', hideFrontStaff: true, unlockedBy: { roadmap: ['rm-extensions'] }, desc: 'Spread voicings wide out of the muddy low octave.', play: { kind: 'chord', midis: [48, 55, 59, 64, 74] } },
   { id: 'fc-guide-tones', deck: 'Harmony', front: 'Which two notes are guide tones?', back: '3rd and 7th (7 drops ½ step to next 3rd)', unlockedBy: { roadmap: ['rm-guide-tones'] }, desc: 'Carries full chord color while leaving vocal space.', play: { kind: 'progression', chords: [[50, 60, 65], [55, 59, 65], [48, 59, 64]] } },
+  { id: 'fc-line-cliche', deck: 'Harmony', front: 'Minor line cliché & upper structures', back: 'Cm → Cm(maj7) → Cm7 → Cm6 · E♭/C = Cm7 · Gm/C = Cm9', preferFlats: true, unlockedBy: { roadmap: ['rm-line-cliche'] }, desc: 'Walk one inner note down C → B → B♭ → A over a static root.', play: { kind: 'progression', chords: [[48, 55, 60, 63], [48, 55, 59, 63], [48, 55, 58, 63], [48, 55, 57, 63]], preferFlats: true } },
   { id: 'fc-tritone-sub', deck: 'Harmony', front: 'Tritone substitute for G7', back: 'D♭7 (shares exact B–F tritone)', preferFlats: true, unlockedBy: { roadmap: ['rm-tritone-sub'] }, desc: 'Creates chromatic bass glide: Dm7 → D♭7 → Cmaj7.', play: { kind: 'progression', chords: [[50, 60, 65, 69], [49, 59, 65, 68], [48, 59, 64, 67]] } },
   { id: 'fc-modulation', deck: 'Harmony', front: 'Pivot chord modulation (C → G)', back: 'Am (vi in C = ii in G) → D7 → G', unlockedBy: { roadmap: ['rm-modulation'] }, desc: 'Shared chord bridges smoothly into a new home key.', play: { kind: 'progression', chords: [[48, 60, 64, 67], [45, 57, 60, 64], [50, 54, 60, 69], [55, 59, 62, 67]] } },
   { id: 'fc-out-of-key', deck: 'Harmony', front: '3 out-of-key jobs: Borrow, Aim, Modulate', back: 'Borrow: shadow · V/x: slingshot · Modulate: new home', unlockedBy: { roadmap: ['rm-out-of-key'] }, desc: 'Check where tonic gravity sits two bars later.', play: { kind: 'progression', chords: [[48, 60, 64, 67], [52, 59, 62, 68], [45, 60, 64, 69], [55, 59, 62, 67], [48, 60, 64, 67]] } },
@@ -89,7 +90,15 @@ export const STARTER_CARDS = [
   { id: 'fc-sw-vocal-hooks', deck: 'Songwriting', front: '3 rules for sticky vocal hooks', back: 'Phrase + air · Off-beat entry · 9th/4th → chord tone', unlockedBy: { roadmap: ['rm-sw-vocal-hooks'] }, desc: 'Enter on the “& of 4” and leave breath space.', play: { kind: 'progression', chords: [[48, 60, 64, 67, 74], [48, 60, 64, 67, 72]] } },
   { id: 'fc-sw-riffs-pocket', deck: 'Songwriting', front: 'A–A–A–B riff formula', back: '3 anchor bars + 1 Bar-4 turnaround twist', unlockedBy: { roadmap: ['rm-sw-riffs-pocket'] }, desc: 'Locks memory while propelling cleanly back to Beat 1.', play: { kind: 'scale', midis: [52, 55, 57, 52, 52, 55, 57, 52, 52, 55, 57, 52, 57, 55, 53, 52] } },
   { id: 'fc-sw-bridges', deck: 'Songwriting', front: 'Why avoid tonic (I) during a bridge?', back: 'Starves the ear so the final chorus explodes', unlockedBy: { roadmap: ['rm-sw-bridges'] }, desc: 'Pair with a half-time drop or deceptive shift.', play: { kind: 'progression', chords: [[55, 59, 62, 65], [44, 56, 60, 63], [46, 58, 62, 65], [48, 60, 64, 67]], preferFlats: true } },
-  { id: 'fc-sw-three-lanes', deck: 'Songwriting', front: 'The 3 Vertical Register Lanes', back: 'Low roots (<C3) · Mid bed (C3–C5) · Top hook (C4–C6)', unlockedBy: { roadmap: ['rm-sw-three-lanes'] }, desc: 'Clear mud by arrangement before touching plugins.', play: { kind: 'chord', midis: [36, 52, 55, 59, 74] } }
+  { id: 'fc-sw-three-lanes', deck: 'Songwriting', front: 'The 3 Vertical Register Lanes', back: 'Low roots (<C3) · Mid bed (C3–C5) · Top hook (C4–C6)', unlockedBy: { roadmap: ['rm-sw-three-lanes'] }, desc: 'Clear mud by arrangement before touching plugins.', play: { kind: 'chord', midis: [36, 52, 55, 59, 74] } },
+
+  // Side-Track 3 — Production & Mixing (6 cards)
+  { id: 'fc-pm-bass-melody', deck: 'Production', front: 'Copy-paste bass & melody cheat code', back: 'Roots down 1–2 octaves (bass) · Chord tones + passing steps (melody)', unlockedBy: { roadmap: ['rm-pm-bass-melody'] }, desc: 'Your chords already contain the right bass and hook notes.', play: { kind: 'progression', chords: [[36, 60, 64, 67], [41, 60, 65, 69], [43, 59, 62, 67], [36, 60, 64, 67]] } },
+  { id: 'fc-pm-human-groove', deck: 'Production', front: '3 moves to humanize stiff MIDI', back: 'Velocity dips · Ghost hits · 5–15 ms timing nudges', unlockedBy: { roadmap: ['rm-pm-human-groove'] }, desc: 'Break robotic grid lock so drums and keys breathe.', play: { kind: 'rhythm', pattern: [3, 0, 1, 1, 2, 0, 1, 1], bpm: 108, subdivision: 2, groups: [2, 2, 2, 2] } },
+  { id: 'fc-pm-gain-hpf', deck: 'Production', front: 'High-pass cutoff & master headroom rule', back: 'HPF non-bass below 100–150 Hz · Peak master around −6 dB', unlockedBy: { roadmap: ['rm-pm-gain-hpf'] }, desc: 'Cut invisible rumble and save loudness for mastering.', play: { kind: 'chord', midis: [48, 60, 64, 67, 74] } },
+  { id: 'fc-pm-eq-mono', deck: 'Production', front: 'Mirror EQ & Mono low-end rule', back: 'Cut 60 Hz on bass for kick · Mono below 120–150 Hz', unlockedBy: { roadmap: ['rm-pm-eq-mono'] }, desc: 'Stop masking and phase cancellation on phones and clubs.', play: { kind: 'chord', midis: [36, 52, 55, 59, 74] } },
+  { id: 'fc-pm-drops-sidechain', deck: 'Production', front: 'Pre-drop automation trio & sidechain', back: 'Narrow width · HPF 150–200 Hz · −1.5 to −2 dB | Duck 2–4 dB', unlockedBy: { roadmap: ['rm-pm-drops-sidechain'] }, desc: 'Shrink before the drop and duck bass 50–100 ms under the kick.', play: { kind: 'progression', chords: [[60, 67], [60, 67], [36, 60, 64, 67, 72], [41, 60, 65, 69, 72]] } },
+  { id: 'fc-pm-saturation-parallel', deck: 'Production', front: 'Saturation vs. Parallel compression', back: 'Saturation adds harmonics · Parallel blends 15–25% squashed drums', unlockedBy: { roadmap: ['rm-pm-saturation-parallel'] }, desc: 'Sound bigger on small speakers without raising peak dB.', play: { kind: 'chord', midis: [48, 55, 60, 64, 67] } }
 ];
 
 // =========================================================================
@@ -144,9 +153,9 @@ export const LAB_STAGES = [
 ];
 
 // =========================================================================
-// 3. v2.0 68-Lesson Micro-Step Roadmap
+// 3. v2.0 75-Lesson Micro-Step Roadmap
 // =========================================================================
-export const ROADMAP_LEVEL_XP = { L1: 25, L2: 35, L3: 50, LR: 25, LS: 35 };
+export const ROADMAP_LEVEL_XP = { L1: 25, L2: 35, L3: 50, LR: 25, LS: 35, LP: 35 };
 
 export const ROADMAP_CHAPTERS = [
   {
@@ -221,6 +230,7 @@ export const ROADMAP_CHAPTERS = [
       { id: 'rm-sec-dom', title: 'Secondary Dominants (V/V, V/vi, V/IV)', form: 'V/V (D7→G) · V/vi (E7→Am) · V/IV (C7→F)', desc: 'Aim dominant slingshots at any chord in the key.', play: { kind: 'progression', chords: [[48, 60, 64, 67], [50, 54, 60, 69], [55, 59, 62, 67], [48, 60, 64, 67]] } },
       { id: 'rm-extensions', title: 'Extended Voicings (9ths, 11ths, 13ths) & Spreads', form: 'Wide spreads · drop 5th first', desc: 'Stack lush upper tones cleanly without low-end mud.', play: { kind: 'chord', midis: [48, 55, 59, 64, 74] } },
       { id: 'rm-guide-tones', title: 'Guide-Tone Voice Leading (3rds & 7ths)', form: 'Root + 3rd + 7th (7 → 3 half steps)', desc: 'Minimalist shells that leave wide vocal breathing room.', play: { kind: 'progression', chords: [[50, 60, 65], [55, 59, 65], [48, 59, 64]] } },
+      { id: 'rm-line-cliche', title: 'Line Cliché & Minor Upper Structures', form: 'Cm→Cm(maj7)→Cm7→Cm6 · E♭/C · Gm/C', desc: 'Chromatic inner voice lines, V/iv in minor, and hybrid slashes.', play: { kind: 'progression', chords: [[48, 55, 60, 63], [48, 55, 59, 63], [48, 55, 58, 63], [48, 55, 57, 63]], preferFlats: true } },
       { id: 'rm-tritone-sub', title: 'Tritone Substitution (Dm7 → D♭7 → Cmaj7)', form: 'D♭7 replaces G7 (shared B–F tritone)', desc: 'Silky chromatic bass glide down by half steps.', play: { kind: 'progression', chords: [[50, 60, 65, 69], [49, 59, 65, 68], [48, 59, 64, 67]] } },
       { id: 'rm-modulation', title: 'Modulation & Dramatic Key Changes', form: 'Pivot · Common-tone · Half-step lift', desc: 'Shift tonal center cleanly for final-chorus payoff.', play: { kind: 'progression', chords: [[48, 60, 64, 67], [45, 57, 60, 64], [50, 54, 60, 69], [55, 59, 62, 67]] } },
       { id: 'rm-out-of-key', title: 'Outside the Key: Borrow, Aim, or Modulate', form: 'Borrow · V/x · Modulate', desc: 'Distinguish all three out-of-key moves instantly by ear.', play: { kind: 'progression', chords: [[48, 60, 64, 67], [52, 59, 62, 68], [45, 60, 64, 69], [55, 59, 62, 67], [48, 60, 64, 67]] } },
@@ -252,6 +262,18 @@ export const ROADMAP_CHAPTERS = [
       { id: 'rm-sw-riffs-pocket', title: 'Riffs, Motifs & The Bar-4 Break', form: 'A – A – A – B (3× Lock + 1× Twist)', desc: 'Make 1-bar riffs hypnotic instead of repetitive.', play: { kind: 'scale', midis: [52, 55, 57, 52, 52, 55, 57, 52, 52, 55, 57, 52, 57, 55, 53, 52] } },
       { id: 'rm-sw-bridges', title: 'Bridges, Breakdowns & Payoffs', form: 'Starve tonic · Half-Time Drop · Modal Shift', desc: 'Reset the ear so the final chorus feels earned.', play: { kind: 'progression', chords: [[55, 59, 62, 65], [44, 56, 60, 63], [46, 58, 62, 65], [48, 60, 64, 67]] } },
       { id: 'rm-sw-three-lanes', title: 'The 3-Lane Arrangement Rule', form: 'Low Foundation · Mid Chord Bed · Top Hook', desc: 'Separate parts vertically to kill mud before mixing.', play: { kind: 'chord', midis: [36, 52, 55, 59, 74] } }
+    ]
+  },
+  {
+    id: 'lp-production', level: 'LP', title: 'Side-Track · Production & Mixing (Optional)',
+    subtitle: 'Optional DAW & mixing track — groove, headroom, EQ carving, drops, and perceived loudness.',
+    items: [
+      { id: 'rm-pm-bass-melody', title: 'Chord-to-Bass & Melody Workflow', form: 'Root −1/−2 octaves · Chord tones + passing steps', desc: 'Copy bass roots and lead hooks straight from your chords.', play: { kind: 'progression', chords: [[36, 60, 64, 67], [41, 60, 65, 69], [43, 59, 62, 67], [36, 60, 64, 67]] } },
+      { id: 'rm-pm-human-groove', title: 'Velocity, Ghost Notes & Micro-Timing', form: 'Velocity dips · Ghost hits · 5–15 ms nudges', desc: 'Turn stiff quantized MIDI into breathing human pocket.', play: { kind: 'rhythm', pattern: [3, 0, 1, 1, 2, 0, 1, 1], bpm: 108, subdivision: 2, groups: [2, 2, 2, 2] } },
+      { id: 'rm-pm-gain-hpf', title: 'Gain Staging & High-Pass Filtering', form: 'HPF 100–150 Hz · −6 dB master headroom', desc: 'Cut invisible low-end rumble and keep mixes out of the red.', play: { kind: 'chord', midis: [48, 60, 64, 67, 74] } },
+      { id: 'rm-pm-eq-mono', title: 'Frequency Carve-Out & Mono Low-End', form: 'Octave lanes · Mirror EQ · Mono <120–150 Hz', desc: 'Eliminate masking and phone/club phase cancellation.', play: { kind: 'chord', midis: [36, 52, 55, 59, 74] } },
+      { id: 'rm-pm-drops-sidechain', title: 'Pre-Drop Automation & Sidechain Pumping', form: 'Narrow · HPF 150–200 Hz · −2 dB · 2–4 dB duck', desc: 'Maximize drop impact and kick-bass breathing glue.', play: { kind: 'progression', chords: [[60, 67], [60, 67], [36, 60, 64, 67, 72], [41, 60, 65, 69, 72]] } },
+      { id: 'rm-pm-saturation-parallel', title: 'Saturation & Parallel Compression', form: 'Upper harmonics · 15–25% wet squashed drums', desc: 'Add perceived loudness and phone-speaker clarity cleanly.', play: { kind: 'chord', midis: [48, 55, 60, 64, 67] } }
     ]
   }
 ];

@@ -8,6 +8,7 @@ import { LESSONS_L2 } from './lessons-l2.js';
 import { LESSONS_L3 } from './lessons-l3.js';
 import { LESSONS_LR } from './lessons-lr.js';
 import { LESSONS_LS } from './lessons-ls.js';
+import { LESSONS_LP } from './lessons-lp.js';
 import { ALL_ROADMAP_ITEMS, ROADMAP_BY_ID, ROADMAP_LEVEL_XP } from './data.js';
 import { esc } from './utils.js';
 
@@ -16,7 +17,8 @@ const RAW_LESSONS = {
   ...LESSONS_L2,
   ...LESSONS_L3,
   ...LESSONS_LR,
-  ...LESSONS_LS
+  ...LESSONS_LS,
+  ...LESSONS_LP
 };
 
 export const LESSON_CONTENT = Object.fromEntries(

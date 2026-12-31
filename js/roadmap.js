@@ -196,7 +196,7 @@ function runBeatVisualizer(root, play) {
   }, Math.round(len * stepMs + 80)));
 }
 
-const LEVEL_NAMES = { L1: 'Foundations', L2: 'Intermediate', L3: 'Advanced', LR: 'Reading', LS: 'Songwriting', ALL: 'All' };
+const LEVEL_NAMES = { L1: 'Foundations', L2: 'Intermediate', L3: 'Advanced', LR: 'Reading', LS: 'Songwriting', LP: 'Production', ALL: 'All' };
 
 export function isInLesson() {
   return Boolean(activeTopic);
@@ -876,7 +876,7 @@ export function renderRoadmap() {
     </div>
 
     <div class="rm-levels" role="tablist">
-      ${['L1', 'L2', 'L3', 'LR', 'LS', 'ALL'].map(lv => {
+      ${['L1', 'L2', 'L3', 'LR', 'LS', 'LP', 'ALL'].map(lv => {
         const d = lv === 'ALL' ? tracks.harmony.done : tracks.harmony[lv].done;
         const t = lv === 'ALL' ? tracks.harmony.total : tracks.harmony[lv].total;
         const p = Math.round((d / Math.max(1, t)) * 100);

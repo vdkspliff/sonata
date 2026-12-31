@@ -1356,5 +1356,97 @@ export const LESSONS_L3 = {
         }
       }
     ]
+  },
+
+  'rm-line-cliche': {
+    duration: '5 min',
+    slides: [
+      {
+        title: 'The minor line cliché',
+        body: 'Hold one static minor root while a single inner voice creeps down by half-steps: <strong>C → B → B♭ → A</strong> across 4 bars.',
+        audio: [
+          {
+            label: '♪ Cm → Cm(maj7) → Cm7 → Cm6',
+            play: {
+              kind: 'progression',
+              chords: [[48, 55, 60, 63], [48, 55, 59, 63], [48, 55, 58, 63], [48, 55, 57, 63]],
+              accentMidis: [60, 59, 58, 57],
+              preferFlats: true
+            }
+          }
+        ]
+      },
+      {
+        title: 'Four colors, one static root',
+        body: 'Only one note moves at a time—turning a flat minor chord into a cinematic spy-theme or ballad story.',
+        piano: {
+          startMidi: 48,
+          endMidi: 65,
+          highlights: [48, 55, 57, 58, 59, 60, 63],
+          accentMidis: [57, 58, 59, 60],
+          rootMidi: 48,
+          preferFlats: true
+        },
+        tip: 'Treat each note layer like an independent singer stepping smoothly.'
+      },
+      {
+        title: 'Static block vs. inner countermelody',
+        body: 'Compare repeating plain Cm against walking one inner voice chromatically downward.',
+        compareMode: true,
+        audio: [
+          { label: 'A: Static Cm × 4', play: { kind: 'progression', chords: [[48, 55, 60, 63], [48, 55, 60, 63], [48, 55, 60, 63], [48, 55, 60, 63]], preferFlats: true } },
+          { label: 'B: Cm → Cm(maj7) → Cm7 → Cm6', play: { kind: 'progression', chords: [[48, 55, 60, 63], [48, 55, 59, 63], [48, 55, 58, 63], [48, 55, 57, 63]], accentMidis: [60, 59, 58, 57], preferFlats: true } }
+        ]
+      },
+      {
+        title: 'Walk C down to B',
+        guidedTouch: {
+          instruction: 'C3, G3, and E♭4 are held. Tap <strong>B3</strong> to turn Cm into haunting Cm(maj7).',
+          heldMidis: [48, 55, 63],
+          targetMidi: 59,
+          onSuccessAudio: { kind: 'chord', midis: [48, 55, 59, 63] },
+          successText: 'That lone half-step drop creates instant noir suspense.'
+        }
+      },
+      {
+        title: 'Minor secondary dominant (Cm → C7 → Fm)',
+        body: 'In C minor, raise E♭ up to <strong>E♮</strong> right before Fm. That borrowed <strong>C7</strong> (V/iv) magnetically pulls the ear into F minor.',
+        audio: [
+          { label: '♪ Cm → C7 → Fm', play: { kind: 'progression', chords: [[48, 55, 60, 63], [48, 55, 58, 64], [41, 53, 56, 60]], accentMidis: [64], preferFlats: true } }
+        ]
+      },
+      {
+        title: 'Minor upper structures (E♭/C & Gm/C)',
+        body: 'Separate bass from upper chords: stack <strong>E♭ major</strong> over C for open <strong>Cm7</strong>, or <strong>Gm</strong> over C for wide <strong>Cm9</strong>.',
+        audio: [
+          { label: '♪ E♭/C (Cm7) → Gm/C (Cm9)', play: { kind: 'progression', chords: [[48, 63, 67, 70], [48, 67, 70, 74]], preferFlats: true } }
+        ],
+        tip: 'Keeps bass clean and gives midrange triads lush 7th/9th shimmer.'
+      },
+      {
+        title: 'Check 1: Blind ear check',
+        audio: [
+          { label: '♪ Listen carefully', play: { kind: 'progression', chords: [[48, 55, 60, 63], [48, 55, 59, 63], [48, 55, 58, 63], [48, 55, 57, 63]], preferFlats: true } }
+        ],
+        quiz: {
+          prompt: 'What gives this static-root minor progression its hypnotic movement?',
+          options: ['A descending chromatic inner line', 'Jumping roots up an octave', 'Switching to 3/4 waltz time', 'Adding a bright major key change'],
+          answer: 0,
+          explain: 'The inner voice walks chromatically C → B → B♭ → A while the root stays locked on C.'
+        }
+      },
+      {
+        title: 'Check 2: Build Gm/C upper structure',
+        pianoQuiz: {
+          prompt: 'Over an implied bass <strong>C</strong>, tap <strong>Gm</strong> (<strong>G4 – B♭4 – D5</strong>) to create wide <strong>Cm9</strong>.',
+          startMidi: 60,
+          octaves: 2,
+          target: [67, 70, 74],
+          gradingMode: 'exactMidi',
+          preferFlats: true,
+          hint: 'G4–B♭4–D5 supplies the 5th, ♭7th, and 9th above low C.'
+        }
+      }
+    ]
   }
 };

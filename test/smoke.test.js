@@ -125,16 +125,17 @@ test('Drills graph integrity (27 items, 0 cycles, valid deps)', () => {
   }
 });
 
-test('v2.0 68-lesson roadmap, 68 starter cards, 100% blind checks & zero retired IDs', () => {
-  assert.equal(ROADMAP_CHAPTERS.length, 7);
-  assert.equal(ALL_ROADMAP_ITEMS.length, 68);
-  assert.equal(new Set(ALL_ROADMAP_ITEMS.map(i => i.id)).size, 68);
-  assert.equal(STARTER_CARDS.length, 68);
+test('v2.0 75-lesson roadmap, 75 starter cards, 100% blind checks & zero retired IDs', () => {
+  assert.equal(ROADMAP_CHAPTERS.length, 8);
+  assert.equal(ALL_ROADMAP_ITEMS.length, 75);
+  assert.equal(new Set(ALL_ROADMAP_ITEMS.map(i => i.id)).size, 75);
+  assert.equal(STARTER_CARDS.length, 75);
 
-  const mainItems = ALL_ROADMAP_ITEMS.filter(i => i.level !== 'LR' && i.level !== 'LS');
-  assert.equal(mainItems.length, 55);
+  const mainItems = ALL_ROADMAP_ITEMS.filter(i => i.level !== 'LR' && i.level !== 'LS' && i.level !== 'LP');
+  assert.equal(mainItems.length, 56);
   assert.equal(ALL_ROADMAP_ITEMS.filter(i => i.level === 'LR').length, 7);
   assert.equal(ALL_ROADMAP_ITEMS.filter(i => i.level === 'LS').length, 6);
+  assert.equal(ALL_ROADMAP_ITEMS.filter(i => i.level === 'LP').length, 6);
 
   const retired = ['rm-groove-feels', 'rm-maj7-min7', 'rm-dim-pass', 'rm-dorian-mixo'];
   for (const r of retired) {
@@ -243,9 +244,9 @@ test('v2.0 automated curriculum validator: word cap, glyphs, groups, white-key b
     });
   }
 
-  assert.equal(totalScreens, 542);
-  assert.equal(guidedCount, 57);
-  assert.equal(pianoQuizCount, 52);
+  assert.equal(totalScreens, 598);
+  assert.equal(guidedCount, 63);
+  assert.equal(pianoQuizCount, 54);
 });
 
 test('v2.1 upgrades: exactMidi vs pitchClass, 2 bridge screens, clean flats & rhythm polish', () => {
@@ -430,9 +431,9 @@ test('pre-tag sweep: L26 rhythmTap, L34 noteLabels > preferFlats, L60 unordered 
 });
 
 test('v2.0.1 lock-in: metadata, no <code>, 3+ quiz options, <=24st guidedTouch & voicing fixes', () => {
-  const expectedCounts = { L1: 16, L2: 21, L3: 18, LR: 7, LS: 6 };
-  const expectedXp = { L1: 25, L2: 35, L3: 50, LR: 25, LS: 35 };
-  const counts = { L1: 0, L2: 0, L3: 0, LR: 0, LS: 0 };
+  const expectedCounts = { L1: 16, L2: 21, L3: 19, LR: 7, LS: 6, LP: 6 };
+  const expectedXp = { L1: 25, L2: 35, L3: 50, LR: 25, LS: 35, LP: 35 };
+  const counts = { L1: 0, L2: 0, L3: 0, LR: 0, LS: 0, LP: 0 };
 
   for (const item of ALL_ROADMAP_ITEMS) {
     const lesson = LESSON_CONTENT[item.id];
